@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="dark">
 <title>Vesc ✦ Deep Space</title>
 <script>
-var vm=document.querySelector('meta[name=viewport]'),FAKE=Math.min(screen.width,screen.height)<700,held=false,savedY=0;
-function setView(f){if(FAKE)vm.setAttribute('content',f?'width=1000, viewport-fit=cover':'width=device-width, initial-scale=1, viewport-fit=cover');}
+var vm=document.querySelector('meta[name=viewport]'),FAKE=Math.min(screen.width,screen.height)<700,held=false,savedY=0,fakeNow=true,UI0=1000/Math.min(screen.width,screen.height);
+function setView(f){fakeNow=f;if(window.applyUI)applyUI();if(FAKE)vm.setAttribute('content',f?'width=1000, viewport-fit=cover':'width=device-width, initial-scale=1, viewport-fit=cover');}
 function holdView(){if(!FAKE||held)return;held=true;savedY=window.scrollY;setView(false);}
 function restoreView(){if(!FAKE||!held)return;held=false;setView(true);setTimeout(function(){window.scrollTo(0,savedY);},150);}
 setView(true);
@@ -93,8 +93,8 @@ html,body{overflow-x:clip}
 .card{max-height:88vh;overflow:auto}
 nav a{padding:8px 2px}
 #secret{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0}
-@media (min-width:1200px){header,main,footer{max-width:min(1400px,88vw)}.orbit{right:-20px;width:min(620px,44vw)}}
-@media (min-width:1800px){header,main,footer{max-width:1600px}}
+@media (min-width:1200px){header,main,footer,.mbar-in{max-width:min(1400px,88vw)}.orbit{right:-20px;width:min(620px,44vw)}}
+@media (min-width:1800px){header,main,footer,.mbar-in{max-width:1600px}}
 @media (min-width:2000px){html{font-size:118%}}
 @media (max-width:640px){.term-in input{font-size:16px}.term-body{height:200px}h2{margin-bottom:28px}section{padding-top:9vh}.hero{padding:11vh 0 9vh}}
 @media (max-width:380px){header,main,footer{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}nav ul{gap:14px}nav a{font-size:.9rem}}
@@ -143,6 +143,19 @@ nav a{padding:8px 2px}
 .psongl{font-family:'Press Start 2P',ui-monospace,monospace;font-size:.6rem;color:#c2255f;margin:14px 0 8px}
 .psong{margin:0 0 16px}
 .psong iframe{display:block;width:100%;height:80px;border:0;border-radius:12px;box-shadow:4px 4px 0 #7a1b4a}
+.mbar{position:fixed;top:0;left:0;z-index:15;width:100%;padding-top:env(safe-area-inset-top,0px);background:rgba(8,11,34,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transform-origin:0 0}
+.mbar-in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px max(28px,env(safe-area-inset-right)) 8px max(28px,env(safe-area-inset-left))}
+.mbtn{flex:none;display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:transparent;color:var(--ink);border:0;box-shadow:inset 0 0 0 1px var(--line);font:600 .9rem 'Manrope',system-ui,sans-serif;cursor:pointer;transition:box-shadow .3s}
+.mbtn:hover,.mbtn:focus-visible{box-shadow:inset 0 0 0 1px var(--glow),0 0 24px rgba(155,176,255,.25);outline:none}
+.mnote{color:var(--amber)}
+.mchev{display:inline-block;transition:transform .4s;font-size:.75rem;color:var(--muted)}
+.mbar.open .mchev{transform:rotate(180deg)}
+.mplay{flex:1;max-width:680px;height:0;opacity:0;overflow:hidden;border-radius:14px;background:linear-gradient(135deg,rgba(155,176,255,.55),rgba(255,201,138,.45));transition:height .5s cubic-bezier(.16,.8,.24,1),opacity .4s}
+.mbar.open .mplay{height:82px;opacity:1}
+.mplay iframe{display:block;width:calc(100% - 2px);height:80px;margin:1px;border:0;border-radius:13px}
+body{padding-top:calc(48px*var(--ui,1));transition:padding-top .5s cubic-bezier(.16,.8,.24,1)}
+html.mopen body{padding-top:calc(98px*var(--ui,1))}
+html{scroll-padding-top:calc(60px*var(--ui,1) + env(safe-area-inset-top,0px))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (prefers-reduced-motion:reduce){#bday .pcard{opacity:1;transform:none}#bday .ufo,#bday .beam{display:none}}
 </style>
@@ -151,10 +164,16 @@ nav a{padding:8px 2px}
 <canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="bh" aria-hidden="true"></canvas>
 <div id="bhmsg" aria-hidden="true"></div>
+<div class="mbar" id="mbar">
+  <div class="mbar-in">
+    <button class="mbtn" id="mbtn" aria-expanded="false" aria-controls="mplay"><span class="mnote" aria-hidden="true">&#9834;</span><span class="mlbl">Music</span><span class="mchev" aria-hidden="true">&#9662;</span></button>
+    <div class="mplay" id="mplay"></div>
+  </div>
+</div>
 <header>
   <nav>
     <span class="logo">Vesc</span>
-    <ul><li><a href="#skills">Skills</a></li><li><a href="#work">Work</a></li><li><a href="#music">Music</a></li><li><a href="#hang">Hang out</a></li></ul>
+    <ul><li><a href="#skills">Skills</a></li><li><a href="#work">Work</a></li><li><a href="#hang">Hang out</a></li></ul>
   </nav>
 </header>
 <main>
@@ -192,11 +211,6 @@ nav a{padding:8px 2px}
     <div class="proj"><h3>OpenClaw setup</h3><p>Got my own AI assistant up and running with OpenClaw.</p></div>
     <div class="proj"><h3>Vibe-coded apps</h3><p>I build apps by describing what I want and shaping it with AI.</p></div>
     <div class="proj"><h3>Minecraft & PC</h3><p>Tech and games are how I hang out, and this site is part of that.</p></div>
-  </section>
-
-  <section id="music">
-    <h2>What I’m listening to</h2>
-    <div class="spot" id="spotbox"></div>
   </section>
 
   <section id="hang" class="hang">
@@ -471,11 +485,24 @@ function ufoURL(){
 }
 document.getElementById('ufoimg').src=ufoURL();
 document.getElementById('pheart').src=heartURL('#ff4f8b');
-(function(){
-  var box=document.getElementById('spotbox');
-  function load(){var f=document.createElement('iframe');f.src='https://open.spotify.com/embed/playlist/0jQOmgehpSrs7ZMqcSg19L?utm_source=generator&theme=0';f.title='My playlist on Spotify';f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.loading='lazy';box.appendChild(f);}
-  if('IntersectionObserver' in window){new IntersectionObserver(function(en,ob){if(en[0].isIntersecting){load();ob.disconnect();}},{rootMargin:'400px'}).observe(box);}else{load();}
-})();
+var mbar=document.getElementById('mbar'),mbtn=document.getElementById('mbtn'),mplay=document.getElementById('mplay'),mOpen=false,mLoaded=false;
+function applyUI(){
+  var u=(FAKE&&fakeNow)?UI0:1;
+  document.documentElement.style.setProperty('--ui',u);
+  if(u>1){mbar.style.transform='scale('+u+')';mbar.style.width=(100/u)+'%';}else{mbar.style.transform='';mbar.style.width='';}
+}
+function mLoad(){
+  if(mLoaded)return;mLoaded=true;
+  var f=document.createElement('iframe');
+  f.src='https://open.spotify.com/embed/playlist/0jQOmgehpSrs7ZMqcSg19L?utm_source=generator&theme=0';
+  f.title='My playlist on Spotify';f.height='80';f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+  mplay.appendChild(f);
+}
+function mSet(o){mOpen=o;mbar.classList.toggle('open',o);document.documentElement.classList.toggle('mopen',o);mbtn.setAttribute('aria-expanded',o?'true':'false');if(o)mLoad();}
+mbtn.onclick=function(){mSet(!mOpen);};
+applyUI();
+mSet(!FAKE&&innerWidth>=900);
+
 var BDAYDATA='eyJ0IjogIkhBUFBZIEJJUlRIREFZLFxuQVJEWU5JISIsICJwIjogWyJUaGFuayB5b3UgZm9yIGV2ZXJ5IHNpbmdsZSB5ZWFyIHlvdSBoYXZlIHN0YXllZCBieSBteSBzaWRlLiBZb3UgYXJlIHRoZSBncmVhdGVzdCB0aGluZyB0aGF0IGhhcyBldmVyIGhhcHBlbmVkIHRvIG1lLCBhbmQgSeKAmW0gZ3JhdGVmdWwgZm9yIHlvdSBtb3JlIHRoYW4gSSBrbm93IGhvdyB0byBzYXkuIiwgIkkgaG9wZSB0aGlzIG5ldyB5ZWFyIGlzIGFzIGJyaWdodCwga2luZCBhbmQgYmVhdXRpZnVsIGFzIHlvdSBhcmUsIGFuZCB0aGF0IGl0IGJyaW5ncyB5b3UgZXZlcnl0aGluZyB5b3VyIGhlYXJ0IHdpc2hlcyBmb3IuIiwgIkFuZCBvbmUgc21hbGwgZmF2b3IsIG15IGxvdmU6IHBsZWFzZSBkb27igJl0IGF2b2lkIG1lLiBJIHdhbnQgdG8gc2hhcmUgZXZlcnkgeWVhciBhaGVhZCB3aXRoIHlvdS4iXSwgInMiOiAiV2l0aCBhbGwgbXkgaGVhcnQsXG5BZmlxIn0=';
 function fillBday(){
   var d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(BDAYDATA),function(c){return c.charCodeAt(0);})));
