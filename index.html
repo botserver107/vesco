@@ -93,7 +93,8 @@ html,body{overflow-x:clip}
 .card{max-height:88vh;overflow:auto}
 nav a{padding:8px 2px}
 #secret{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0}
-@media (min-width:1400px){header,main,footer{max-width:1120px}.orbit{right:-20px}}
+@media (min-width:1200px){header,main,footer{max-width:min(1400px,88vw)}.orbit{right:-20px;width:min(620px,44vw)}}
+@media (min-width:1800px){header,main,footer{max-width:1600px}}
 @media (min-width:2000px){html{font-size:118%}}
 @media (max-width:640px){.term-in input{font-size:16px}.term-body{height:200px}h2{margin-bottom:28px}section{padding-top:9vh}.hero{padding:11vh 0 9vh}}
 @media (max-width:380px){header,main,footer{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}nav ul{gap:14px}nav a{font-size:.9rem}}
@@ -127,6 +128,21 @@ nav a{padding:8px 2px}
 .pbtn{font-family:'Press Start 2P',ui-monospace,monospace;font-size:.7rem;color:#fff;background:#ff4f8b;border:0;padding:14px 20px;cursor:pointer;box-shadow:inset -4px -4px 0 #c2255f,inset 4px 4px 0 #ff8fb4,4px 4px 0 #7a1b4a}
 .pbtn:active{transform:translate(3px,3px)}
 .pbtn:focus-visible{outline:3px solid #5b1a3d;outline-offset:3px}
+@media (max-width:640px){
+#bday{padding:20px 22px}
+.pcard{padding:22px 16px 18px}
+.pheart{width:42px;height:36px;margin-bottom:10px}
+.ptitle{font-size:.78rem;line-height:1.6;margin-bottom:12px}
+.pmsg{font-size:1.18rem;line-height:1.15;margin-bottom:8px}
+.psign{font-size:1.3rem;margin:10px 0 14px}
+.pbtn{font-size:.62rem;padding:11px 16px}
+}
+@media (max-height:640px){.pmsg{font-size:1.02rem}.pcard{padding:16px 14px 14px}.ptitle{margin-bottom:8px}.pheart{display:none}}
+.spot{max-width:640px}
+.spot iframe{display:block;width:100%;height:352px;border:0;border-radius:12px;background:rgba(255,255,255,.04)}
+.psongl{font-family:'Press Start 2P',ui-monospace,monospace;font-size:.6rem;color:#c2255f;margin:14px 0 8px}
+.psong{margin:0 0 16px}
+.psong iframe{display:block;width:100%;height:80px;border:0;border-radius:12px;box-shadow:4px 4px 0 #7a1b4a}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (prefers-reduced-motion:reduce){#bday .pcard{opacity:1;transform:none}#bday .ufo,#bday .beam{display:none}}
 </style>
@@ -138,7 +154,7 @@ nav a{padding:8px 2px}
 <header>
   <nav>
     <span class="logo">Vesc</span>
-    <ul><li><a href="#skills">Skills</a></li><li><a href="#work">Work</a></li><li><a href="#hang">Hang out</a></li></ul>
+    <ul><li><a href="#skills">Skills</a></li><li><a href="#work">Work</a></li><li><a href="#music">Music</a></li><li><a href="#hang">Hang out</a></li></ul>
   </nav>
 </header>
 <main>
@@ -178,6 +194,11 @@ nav a{padding:8px 2px}
     <div class="proj"><h3>Minecraft & PC</h3><p>Tech and games are how I hang out, and this site is part of that.</p></div>
   </section>
 
+  <section id="music">
+    <h2>What I’m listening to</h2>
+    <div class="spot" id="spotbox"></div>
+  </section>
+
   <section id="hang" class="hang">
     <h2>Come hang out</h2>
     <p>Click anywhere on the sky to leave a star. Or make a wish and watch it appear.</p>
@@ -204,6 +225,8 @@ nav a{padding:8px 2px}
     <h2 class="ptitle" id="ptitle"></h2>
     <div id="pmsgs"></div>
     <p class="psign" id="psign"></p>
+    <p class="psongl">&#9829; A SONG FOR YOU</p>
+    <div class="psong" id="psong"></div>
     <button class="pbtn" id="bday-close">CLOSE</button>
   </div>
 </div>
@@ -389,7 +412,7 @@ function bhToggle(){
   bhc.style.transition='none';bhc.style.opacity=0;
   var P=bhPos(),mx=1;
   bhEls=[];
-  document.querySelectorAll('nav,.hero h1,.hero p,.hero .cta,.orbit,section h2,.skill,.proj,.hang p,.hang>button,.term,footer').forEach(function(el){
+  document.querySelectorAll('nav,.hero h1,.hero p,.hero .cta,.orbit,section h2,.skill,.proj,.hang p,.hang>button,.spot,.term,footer').forEach(function(el){
     var r=el.getBoundingClientRect();if(r.width<2||r.bottom<0||r.top>BH)return;
     var ox=r.left+r.width/2,oy=r.top+r.height/2,dx=ox-P.cx,dy=oy-P.cy,rr=Math.hypot(dx,dy),tr=getComputedStyle(el).transform;
     mx=Math.max(mx,rr);
@@ -448,7 +471,12 @@ function ufoURL(){
 }
 document.getElementById('ufoimg').src=ufoURL();
 document.getElementById('pheart').src=heartURL('#ff4f8b');
-var BDAYDATA='eyJ0IjogIkhBUFBZIEJJUlRIREFZLFxuQVJEWU5JISIsICJwIjogWyJUaGFuayB5b3UgZm9yIGV2ZXJ5IHNpbmdsZSB5ZWFyIHlvdSBoYXZlIHN0YXllZCBieSBteSBzaWRlLiBZb3UgYXJlIHRoZSBncmVhdGVzdCB0aGluZyB0aGF0IGhhcyBldmVyIGhhcHBlbmVkIHRvIG1lLCBhbmQgSeKAmW0gZ3JhdGVmdWwgZm9yIHlvdSBtb3JlIHRoYW4gSSBrbm93IGhvdyB0byBzYXkuIiwgIkkgaG9wZSB0aGlzIG5ldyB5ZWFyIGlzIGFzIGJyaWdodCwga2luZCBhbmQgYmVhdXRpZnVsIGFzIHlvdSBhcmUsIGFuZCB0aGF0IGl0IGJyaW5ncyB5b3UgZXZlcnl0aGluZyB5b3VyIGhlYXJ0IHdpc2hlcyBmb3IuIiwgIkFuZCBvbmUgc21hbGwgZmF2b3IsIG15IGxvdmU6IHBsZWFzZSBkb27igJl0IGF2b2lkIG1lLiBJIHdhbnQgdG8gc2hhcmUgZXZlcnkgeWVhciBhaGVhZCB3aXRoIHlvdS4iXSwgInMiOiAiV2l0aCBhbGwgbXkgaGVhcnQsXG5WZXNjIn0=';
+(function(){
+  var box=document.getElementById('spotbox');
+  function load(){var f=document.createElement('iframe');f.src='https://open.spotify.com/embed/playlist/0jQOmgehpSrs7ZMqcSg19L?utm_source=generator&theme=0';f.title='My playlist on Spotify';f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.loading='lazy';box.appendChild(f);}
+  if('IntersectionObserver' in window){new IntersectionObserver(function(en,ob){if(en[0].isIntersecting){load();ob.disconnect();}},{rootMargin:'400px'}).observe(box);}else{load();}
+})();
+var BDAYDATA='eyJ0IjogIkhBUFBZIEJJUlRIREFZLFxuQVJEWU5JISIsICJwIjogWyJUaGFuayB5b3UgZm9yIGV2ZXJ5IHNpbmdsZSB5ZWFyIHlvdSBoYXZlIHN0YXllZCBieSBteSBzaWRlLiBZb3UgYXJlIHRoZSBncmVhdGVzdCB0aGluZyB0aGF0IGhhcyBldmVyIGhhcHBlbmVkIHRvIG1lLCBhbmQgSeKAmW0gZ3JhdGVmdWwgZm9yIHlvdSBtb3JlIHRoYW4gSSBrbm93IGhvdyB0byBzYXkuIiwgIkkgaG9wZSB0aGlzIG5ldyB5ZWFyIGlzIGFzIGJyaWdodCwga2luZCBhbmQgYmVhdXRpZnVsIGFzIHlvdSBhcmUsIGFuZCB0aGF0IGl0IGJyaW5ncyB5b3UgZXZlcnl0aGluZyB5b3VyIGhlYXJ0IHdpc2hlcyBmb3IuIiwgIkFuZCBvbmUgc21hbGwgZmF2b3IsIG15IGxvdmU6IHBsZWFzZSBkb27igJl0IGF2b2lkIG1lLiBJIHdhbnQgdG8gc2hhcmUgZXZlcnkgeWVhciBhaGVhZCB3aXRoIHlvdS4iXSwgInMiOiAiV2l0aCBhbGwgbXkgaGVhcnQsXG5BZmlxIn0=';
 function fillBday(){
   var d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(BDAYDATA),function(c){return c.charCodeAt(0);})));
   var t=document.getElementById('ptitle'),m=document.getElementById('pmsgs'),g=document.getElementById('psign');
@@ -456,8 +484,15 @@ function fillBday(){
   m.textContent='';d.p.forEach(function(x){var p=document.createElement('p');p.className='pmsg';p.textContent=x;m.appendChild(p);});
   g.textContent='';d.s.split('\n').forEach(function(l,i){if(i)g.appendChild(document.createElement('br'));g.appendChild(document.createTextNode(l));});
 }
+function addSong(){
+  var b=document.getElementById('psong');if(b.firstChild)return;
+  var f=document.createElement('iframe');
+  f.src='https://open.spotify.com/embed/track/3Z6cltU0OfbUdSZtZlzKPL?utm_source=generator&theme=0';
+  f.height='80';f.title='A song for you';f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+  b.appendChild(f);
+}
 function openBday(){
-  holdView();fillBday();
+  holdView();fillBday();addSong();
   hrt.innerHTML='';
   var urls=[heartURL('#ff4f8b'),heartURL('#ff7eb3'),heartURL('#ffb3d1')];
   for(var i=0;i<26;i++){
@@ -469,7 +504,7 @@ function openBday(){
   bday.scrollTop=0;bday.classList.add('on');bday.setAttribute('aria-hidden','false');
   document.getElementById('bday-close').focus({preventScroll:true});
 }
-function closeBday(){bday.classList.remove('on');bday.setAttribute('aria-hidden','true');restoreView();}
+function closeBday(){bday.classList.remove('on');bday.setAttribute('aria-hidden','true');document.getElementById('psong').textContent='';restoreView();}
 document.getElementById('bday-close').onclick=closeBday;
 bday.addEventListener('click',function(e){if(e.target===bday)closeBday();});
 var typed='';
