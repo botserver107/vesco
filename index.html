@@ -48,6 +48,16 @@ nav{display:flex;justify-content:space-between;align-items:center;padding-top:28
 nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0}
 nav{gap:24px}nav ul{margin-left:auto}
 .nr{display:flex;align-items:center;gap:10px}
+.logo{position:relative;display:inline-flex;align-items:center}
+.dstat{position:relative;display:inline-flex;margin-left:8px;width:16px;height:16px;align-items:center;justify-content:center;cursor:default;outline:none}
+.dstat i{width:9px;height:9px;border-radius:50%;background:#80848e;transition:background .4s,box-shadow .4s}
+.dstat.online i{background:#23a55a;box-shadow:0 0 8px #23a55a;animation:dpulse 2.4s ease-in-out infinite}
+.dstat.idle i{background:#f0b232;box-shadow:0 0 6px #f0b232}
+.dstat.dnd i{background:#f23f43;box-shadow:0 0 6px #f23f43}
+@keyframes dpulse{50%{box-shadow:0 0 14px 2px #23a55a}}
+.dtip{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);white-space:nowrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(11,16,48,.95);color:var(--ink);font:500 .82rem/1.4 'Manrope',sans-serif;letter-spacing:0;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:10}
+.dtip small{display:block;color:var(--muted);font-size:.76rem}
+.dstat:hover .dtip,.dstat:focus .dtip{opacity:1;transform:translate(-50%,0)}
 .nplay{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,201,138,.45);background:linear-gradient(135deg,rgba(255,201,138,.16),rgba(185,167,255,.12));color:var(--amber);font:600 .88rem 'Manrope',sans-serif;cursor:pointer;box-shadow:0 0 0 0 rgba(255,201,138,.4);animation:nglow 3s ease-in-out infinite;transition:transform .2s,background .3s}
 .nplay:hover{transform:translateY(-1px);background:linear-gradient(135deg,rgba(255,201,138,.3),rgba(185,167,255,.2))}
 .nplay:hover span{display:inline-block;animation:nlift .6s ease-in-out infinite alternate}
@@ -294,7 +304,7 @@ nav a{padding:8px 2px}
 <div id="pg">
 <header>
   <nav>
-    <span class="logo">Vesc</span>
+    <span class="logo">Vesc<span class="dstat" id="dstat" tabindex="0" hidden><i></i><span class="dtip" id="dtip"></span></span></span>
     <ul><li><a href="#skills">Skills</a></li><li><a href="#work">Work</a></li><li><a href="#music">Music</a></li><li><a href="#hang">Hang out</a></li></ul>
     <div class="nr">
       <button class="nplay" id="playbtn" type="button" title="Play Asteroid Run"><span aria-hidden="true">&#128640;</span> Play</button>
@@ -869,6 +879,7 @@ document.getElementById('pheart').src=heartURL('#ff4f8b');
   function check(){
     fetch('https://api.lanyard.rest/v1/users/793431764202684446').then(function(r){return r.json();}).then(function(j){
       var d=j&&j.success&&j.data;
+      window.dispatchEvent(new CustomEvent('lanyard',{detail:d||null}));
       if(!d||!d.listening_to_spotify||!d.spotify){ship.classList.remove('on');last='';return;}
       var s=d.spotify;
       if(s.track_id===last){ship.classList.add('on');return;}
@@ -876,7 +887,7 @@ document.getElementById('pheart').src=heartURL('#ff4f8b');
       ship.href='https://open.spotify.com/track/'+s.track_id;
       ban.innerHTML=(s.album_art_url?'<img alt="" src="'+esc(s.album_art_url)+'">':'')+'<div><div class="lbl"><span class="eq"><i></i><i></i><i></i></span>NOW PLAYING</div>'+esc(s.song)+'<br><span style="color:#8f97c9">'+esc((s.artist||'').replace(/;/g,','))+'</span></div>';
       ship.classList.add('on');
-    }).catch(function(){ship.classList.remove('on');});
+    }).catch(function(){ship.classList.remove('on');window.dispatchEvent(new CustomEvent('lanyard',{detail:null}));});
   }
   check();setInterval(check,30000);
 })();
@@ -1056,6 +1067,25 @@ document.getElementById('pheart').src=heartURL('#ff4f8b');
   document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play'){state='over';if(score>best){best=score;newBest=true;try{localStorage.setItem('vesc_best',best);}catch(_){}}}});
   g.querySelector('.gx').onclick=close;
   document.getElementById('playbtn').onclick=open;
+})();
+(function(){
+  var el=document.getElementById('dstat'),tip=document.getElementById('dtip');if(!el)return;
+  var L={online:'Online',idle:'Away',dnd:'Do not disturb',offline:'Offline'};
+  function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+  window.addEventListener('lanyard',function(e){
+    var d=e.detail;if(!d){el.hidden=true;return;}
+    var st=d.discord_status||'offline';el.hidden=false;el.className='dstat '+st;
+    var act='',a=(d.activities||[]);
+    for(var i=0;i<a.length;i++){var x=a[i];
+      if(x.type===2){act='Listening to '+esc(x.details||x.name)+(x.state?' &middot; '+esc(x.state.replace(/;/g,',')):'');break;}
+      if(x.type===0){act='Playing '+esc(x.name);break;}
+      if(x.type===1){act='Streaming '+esc(x.details||x.name);break;}
+      if(x.type===3){act='Watching '+esc(x.name);break;}
+    }
+    if(!act)for(var k=0;k<a.length;k++)if(a[k].type===4&&a[k].state){act=esc(a[k].state);break;}
+    tip.innerHTML='<b>'+L[st]+'</b> on Discord'+(act&&st!=='offline'?'<small>'+act+'</small>':'');
+    el.setAttribute('aria-label','Discord: '+L[st]);
+  });
 })();
 var BDAYDATA='eyJ0IjogIkhBUFBZIEJJUlRIREFZLFxuQVJEWU5JISIsICJwIjogWyJUaGFuayB5b3UgZm9yIGV2ZXJ5IHNpbmdsZSB5ZWFyIHlvdSBoYXZlIHN0YXllZCBieSBteSBzaWRlLiBZb3UgYXJlIHRoZSBncmVhdGVzdCB0aGluZyB0aGF0IGhhcyBldmVyIGhhcHBlbmVkIHRvIG1lLCBhbmQgSeKAmW0gZ3JhdGVmdWwgZm9yIHlvdSBtb3JlIHRoYW4gSSBrbm93IGhvdyB0byBzYXkuIiwgIkkgaG9wZSB0aGlzIG5ldyB5ZWFyIGlzIGFzIGJyaWdodCwga2luZCBhbmQgYmVhdXRpZnVsIGFzIHlvdSBhcmUsIGFuZCB0aGF0IGl0IGJyaW5ncyB5b3UgZXZlcnl0aGluZyB5b3VyIGhlYXJ0IHdpc2hlcyBmb3IuIiwgIkFuZCBvbmUgc21hbGwgZmF2b3IsIG15IGxvdmU6IHBsZWFzZSBkb27igJl0IGF2b2lkIG1lLiBJIHdhbnQgdG8gc2hhcmUgZXZlcnkgeWVhciBhaGVhZCB3aXRoIHlvdS4iXSwgInMiOiAiV2l0aCBhbGwgbXkgaGVhcnQsXG5BZmlxIn0=';
 function fillBday(){
