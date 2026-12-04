@@ -148,12 +148,21 @@ nav a{padding:8px 2px}
 }
 @media (max-height:640px){.pmsg{font-size:1.02rem}.pcard{padding:16px 14px 14px}.ptitle{margin-bottom:8px}.pheart{display:none}}
 .spot{max-width:640px}
-.np{display:flex;align-items:center;gap:14px;max-width:640px;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(11,16,48,.55);color:var(--ink);text-decoration:none}
-.np img{width:56px;height:56px;border-radius:8px;flex:none;object-fit:cover}
-.np .np-l{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#1ed760}
-.np .np-l.off{color:var(--muted)}
-.np b{display:block;font-weight:600;line-height:1.3}
-.np span.np-a{color:var(--muted);font-size:.92rem}
+#ship{position:fixed;left:0;top:30%;z-index:0;display:flex;align-items:center;text-decoration:none;color:#e9ecff;pointer-events:auto;will-change:transform;animation:shipfly 48s linear infinite;visibility:hidden}
+#ship.on{visibility:visible}
+#ship .bob{display:flex;align-items:center;animation:shipbob 3s ease-in-out infinite}
+#ship .ban{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;background:rgba(11,16,48,.82);border:2px solid #b9a7ff;border-radius:4px;box-shadow:0 0 18px rgba(155,176,255,.35);font-family:'VT323',monospace;font-size:20px;line-height:1.05;white-space:nowrap;transform:rotate(-1.5deg)}
+#ship .ban img{width:40px;height:40px;border-radius:2px;image-rendering:auto}
+#ship .lbl{font-family:'Press Start 2P',monospace;font-size:8px;color:#1ed760;letter-spacing:.05em;margin-bottom:4px}
+#ship .eq{display:inline-flex;gap:2px;align-items:flex-end;height:8px;margin-right:6px}
+#ship .eq i{width:2px;background:#1ed760;animation:shipeq .8s ease-in-out infinite}
+#ship .eq i:nth-child(2){animation-delay:-.3s}#ship .eq i:nth-child(3){animation-delay:-.55s}
+#ship .rope{width:46px;height:2px;background:repeating-linear-gradient(90deg,#b9a7ff 0 4px,transparent 4px 8px)}
+#ship canvas{width:80px;height:80px;image-rendering:pixelated;transform:rotate(90deg);filter:drop-shadow(0 0 8px rgba(255,138,61,.55))}
+@keyframes shipfly{from{transform:translateX(-110%)}to{transform:translateX(calc(100vw + 20px))}}
+@keyframes shipbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes shipeq{0%,100%{height:2px}50%{height:8px}}
+@media (prefers-reduced-motion:reduce){#ship{animation:none;left:auto;right:16px;top:auto;bottom:16px}#ship .bob,#ship .eq i{animation:none}}
 .spot iframe{display:block;width:100%;height:352px;border:0;border-radius:12px;background:rgba(255,255,255,.04)}
 .psongl{font-family:'Press Start 2P',ui-monospace,monospace;font-size:.6rem;color:#c2255f;margin:14px 0 8px}
 .psong{margin:0 0 16px}
@@ -243,7 +252,6 @@ nav a{padding:8px 2px}
 
   <section id="music">
     <h2>What I’m listening to</h2>
-    <a class="np" id="np" target="_blank" rel="noopener"><div><div class="np-l off">Not listening right now</div></div></a>
     <div class="spot" id="spotbox"></div>
   </section>
 
@@ -752,17 +760,29 @@ document.getElementById('pheart').src=heartURL('#ff4f8b');
 })();
 
 (function(){
-  var el=document.getElementById('np');
-  function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
-  function off(){el.removeAttribute('href');el.innerHTML='<div><div class="np-l off">Not listening right now</div></div>';}
+  var R=['................','.......oo.......','......orro......','.....orrrro.....','.....owwwwo.....','.....owccwo.....','.....owccwo.....','.....owwwwo.....','.....owwwwo.....','....oowwwwoo....','...oopwwwwpoo...','..oppowwwwoppo..','...oooowwoooo...','......oyyo......','.......ff.......','.......f........'],
+      P={o:'#1b1442',r:'#ff4f6d',w:'#ffffff',c:'#4de8ff',p:'#b9a7ff',y:'#ffd23f',f:'#ff8a3d'};
+  var ship=document.createElement('a');ship.id='ship';ship.target='_blank';ship.rel='noopener';ship.setAttribute('aria-label','Now playing on Spotify');
+  ship.innerHTML='<div class="bob"><div class="ban"></div><div class="rope"></div></div>';
+  var cv=document.createElement('canvas');cv.width=cv.height=16;var g=cv.getContext('2d');
+  function paint(fl){g.clearRect(0,0,16,16);R.forEach(function(r,y){for(var x=0;x<16;x++){var k=r[x];if(k==='f'&&!fl)continue;if(P[k]){g.fillStyle=(k==='f'&&fl===2)?'#ffd23f':P[k];g.fillRect(x,y,1,1);}}});}
+  var t=0;paint(1);setInterval(function(){paint(++t%3);},150);
+  ship.querySelector('.bob').appendChild(cv);
+  document.body.appendChild(ship);
+  var ban=ship.querySelector('.ban'),last='';
+  ship.addEventListener('animationiteration',function(e){if(e.target===ship)ship.style.top=(12+Math.random()*60)+'%';});
+  function esc(x){var d=document.createElement('div');d.textContent=x;return d.innerHTML;}
   function check(){
     fetch('https://api.lanyard.rest/v1/users/793431764202684446').then(function(r){return r.json();}).then(function(j){
       var d=j&&j.success&&j.data;
-      if(!d||!d.listening_to_spotify||!d.spotify){off();return;}
+      if(!d||!d.listening_to_spotify||!d.spotify){ship.classList.remove('on');last='';return;}
       var s=d.spotify;
-      el.href='https://open.spotify.com/track/'+s.track_id;
-      el.innerHTML=(s.album_art_url?'<img alt="" src="'+esc(s.album_art_url)+'">':'')+'<div><div class="np-l">&#127911; Now playing</div><b>'+esc(s.song)+'</b><span class="np-a">'+esc(s.artist.replace(/;/g,','))+'</span></div>';
-    }).catch(off);
+      if(s.track_id===last){ship.classList.add('on');return;}
+      last=s.track_id;
+      ship.href='https://open.spotify.com/track/'+s.track_id;
+      ban.innerHTML=(s.album_art_url?'<img alt="" src="'+esc(s.album_art_url)+'">':'')+'<div><div class="lbl"><span class="eq"><i></i><i></i><i></i></span>NOW PLAYING</div>'+esc(s.song)+'<br><span style="color:#8f97c9">'+esc((s.artist||'').replace(/;/g,','))+'</span></div>';
+      ship.classList.add('on');
+    }).catch(function(){ship.classList.remove('on');});
   }
   check();setInterval(check,30000);
 })();
