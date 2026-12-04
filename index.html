@@ -45,7 +45,7 @@ nav a:hover,nav a:focus-visible{color:var(--ink);outline:none}
 .spin{transform-origin:260px 260px;animation:spin 70s linear infinite}
 .spin.r{animation-duration:110s;animation-direction:reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
-h1{font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(2.6rem,10vw,6.6rem);line-height:1.04;letter-spacing:-.01em;margin:0 0 28px}
+h1{font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(2.3rem,8.6vw,5.4rem);line-height:1.04;letter-spacing:-.01em;margin:0 0 28px}
 .name{color:#4E664F;text-shadow:0 0 48px rgba(78,102,79,.55)}
 .hero p{max-width:30ch;font-size:1.25rem;color:var(--muted);margin:0 0 36px}
 .cta{display:inline-block;color:var(--void);background:var(--ink);font-weight:600;text-decoration:none;padding:13px 26px;border-radius:999px;border:0;font-family:inherit;font-size:1rem;cursor:pointer;transition:transform .3s,box-shadow .3s}
@@ -143,6 +143,8 @@ nav a{padding:8px 2px}
 .psongl{font-family:'Press Start 2P',ui-monospace,monospace;font-size:.6rem;color:#c2255f;margin:14px 0 8px}
 .psong{margin:0 0 16px}
 .psong iframe{display:block;width:100%;height:80px;border:0;border-radius:12px;box-shadow:4px 4px 0 #7a1b4a}
+.ch{display:inline-block;will-change:transform;transform-origin:50% 60%}
+.ln.name .ch{text-shadow:0 0 40px rgba(78,102,79,.6)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (prefers-reduced-motion:reduce){#bday .pcard{opacity:1;transform:none}#bday .ufo,#bday .beam{display:none}}
 </style>
@@ -174,24 +176,24 @@ nav a{padding:8px 2px}
         <ellipse cx="260" cy="262" rx="150" ry="26" fill="none" stroke="rgba(210,220,255,.5)" stroke-width="1.5" transform="rotate(-18 260 262)"/>
       </svg>
     </div>
-    <h1>Hi, I’m<br><span class="name">Vesc.</span></h1>
-    <p>Welcome to my corner of the universe. Take a look around.</p>
+    <h1 id="hl" aria-label="Welcome to Vesc Space"><span class="ln">Welcome to</span><br><span class="ln name">Vesc Space</span></h1>
+    <p>My little corner of the universe. Take a look around.</p>
     <a class="cta" href="#skills">Explore</a>
   </div>
 
   <section id="skills">
     <h2>Things I’ve done</h2>
-    <div class="skill"><b>Set up local AI</b><div class="track"><i data-w="60"></i></div></div>
-    <div class="skill"><b>Vibe coded an app</b><div class="track"><i data-w="75"></i></div></div>
+    <div class="skill"><b>AI setup (OpenClaw)</b><div class="track"><i data-w="60"></i></div></div>
+    <div class="skill"><b>Vibe coding apps</b><div class="track"><i data-w="75"></i></div></div>
     <div class="skill"><b>Computers & tech</b><div class="track"><i data-w="85"></i></div></div>
     <div class="skill"><b>Minecraft & PC</b><div class="track"><i data-w="70"></i></div></div>
   </section>
 
   <section id="work">
     <h2>Selected work</h2>
-    <div class="proj"><h3>Local AI (OpenClaw)</h3><p>I set up OpenClaw, an open-source AI assistant that runs on my own computer instead of in someone else’s cloud. It can chat with me and do tasks for me, and I connected it to my phone and my watch app so I can use it anywhere.</p></div>
-    <div class="proj"><h3>Debt tracker app</h3><p>I vibe coded an app to keep track of money people owe me. I described what I wanted, then shaped it with AI until it worked the way I needed.</p></div>
-    <div class="proj"><h3>Minecraft & PC</h3><p>I play a lot of Minecraft and know it well, both Java and Bedrock. I also love watching PC build videos and want to build my own one day. PCs in general are just my thing.</p></div>
+    <div class="proj"><h3>OpenClaw setup</h3><p>Got my own AI assistant up and running with OpenClaw.</p></div>
+    <div class="proj"><h3>Vibe-coded apps</h3><p>I build apps by describing what I want and shaping it with AI.</p></div>
+    <div class="proj"><h3>Minecraft & PC</h3><p>Tech and games are how I hang out, and this site is part of that.</p></div>
   </section>
 
   <section id="music">
@@ -471,6 +473,39 @@ function ufoURL(){
 }
 document.getElementById('ufoimg').src=ufoURL();
 document.getElementById('pheart').src=heartURL('#ff4f8b');
+(function(){
+  var h=document.getElementById('hl');if(!h)return;
+  var chars=[];
+  h.querySelectorAll('.ln').forEach(function(ln){
+    var t=ln.textContent;ln.textContent='';ln.setAttribute('aria-hidden','true');
+    for(var i=0;i<t.length;i++){
+      var c=document.createElement('span');c.className='ch';c.textContent=t[i]===' '?'\u00a0':t[i];ln.appendChild(c);
+      if(t[i]!==' ')chars.push({el:c,x:0,y:0,vx:0,vy:0,p:Math.random()*6.283,s:.6+Math.random()*.6});
+    }
+  });
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var px=-9999,py=-9999,down=false;
+  addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;},{passive:true});
+  addEventListener('pointerdown',function(e){px=e.clientX;py=e.clientY;down=true;},{passive:true});
+  function up(e){down=false;if(e.pointerType==='touch'){px=-9999;py=-9999;}}
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  var t0=performance.now();
+  function tick(now){
+    var t=(now-t0)/1000;
+    for(var i=0;i<chars.length;i++){
+      var c=chars[i],r=c.el.getBoundingClientRect();
+      if(r.bottom<-300||r.top>innerHeight+300)continue;
+      var cx=r.left+r.width/2,cy=r.top+r.height/2,dx=cx-px,dy=cy-py,d=Math.sqrt(dx*dx+dy*dy)||1,R=down?300:150;
+      if(d<R){var f=Math.pow(1-d/R,2)*(down?-2.2:3.2);c.vx+=dx/d*f;c.vy+=dy/d*f;}
+      var tx=Math.sin(t*c.s+c.p)*3,ty=Math.sin(t*c.s*1.3+c.p*1.7)*8;
+      c.vx+=(tx-c.x)*.035;c.vy+=(ty-c.y)*.035;
+      c.vx*=.9;c.vy*=.9;c.x+=c.vx;c.y+=c.vy;
+      c.el.style.transform='translate3d('+c.x.toFixed(2)+'px,'+c.y.toFixed(2)+'px,0) rotate('+(c.x*.12+Math.sin(t*c.s+c.p)*2.5).toFixed(2)+'deg)';
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
 (function(){
   var box=document.getElementById('spotbox');
   function load(){var f=document.createElement('iframe');f.src='https://open.spotify.com/embed/playlist/0jQOmgehpSrs7ZMqcSg19L?utm_source=generator&theme=0';f.title='My playlist on Spotify';f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.loading='lazy';box.appendChild(f);}
