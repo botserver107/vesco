@@ -148,6 +148,30 @@ nav a{padding:8px 2px}
 }
 @media (max-height:640px){.pmsg{font-size:1.02rem}.pcard{padding:16px 14px 14px}.ptitle{margin-bottom:8px}.pheart{display:none}}
 .spot{max-width:640px}
+#nlayer{position:absolute;left:0;top:0;width:100%;height:0;z-index:0;pointer-events:none}
+#nlayer i{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff6e0;box-shadow:0 0 6px 2px rgba(255,201,138,.8),0 0 16px 4px rgba(255,201,138,.3);animation:ntw 3s ease-in-out infinite}
+#nlayer i.hot{transform:scale(1.8)}
+@keyframes ntw{50%{opacity:.55}}
+#ntip,#npop{position:fixed;z-index:6;max-width:260px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(11,16,48,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:.92rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#ntip{pointer-events:none;word-wrap:break-word}
+#ntip b{color:var(--amber);font-weight:600}
+#ntip small{display:block;color:var(--muted);font-size:.75rem;margin-top:2px}
+#npop{width:250px;position:absolute}
+#npop .t{color:var(--amber);font-size:.85rem;margin-bottom:6px}
+#npop input{display:block;width:100%;margin:0 0 6px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:rgba(5,6,15,.6);color:var(--ink);font:inherit;font-size:.9rem}
+#npop .r{display:flex;gap:6px;justify-content:flex-end}
+#npop button{padding:6px 12px;border-radius:999px;border:0;font:inherit;font-size:.85rem;cursor:pointer;background:var(--ink);color:var(--void)}
+#npop button.x{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+#npop .m{color:var(--muted);font-size:.8rem;min-height:1em}
+.gb{margin-top:44px;max-width:640px}
+.gb h3{font-family:'Syne',sans-serif;font-size:1.2rem;margin:0 0 12px}
+.gb h3 span{color:var(--muted);font-size:.9rem;font-family:'Manrope',sans-serif;font-weight:500}
+.gb ul{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:rgba(10,14,40,.45)}
+.gb li{padding:10px 14px;border-bottom:1px solid var(--line);word-wrap:break-word;cursor:pointer}
+.gb li:last-child{border-bottom:0}
+.gb li b{color:var(--amber);font-weight:600;margin-right:6px}
+.gb li small{color:var(--muted);font-size:.75rem;margin-left:6px}
+.gb li.gb-e{color:var(--muted);cursor:default}
 #ship{position:fixed;left:0;top:30%;z-index:0;display:flex;align-items:center;text-decoration:none;color:#e9ecff;pointer-events:auto;will-change:transform;animation:shipfly 48s linear infinite;visibility:hidden}
 #ship.on{visibility:visible}
 #ship .bob{display:flex;align-items:center;animation:shipbob 3s ease-in-out infinite}
@@ -257,13 +281,17 @@ nav a{padding:8px 2px}
 
   <section id="hang" class="hang">
     <h2>Come hang out</h2>
-    <p>Click anywhere on the sky to leave a star. Or make a wish and watch it appear.</p>
+    <p>Click anywhere on the sky to leave a star. Add a message and it stays there for everyone. Or make a wish and watch it appear.</p>
     <button class="cta ghost" id="wish">Make a wish</button>
     <a class="cta ghost" href="https://discord.com/users/793431764202684446" target="_blank" rel="noopener">Discord</a>
     <div class="term">
       <div class="term-bar"><i></i><i></i><i></i></div>
       <div class="term-body" id="tbody" aria-live="polite"></div>
       <label class="term-in"><span>vesc@space ~ %</span><input id="tin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input"></label>
+    </div>
+    <div class="gb">
+      <h3>Messages from the sky <span id="gbn"></span></h3>
+      <ul id="gbl"><li class="gb-e">Loading…</li></ul>
     </div>
   </section>
 </main>
@@ -324,7 +352,7 @@ function size(){
 size();addEventListener('resize',size);
 addEventListener('scroll',function(){sy=scrollY;},{passive:true});
 addEventListener('click',function(e){
-  if(window.skyOn||e.target.closest('button,a,#gift,.term'))return;
+  if(window.skyOn||e.target.closest('button,a,input,#gift,.term,#npop,.gb'))return;
   dropped.push({x:e.clientX,y:e.clientY+sy*0.1,r:1.8,p:0,s:.02,z:0,g:1,t:0,b:performance.now()});
 });
 function draw(){
@@ -785,6 +813,70 @@ document.getElementById('pheart').src=heartURL('#ff4f8b');
     }).catch(function(){ship.classList.remove('on');});
   }
   check();setInterval(check,30000);
+})();
+(function(){
+  var URL='https://iydzfgbbmbsihzvdzzaf.supabase.co/rest/v1/notes',KEY='sb_publishable_zrnmQw8UmTWtUlnXATVmGw_-otiAzjq';
+  var H={apikey:KEY,'Content-Type':'application/json'};
+  var notes=[],layer=document.createElement('div'),tip=document.createElement('div'),pop=null,lastPost=0;
+  layer.id='nlayer';tip.id='ntip';tip.hidden=true;document.body.appendChild(layer);document.body.appendChild(tip);
+  var gbl=document.getElementById('gbl'),gbn=document.getElementById('gbn');
+  function esc(t){var d=document.createElement('div');d.textContent=t==null?'':t;return d.innerHTML;}
+  function when(t){var d=(Date.now()-new Date(t))/1000;if(d<60)return 'just now';if(d<3600)return Math.floor(d/60)+'m ago';if(d<86400)return Math.floor(d/3600)+'h ago';if(d<2592000)return Math.floor(d/86400)+'d ago';return new Date(t).toLocaleDateString();}
+  function pos(n){return {x:n.x*document.documentElement.clientWidth,y:n.y};}
+  function place(){notes.forEach(function(n){var p=pos(n);n.el.style.left=p.x+'px';n.el.style.top=p.y+'px';});}
+  function add(n,top){n.el=document.createElement('i');layer.appendChild(n.el);if(top)notes.unshift(n);else notes.push(n);}
+  function list(){
+    gbn.textContent=notes.length?'('+notes.length+')':'';
+    if(!notes.length){gbl.innerHTML='<li class="gb-e">No messages yet. Be the first to leave a star!</li>';return;}
+    gbl.innerHTML=notes.map(function(n,i){return '<li data-i="'+i+'"><b>'+esc(n.name||'Someone')+'</b>'+esc(n.msg)+'<small>'+when(n.created_at)+'</small></li>';}).join('');
+  }
+  function show(n,cx,cy){
+    tip.innerHTML='<b>'+esc(n.name||'Someone')+'</b> '+esc(n.msg)+'<small>'+when(n.created_at)+'</small>';tip.hidden=false;
+    var w=tip.offsetWidth,h=tip.offsetHeight,vw=innerWidth;
+    tip.style.left=Math.max(8,Math.min(vw-w-8,cx-w/2))+'px';tip.style.top=(cy-h-14<8?cy+16:cy-h-14)+'px';
+    notes.forEach(function(m){m.el.classList.toggle('hot',m===n);});
+  }
+  function hide(){tip.hidden=true;notes.forEach(function(m){m.el.classList.remove('hot');});}
+  function near(cx,cy){var px=cx+scrollX,py=cy+scrollY,best=null,bd=16*16;notes.forEach(function(n){var p=pos(n),d=(p.x-px)*(p.x-px)+(p.y-py)*(p.y-py);if(d<bd){bd=d;best=n;}});return best;}
+  fetch(URL+'?select=id,created_at,name,msg,x,y&order=created_at.desc&limit=500',{headers:H}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){a.forEach(function(n){add(n);});place();list();}).catch(function(){gbl.innerHTML='<li class="gb-e">Couldn’t load messages right now.</li>';});
+  addEventListener('resize',place);
+  gbl.addEventListener('click',function(e){var li=e.target.closest('li[data-i]');if(!li)return;var n=notes[+li.dataset.i];if(!n)return;var p=pos(n);scrollTo({top:p.y-innerHeight/2,behavior:'smooth'});setTimeout(function(){show(n,p.x-scrollX,p.y-scrollY);setTimeout(hide,4000);},700);});
+  addEventListener('mousemove',function(e){if(pop||window.skyOn)return;var n=near(e.clientX,e.clientY);if(n)show(n,e.clientX,e.clientY);else if(!tip.hidden)hide();},{passive:true});
+  addEventListener('scroll',function(){if(!tip.hidden)hide();},{passive:true});
+  function closePop(){if(pop){pop.remove();pop=null;}}
+  addEventListener('click',function(e){
+    if(window.skyOn)return;
+    if(pop&&pop.contains(e.target))return;
+    if(e.target.closest('button,a,input,#gift,.term,.gb'))return;
+    var n=near(e.clientX,e.clientY);
+    if(n){e.stopImmediatePropagation();closePop();show(n,e.clientX,e.clientY);return;}
+    hide();
+    if(pop){closePop();return;}
+    var x=(e.clientX+scrollX)/document.documentElement.clientWidth,y=e.clientY+scrollY;
+    pop=document.createElement('div');pop.id='npop';
+    pop.innerHTML='<div class="t">&#10022; Make this star stay?</div><input class="nm" maxlength="30" placeholder="Your name (optional)"><input class="ms" maxlength="200" placeholder="Leave a message…"><div class="m"></div><div class="r"><button class="x" type="button">No thanks</button><button class="ok" type="button">Save star</button></div>';
+    document.body.appendChild(pop);
+    var w=pop.offsetWidth,h=pop.offsetHeight;
+    pop.style.left=(scrollX+Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2)))+'px';pop.style.top=(scrollY+(e.clientY+h+20>innerHeight?Math.max(8,e.clientY-h-14):e.clientY+14))+'px';
+    var nm=pop.querySelector('.nm'),ms=pop.querySelector('.ms'),m=pop.querySelector('.m'),ok=pop.querySelector('.ok');
+    try{nm.value=localStorage.getItem('vesc_name')||'';}catch(_){}
+    pop.querySelector('.x').onclick=closePop;
+    function send(){
+      var msg=ms.value.trim(),name=nm.value.trim();
+      if(!msg){m.textContent='Write a message first.';ms.focus();return;}
+      if(Date.now()-lastPost<20000){m.textContent='Slow down a little, space traveler.';return;}
+      ok.disabled=true;m.textContent='Saving…';
+      try{localStorage.setItem('vesc_name',name);}catch(_){}
+      fetch(URL,{method:'POST',headers:Object.assign({Prefer:'return=representation'},H),body:JSON.stringify({name:name||null,msg:msg,x:Math.max(0,Math.min(1,x)),y:Math.max(0,y)})})
+        .then(function(r){if(!r.ok)throw 0;return r.json();})
+        .then(function(a){lastPost=Date.now();add(a[0],true);place();list();closePop();var p=pos(a[0]);show(a[0],p.x-scrollX,p.y-scrollY);setTimeout(hide,3000);})
+        .catch(function(){ok.disabled=false;m.textContent='Couldn’t save. Try again?';});
+    }
+    ok.onclick=send;
+    ms.addEventListener('keydown',function(k){if(k.key==='Enter')send();if(k.key==='Escape')closePop();});
+    nm.addEventListener('keydown',function(k){if(k.key==='Enter')ms.focus();if(k.key==='Escape')closePop();});
+    setTimeout(function(){ms.focus({preventScroll:true});},30);
+  },true);
 })();
 var BDAYDATA='eyJ0IjogIkhBUFBZIEJJUlRIREFZLFxuQVJEWU5JISIsICJwIjogWyJUaGFuayB5b3UgZm9yIGV2ZXJ5IHNpbmdsZSB5ZWFyIHlvdSBoYXZlIHN0YXllZCBieSBteSBzaWRlLiBZb3UgYXJlIHRoZSBncmVhdGVzdCB0aGluZyB0aGF0IGhhcyBldmVyIGhhcHBlbmVkIHRvIG1lLCBhbmQgSeKAmW0gZ3JhdGVmdWwgZm9yIHlvdSBtb3JlIHRoYW4gSSBrbm93IGhvdyB0byBzYXkuIiwgIkkgaG9wZSB0aGlzIG5ldyB5ZWFyIGlzIGFzIGJyaWdodCwga2luZCBhbmQgYmVhdXRpZnVsIGFzIHlvdSBhcmUsIGFuZCB0aGF0IGl0IGJyaW5ncyB5b3UgZXZlcnl0aGluZyB5b3VyIGhlYXJ0IHdpc2hlcyBmb3IuIiwgIkFuZCBvbmUgc21hbGwgZmF2b3IsIG15IGxvdmU6IHBsZWFzZSBkb27igJl0IGF2b2lkIG1lLiBJIHdhbnQgdG8gc2hhcmUgZXZlcnkgeWVhciBhaGVhZCB3aXRoIHlvdS4iXSwgInMiOiAiV2l0aCBhbGwgbXkgaGVhcnQsXG5BZmlxIn0=';
 function fillBday(){
