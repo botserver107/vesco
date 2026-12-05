@@ -245,6 +245,9 @@ nav a{padding:8px 2px}
 html.skyon #tars,html.skyon #tsay{display:none!important}
 #skui .mo-only{display:none}
 #skui.loc .mo-only{display:block}
+#skui .mo-in{display:none}
+#skui.loc .mo-in{display:inline-block}
+#skui.nogyro .mo-in{display:none}
 #skui.loc #skinfo,#skui.loc #skhint{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px)}
 #mcard{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:min(320px,calc(100% - 32px));padding:14px 16px;border-radius:16px;background:rgba(8,11,34,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--line);pointer-events:auto;color:var(--ink)}
 .mch{display:flex;gap:12px;align-items:center}
@@ -448,7 +451,7 @@ html.skyon #tars,html.skyon #tsay{display:none!important}
 </div>
 <button id="sstar" aria-label="A special star. Tap to explore the real night sky" title="A special star"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc98a" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></button>
 <div id="skui" aria-hidden="true">
-  <div class="skbar"><button class="skb" id="skx">&#10005; Back</button><button class="skb on" id="skl" aria-pressed="true">Lines</button></div>
+  <div class="skbar"><button class="skb" id="skx">&#10005; Back</button><button class="skb on" id="skl" aria-pressed="true">Lines</button><button class="skb mo-in" id="mgyro" type="button" aria-pressed="false">&#129517; Point phone</button></div>
   <div id="skhint">Drag to look around &middot; pinch or scroll to zoom &middot; tap a star</div>
   <div id="skinfo" hidden></div>
   <div id="skcred">Stars: HYG Database (CC BY-SA 4.0) &middot; Constellation lines: d3-celestial &copy; Olaf Frohn (BSD-3) &middot; Moon &amp; Sun: Meeus formulas</div>
@@ -465,8 +468,8 @@ html.skyon #tars,html.skyon #tsay{display:none!important}
   <div id="mlocp" class="mpop" hidden>
     <div class="mph">Where are you?</div>
     <button class="skb" id="mgeo" type="button">&#128205; Use my location</button>
-    <div class="mlor">or search for a city</div>
-    <form id="mlf"><input id="mlq" type="text" placeholder="City name" autocomplete="off" aria-label="City name"><button class="skb" type="submit">Search</button></form>
+    <div class="mlor">or search for your town</div>
+    <form id="mlf"><input id="mlq" type="text" placeholder="Town or city, e.g. Gurun Kedah" autocomplete="off" aria-label="Town or city"><button class="skb" type="submit">Search</button></form>
     <div id="mlr"></div><div id="mlmsg"></div>
   </div>
   <div id="mcal" class="mpop" hidden>
@@ -959,7 +962,7 @@ var VA=(function(){
     if(save)try{localStorage.setItem('vesc_loc',JSON.stringify({lat:LAT,lon:LON,name:LNAME}));}catch(_){}
     window.vescLocChanged&&window.vescLocChanged();compute();
   }
-  function flyToMoon(){fly={a:VA.norm(-MAZ),d:Math.max(-25,Math.min(85,MALT)),z:Math.max(zoom,1.1)};ia=ib=0;}
+  function flyToMoon(){if(GY)return;fly={a:VA.norm(-MAZ),d:Math.max(-25,Math.min(85,MALT)),z:Math.max(zoom,1.1)};ia=ib=0;}
   function pops(show){['mlocp','mcal'].forEach(function(i){$(i).hidden=i!==show;});}
   function locPop(){if(!$('mlocp').hidden||!$('mcal').hidden){pops(null);return true;}return false;}
   function locStart(){
@@ -973,7 +976,7 @@ var VA=(function(){
     }else{MX=null;$('skhint').innerHTML=HINT0;}
     ui.classList.toggle('loc',LOC);
   }
-  function locStop(){if(LOC&&FREE){a0=FREE[0];d0=FREE[1];zoom=FREE[2];}LOC=false;MX=null;play=false;fly=null;mScr=arP=null;pops(null);ui.classList.remove('loc');}
+  function locStop(){gyroOff();if(LOC&&FREE){a0=FREE[0];d0=FREE[1];zoom=FREE[2];}LOC=false;MX=null;play=false;fly=null;mScr=arP=null;pops(null);ui.classList.remove('loc');}
   function locTick(now){
     var dt=Math.min(100,now-(prevNow||now));prevNow=now;
     if(play){TT+=dt*3600;compute();}
@@ -1051,11 +1054,11 @@ var VA=(function(){
     }else{
       var vc=prR(MH[0],MH[1],MH[2],q),dx=q[0]-W/2,dy=q[1]-H/2;if(vc<-.97){dx=0;dy=1;}
       var L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
-      var top=W<640?150:80,bot=H-(W<640?215:200),cy2=(top+bot)/2,t=1e9;
+      var cr=$('mcard').getBoundingClientRect(),tr=$('mtime').getBoundingClientRect(),top=W<640?cr.bottom+36:80,bot=(tr.top||H-200)-36,cy2=(top+bot)/2,t=1e9;
       if(dx>0)t=Math.min(t,(W-44-W/2)/dx);if(dx<0)t=Math.min(t,(44-W/2)/dx);if(dy>0)t=Math.min(t,(bot-cy2)/dy);if(dy<0)t=Math.min(t,(top-cy2)/dy);
-      var px2=W/2+dx*t,py2=cy2+dy*t;arP=[px2,py2];
+      var px2=W/2+dx*t,py2=cy2+dy*t;if(px2>cr.left-30&&py2<cr.bottom+30)py2=cr.bottom+36;arP=[px2,py2];
       g.save();g.translate(px2,py2);g.fillStyle='rgba(8,11,34,.8)';g.strokeStyle='rgba(255,201,138,.7)';g.lineWidth=1.5;g.beginPath();g.arc(0,0,22,0,6.2832);g.fill();g.stroke();
-      g.rotate(Math.atan2(dy,dx));g.fillStyle='#ffc98a';g.beginPath();g.moveTo(11,0);g.lineTo(-5,-7);g.lineTo(-5,7);g.closePath();g.fill();g.restore();
+      g.rotate(Math.atan2(dy,dx));g.fillStyle='#ffc98a';g.beginPath();g.moveTo(13,0);g.lineTo(-7,-9);g.lineTo(-2,0);g.lineTo(-7,9);g.closePath();g.fill();g.restore();
       g.fillStyle='rgba(255,226,190,.9)';g.font='600 11px Manrope,system-ui,sans-serif';g.fillText('Moon',px2,py2+(dy>0?-32:32));
     }
   }
@@ -1093,19 +1096,64 @@ var VA=(function(){
     navigator.geolocation.getCurrentPosition(function(p){setLoc({lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),name:'Your location'},true);msg.textContent='';pops(null);flyToMoon();},
       function(){msg.textContent='Location was blocked. Search a city instead.';},{timeout:12000,maximumAge:6e5});
   };
+  var GY=false,gOff=0,gAz=null,gAlt=20,gEvt='',gGot=0;
+  try{gOff=+localStorage.getItem('vesc_gyoff')||0;}catch(_){}
+  if(!(window.DeviceOrientationEvent&&('ontouchstart' in window||navigator.maxTouchPoints>0)))ui.classList.add('nogyro');
+  function gyroEv(e){
+    var a=e.alpha,b=e.beta,gm=e.gamma;if(b==null||gm==null)return;
+    b*=R;gm*=R;var cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(gm),sg=Math.sin(gm),az,alt=Math.asin(Math.max(-1,Math.min(1,-cb*cg)))/R;
+    if(e.webkitCompassHeading!=null&&e.webkitCompassHeading>=0)az=e.webkitCompassHeading;
+    else{if(a==null)return;a*=R;var ca=Math.cos(a),sa=Math.sin(a);az=Math.atan2(-ca*sg-sa*sb*cg,-sa*sg+ca*sb*cg)/R;}
+    az=VA.norm(az);gGot++;
+    if(gAz===null){gAz=az;gAlt=alt;}else{var d=((az-gAz+540)%360)-180;gAz=VA.norm(gAz+d*.25);gAlt+=(alt-gAlt)*.25;}
+  }
+  function gyroOff(){if(!GY)return;GY=false;removeEventListener(gEvt,gyroEv);$('mgyro').classList.remove('on');$('mgyro').setAttribute('aria-pressed','false');try{localStorage.setItem('vesc_gyoff',gOff);}catch(_){}}
+  function hint(t){var h=$('skhint');h.textContent=t;h.classList.add('show');clearTimeout(hint.t);hint.t=setTimeout(function(){h.classList.remove('show');},7000);}
+  function gyroOn(){
+    var D=window.DeviceOrientationEvent;
+    function go(){
+      gEvt='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
+      addEventListener(gEvt,gyroEv);GY=true;gAz=null;gGot=0;fly=null;ia=ib=0;
+      $('mgyro').classList.add('on');$('mgyro').setAttribute('aria-pressed','true');
+      hint('Hold your phone up to the sky. If it looks off, drag sideways to line it up.');
+      setTimeout(function(){if(GY&&!gGot){gyroOff();hint('Your phone isn’t sharing motion data with the browser.');}},2500);
+    }
+    if(D&&typeof D.requestPermission==='function')D.requestPermission().then(function(r){if(r==='granted')go();else hint('Motion access was blocked. Allow it in your browser settings.');}).catch(function(){hint('Couldn’t turn on motion.');});
+    else go();
+  }
+  $('mgyro').onclick=function(){if(GY)gyroOff();else gyroOn();};
+  function gyroTick(){if(!GY||gAz===null)return;a0=VA.norm(-(gAz+gOff));d0=Math.max(-35,Math.min(89,gAlt));}
+  function pick(l){setLoc(l,true);$('mlr').innerHTML='';$('mlq').value='';pops(null);flyToMoon();}
   $('mlf').addEventListener('submit',function(e){
-    e.preventDefault();var q=$('mlq').value.trim(),out=$('mlr');if(!q)return;out.textContent='Searching…';
-    fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){
-      out.innerHTML='';var rs=(j&&j.results)||[];if(!rs.length){out.textContent='No places found.';return;}
-      rs.forEach(function(p){var b=document.createElement('button');b.type='button';b.className='mlres';b.textContent=p.name+(p.admin1?', '+p.admin1:'')+(p.country?', '+p.country:'');
-        b.onclick=function(){setLoc({lat:+p.latitude.toFixed(3),lon:+p.longitude.toFixed(3),name:p.name+(p.country_code?', '+p.country_code:'')},true);out.innerHTML='';$('mlq').value='';pops(null);flyToMoon();};out.appendChild(b);});
-    }).catch(function(){out.textContent='Couldn’t search right now.';});
+    e.preventDefault();var q=$('mlq').value.trim(),out=$('mlr');if(!q)return;
+    var co=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
+    if(co&&Math.abs(+co[1])<=90&&Math.abs(+co[2])<=180){pick({lat:+(+co[1]).toFixed(3),lon:+(+co[2]).toFixed(3),name:(+co[1]).toFixed(2)+', '+(+co[2]).toFixed(2)});return;}
+    out.textContent='Searching…';
+    var words=q.toLowerCase().split(/[\s,]+/).filter(Boolean),first=q.split(',')[0].trim(),seen=[],list=[];
+    function add(name,lat,lon){lat=+lat;lon=+lon;if(!isFinite(lat)||!isFinite(lon))return;for(var k=0;k<seen.length;k++)if(Math.abs(seen[k][0]-lat)<.03&&Math.abs(seen[k][1]-lon)<.03)return;seen.push([lat,lon]);list.push({name:name,lat:lat,lon:lon});}
+    function om(name){return fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name='+encodeURIComponent(name)).then(function(r){return r.json();}).then(function(j){return (j&&j.results)||[];}).catch(function(){return [];});}
+    var omq=om(first).then(function(rs){
+      if(!rs.length&&first.indexOf(' ')>0)return om(first.split(' ')[0]);return rs;
+    }).then(function(rs){
+      return rs.map(function(p){var full=(p.name+' '+(p.admin1||'')+' '+(p.admin2||'')+' '+(p.country||'')).toLowerCase(),sc=0;words.forEach(function(w){if(full.indexOf(w)>=0)sc++;});return {p:p,sc:sc};})
+        .filter(function(x){return x.sc>=Math.min(words.length,2)||words.length===1;}).sort(function(a,b){return b.sc-a.sc;}).map(function(x){return x.p;});
+    });
+    var osq=fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=en&q='+encodeURIComponent(q)).then(function(r){return r.json();}).catch(function(){return [];});
+    Promise.all([omq,osq]).then(function(r){
+      r[0].forEach(function(p){add(p.name+(p.admin1?', '+p.admin1:'')+(p.country?', '+p.country:''),p.latitude,p.longitude);});
+      (r[1]||[]).forEach(function(p){var a=p.address||{},town=p.name||a.town||a.city||a.village||(p.display_name||'').split(',')[0];add(town+(a.state?', '+a.state:'')+(a.country?', '+a.country:''),p.lat,p.lon);});
+      out.innerHTML='';
+      if(!list.length){out.textContent='No places found. Try just the town name, or type coordinates like 5.81, 100.47';return;}
+      list.slice(0,8).forEach(function(l){var b=document.createElement('button');b.type='button';b.className='mlres';b.textContent=l.name;
+        b.onclick=function(){pick({lat:+l.lat.toFixed(3),lon:+l.lon.toFixed(3),name:l.name.split(',').slice(0,2).join(',')});};out.appendChild(b);});
+    });
   });
   function clampZ(z){return Math.max(.6,Math.min(7,z));}
   var ptr={},np=0,pd=0,mv=0,tt=0;
   function pdist(){var k=Object.keys(ptr);return Math.hypot(ptr[k[0]][0]-ptr[k[1]][0],ptr[k[0]][1]-ptr[k[1]][1]);}
   function turn(dx,dy){
     var Sx=Math.min(W,H)*.933*zoom,da=dx/(Sx*Math.max(.25,Math.cos(d0*R)))/R,db=dy/Sx/R;
+    if(GY){gOff-=da;ia=ib=0;return;}
     a0=(a0+da+360)%360;d0=Math.max(LOC?-35:-89,Math.min(89,d0+db));ia=da;ib=db;
   }
   sk.addEventListener('pointerdown',function(e){
@@ -1164,7 +1212,7 @@ var VA=(function(){
   function tick(now){
     if(!on)return;
     if(!np&&(Math.abs(ia)>.004||Math.abs(ib)>.004)){a0=(a0+ia+360)%360;d0=Math.max(LOC?-35:-89,Math.min(89,d0+ib));ia*=.94;ib*=.94;}
-    if(LOC)locTick(now);
+    if(LOC){locTick(now);gyroTick();}
     draw(now);requestAnimationFrame(tick);
   }
   function open(mode){
