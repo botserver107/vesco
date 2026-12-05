@@ -300,7 +300,23 @@ html.skyon #tars,html.skyon #tsay{display:none!important}
   .mtb{padding:0 9px}
   .mtz{display:none}
   .mpop{left:50%;transform:translateX(-50%)}
+  .skbar{gap:6px;top:max(10px,env(safe-area-inset-top));left:10px}
+  #skui.loc .skb{padding:7px 12px;font-size:.8rem}
+  #mcard{top:calc(max(10px,env(safe-area-inset-top)) + 42px);left:10px;right:auto;max-width:calc(100% - 20px);padding:6px 10px;border-radius:12px}
+  #mcard.min #mico{width:28px;height:28px}
+  #mcard.min .mcn{font-size:.92rem}
+  #mcard.min .mcs{font-size:.74rem;margin-top:0}
+  #mcard.min .mch{gap:8px}
+  #mtime{width:calc(100% - 16px);bottom:calc(max(8px,env(safe-area-inset-bottom)) + 4px);padding:7px 9px 5px;border-radius:14px}
+  .mtb{min-width:30px;height:30px;padding:0 8px;font-size:.84rem}
+  #mdate{height:30px;padding:0 4px;font-size:.8rem}
+  #mslide{margin:6px 0 2px}
+  .mlk{font-size:.76rem;padding:2px 0}
+  #skui.loc #skcred,#skui.loc #skhint{display:none}
+  #skui.loc #skinfo{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 108px)}
 }
+#skui.bare #mcard,#skui.bare #mtime,#skui.bare .mpop,#skui.bare #skinfo{display:none!important}
+html.skyon #nown{display:none}
 #ship{position:fixed;left:0;top:30%;z-index:0;display:flex;align-items:center;text-decoration:none;color:#e9ecff;pointer-events:auto;will-change:transform;animation:shipfly 48s linear infinite;visibility:hidden}
 #ship.on{visibility:visible}
 #ship .bob{display:flex;align-items:center;animation:shipbob 3s ease-in-out infinite}
@@ -451,7 +467,7 @@ html.skyon #tars,html.skyon #tsay{display:none!important}
 </div>
 <button id="sstar" aria-label="A special star. Tap to explore the real night sky" title="A special star"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc98a" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></button>
 <div id="skui" aria-hidden="true">
-  <div class="skbar"><button class="skb" id="skx">&#10005; Back</button><button class="skb on" id="skl" aria-pressed="true">Lines</button><button class="skb mo-in" id="mgyro" type="button" aria-pressed="false">&#129517; Point phone</button></div>
+  <div class="skbar"><button class="skb" id="skx">&#10005; Back</button><button class="skb on" id="skl" aria-pressed="true">Lines</button><button class="skb mo-in" id="mgyro" type="button" aria-pressed="false">&#129517; Point phone</button><button class="skb mo-in" id="mhide" type="button" aria-pressed="false">Hide panels</button></div>
   <div id="skhint">Drag to look around &middot; pinch or scroll to zoom &middot; tap a star</div>
   <div id="skinfo" hidden></div>
   <div id="skcred">Stars: HYG Database (CC BY-SA 4.0) &middot; Constellation lines: d3-celestial &copy; Olaf Frohn (BSD-3) &middot; Moon &amp; Sun: Meeus formulas</div>
@@ -970,13 +986,13 @@ var VA=(function(){
       FREE=[a0,d0,zoom];var l=window.vescLoc();setLoc(l,false);TT=Date.now();live=true;play=false;compute();
       a0=VA.norm(-MAZ);d0=MALT<0?12:MALT>45?MALT-25:Math.max(MALT,12);zoom=.95;ia=ib=0;fly=null;
       $('skhint').textContent='Drag to look around · use the time bar to travel through time';
-      $('mcard').classList.toggle('min',innerWidth<640);
+      $('mcard').classList.toggle('min',Math.min(innerWidth,screen.width)<640);
       pops(l.guess?'mlocp':null);$('mlmsg').textContent=l.guess?'Using a rough guess for now. Set your location to see your real sky.':'';
       updUi();
     }else{MX=null;$('skhint').innerHTML=HINT0;}
     ui.classList.toggle('loc',LOC);
   }
-  function locStop(){gyroOff();if(LOC&&FREE){a0=FREE[0];d0=FREE[1];zoom=FREE[2];}LOC=false;MX=null;play=false;fly=null;mScr=arP=null;pops(null);ui.classList.remove('loc');}
+  function locStop(){gyroOff();if(LOC&&FREE){a0=FREE[0];d0=FREE[1];zoom=FREE[2];}LOC=false;MX=null;play=false;fly=null;mScr=arP=null;pops(null);ui.classList.remove('loc','bare');$('mhide').textContent='Hide panels';}
   function locTick(now){
     var dt=Math.min(100,now-(prevNow||now));prevNow=now;
     if(play){TT+=dt*3600;compute();}
@@ -1054,7 +1070,7 @@ var VA=(function(){
     }else{
       var vc=prR(MH[0],MH[1],MH[2],q),dx=q[0]-W/2,dy=q[1]-H/2;if(vc<-.97){dx=0;dy=1;}
       var L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
-      var cr=$('mcard').getBoundingClientRect(),tr=$('mtime').getBoundingClientRect(),top=W<640?cr.bottom+36:80,bot=(tr.top||H-200)-36,cy2=(top+bot)/2,t=1e9;
+      var cr=$('mcard').getBoundingClientRect(),tr=$('mtime').getBoundingClientRect(),top=W<640&&cr.width?cr.bottom+36:80,bot=(tr.width?tr.top:H)-36,cy2=(top+bot)/2,t=1e9;
       if(dx>0)t=Math.min(t,(W-44-W/2)/dx);if(dx<0)t=Math.min(t,(44-W/2)/dx);if(dy>0)t=Math.min(t,(bot-cy2)/dy);if(dy<0)t=Math.min(t,(top-cy2)/dy);
       var px2=W/2+dx*t,py2=cy2+dy*t;if(px2>cr.left-30&&py2<cr.bottom+30)py2=cr.bottom+36;arP=[px2,py2];
       g.save();g.translate(px2,py2);g.fillStyle='rgba(8,11,34,.8)';g.strokeStyle='rgba(255,201,138,.7)';g.lineWidth=1.5;g.beginPath();g.arc(0,0,22,0,6.2832);g.fill();g.stroke();
@@ -1089,7 +1105,7 @@ var VA=(function(){
   $('mfind').onclick=flyToMoon;
   $('mdate').addEventListener('change',function(){var v=this.value.split('-');if(v.length!==3)return;var o=new Date(TT);setTime(new Date(+v[0],+v[1]-1,+v[2],o.getHours(),o.getMinutes()).getTime());});
   $('mslide').addEventListener('input',function(){var d=new Date(TT);d.setHours(0,+this.value,0,0);setTime(d.getTime());});
-  $('mcard').querySelector('.mch').addEventListener('click',function(){if(innerWidth<640)$('mcard').classList.toggle('min');});
+  $('mcard').querySelector('.mch').addEventListener('click',function(){if(Math.min(innerWidth,screen.width)<640)$('mcard').classList.toggle('min');});
   $('mgeo').onclick=function(){
     var msg=$('mlmsg');if(!navigator.geolocation){msg.textContent='Your browser can’t share location. Search a city instead.';return;}
     msg.textContent='Asking your browser…';
@@ -1098,7 +1114,12 @@ var VA=(function(){
   };
   var GY=false,gOff=0,gAz=null,gAlt=20,gEvt='',gGot=0;
   try{gOff=+localStorage.getItem('vesc_gyoff')||0;}catch(_){}
-  if(!(window.DeviceOrientationEvent&&('ontouchstart' in window||navigator.maxTouchPoints>0)))ui.classList.add('nogyro');
+  ui.classList.add('nogyro');
+  if(window.DeviceOrientationEvent&&('ontouchstart' in window||navigator.maxTouchPoints>0)){
+    if(typeof DeviceOrientationEvent.requestPermission==='function'&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))ui.classList.remove('nogyro');
+    else ['deviceorientationabsolute','deviceorientation'].forEach(function(n){addEventListener(n,function f(e){if(e.beta!=null&&e.alpha!=null&&(e.beta||e.gamma||e.alpha)){ui.classList.remove('nogyro');removeEventListener(n,f);}});});
+  }
+  $('mhide').onclick=function(){var b=ui.classList.toggle('bare');this.textContent=b?'Show panels':'Hide panels';this.setAttribute('aria-pressed',b);if(b)pops(null);};
   function gyroEv(e){
     var a=e.alpha,b=e.beta,gm=e.gamma;if(b==null||gm==null)return;
     b*=R;gm*=R;var cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(gm),sg=Math.sin(gm),az,alt=Math.asin(Math.max(-1,Math.min(1,-cb*cg)))/R;
