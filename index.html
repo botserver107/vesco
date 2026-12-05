@@ -251,7 +251,23 @@ html.skyon #tars,html.skyon #tsay,html.skyon #radar{display:none!important}
 #radar .rtl{font:9px 'Press Start 2P',monospace;color:var(--amber);letter-spacing:.08em}
 #radar .rx{border:0;background:none;color:var(--muted);font-size:1rem;cursor:pointer;padding:4px 6px}
 #radar .rx:hover{color:#fff}
-#radar .rsay{min-height:2.3em;padding:6px 14px 8px;font:18px/1.12 'VT323',monospace;color:#9fe6ff}
+#radar .rsay{min-height:2.3em;max-height:9.5em;overflow:auto;padding:6px 14px 8px;font:18px/1.12 'VT323',monospace;color:#9fe6ff}
+#radar .rq{display:block;margin-bottom:3px;color:var(--muted);font-size:16px}
+#radar .racts{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
+#radar .racts:not(:empty){padding-bottom:10px}
+#radar .racts button,#radar .rsug button{padding:5px 10px;border:0;border-radius:999px;background:rgba(95,214,255,.1);color:#bfefff;font:600 .76rem 'Manrope',system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(95,214,255,.3)}
+#radar .racts button:hover,#radar .rsug button:hover{background:rgba(95,214,255,.2)}
+#radar .rvo{border:0;background:none;color:var(--muted);font-size:.95rem;cursor:pointer;padding:4px 6px}
+#radar .rvo:hover{color:#fff}
+#radar .rask{padding:8px 10px 0;border-top:1px solid var(--line)}
+#radar .rsug{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+#radar .rsug::-webkit-scrollbar{display:none}
+#radar .rsug button{flex:none}
+#radar .rform{display:flex;gap:6px}
+#radar .rform input{flex:1;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(5,6,15,.6);color:var(--ink);font:500 .88rem 'Manrope',system-ui,sans-serif}
+#radar .rform input:focus{outline:none;border-color:rgba(95,214,255,.6)}
+#radar .rform button{flex:none;width:40px;border:0;border-radius:10px;background:rgba(95,214,255,.16);color:#bfefff;font-size:1rem;cursor:pointer}
+#radar .rpad{padding:0 8px 6px}
 #radar .rtabs{display:flex;gap:4px;padding:0 10px;border-bottom:1px solid var(--line)}
 #radar .rtabs button{flex:1;padding:9px 4px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:600 .84rem 'Manrope',system-ui,sans-serif;cursor:pointer}
 #radar .rtabs button.on{color:#fff;border-bottom-color:var(--amber)}
@@ -281,7 +297,7 @@ html.skyon #tars,html.skyon #tsay,html.skyon #radar{display:none!important}
 #radar .rbt button,#radar .rbt a{padding:6px 11px;border:0;border-radius:999px;background:rgba(255,255,255,.07);color:var(--ink);font:600 .78rem 'Manrope',system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
 #radar .rbt button:hover,#radar .rbt a:hover{box-shadow:inset 0 0 0 1px var(--glow)}
 #radar .rmsg{padding:18px 12px;color:var(--muted);font:18px 'VT323',monospace;text-align:center}
-#radar .rft{display:flex;align-items:center;gap:10px;padding:8px 12px 10px;border-top:1px solid var(--line)}
+#radar .rft{display:flex;align-items:center;gap:10px;padding:8px 12px 10px}
 #radar .rmoon{flex:none;padding:6px 11px;border:0;border-radius:999px;background:rgba(255,201,138,.12);color:#ffd59a;font:600 .78rem 'Manrope',system-ui,sans-serif;cursor:pointer}
 #radar .rsrc{color:rgba(143,151,201,.6);font-size:.62rem;line-height:1.3}
 #skui .mo-only{display:none}
@@ -1098,6 +1114,26 @@ var VA=(function(){
       var sg=g.createRadialGradient(o[0],o[1],0,o[0],o[1],60);sg.addColorStop(0,'rgba(255,244,214,1)');sg.addColorStop(.18,'rgba(255,226,150,.9)');sg.addColorStop(1,'rgba(255,200,120,0)');
       g.fillStyle=sg;g.beginPath();g.arc(o[0],o[1],60,0,6.2832);g.fill();g.fillStyle='rgba(255,240,210,.9)';g.font='600 12px Manrope,system-ui,sans-serif';g.fillText('Sun',o[0],o[1]+30);
     }
+    if(window.vescSkyExtra){
+      var X=window.vescSkyExtra(TT,LAT,LON),day=skyBg(),q2=[0,0];
+      X.pl.forEach(function(pl){
+        if(pl.alt<-1)return;var v=VA.hvec(pl.alt,pl.az);if(!prH(v[0],v[1],v[2],o)||o[0]<-30||o[0]>W+30||o[1]<-30||o[1]>H+30)return;
+        var r=Math.max(2.2,4.4-pl.mag*.75)*Math.sqrt(zoom),al=Math.max(pl.mag<-3.5?.85:.3,1-day);
+        g.save();g.globalAlpha=al;var gg=g.createRadialGradient(o[0],o[1],0,o[0],o[1],r*4.5);gg.addColorStop(0,pl.col);gg.addColorStop(.25,pl.col+'88');gg.addColorStop(1,pl.col+'00');
+        g.fillStyle=gg;g.beginPath();g.arc(o[0],o[1],r*4.5,0,6.2832);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(o[0],o[1],r*.7,0,6.2832);g.fill();
+        g.globalAlpha=Math.max(.6,al);g.font='600 11px Manrope,system-ui,sans-serif';g.fillStyle=pl.col;g.fillText(pl.name,o[0],o[1]+r*1.6+11);g.restore();
+      });
+      if(X.iss){
+        var P=X.iss.pass,first=true,last=null;g.save();g.setLineDash([5,6]);g.lineWidth=2;g.strokeStyle='rgba(159,230,255,.75)';g.beginPath();
+        P.pts.forEach(function(pt){var v=VA.hvec(pt.alt,pt.az),vc=prR(v[0],v[1],v[2],q2);if(vc<-.6){first=true;return;}if(first){g.moveTo(q2[0],q2[1]);first=false;}else g.lineTo(q2[0],q2[1]);last=[q2[0],q2[1]];});
+        g.stroke();g.setLineDash([]);
+        var n=P.pts.length;if(n>2){var a=P.pts[n-3],b=P.pts[n-1],va=VA.hvec(a.alt,a.az),vb=VA.hvec(b.alt,b.az),qa=[0,0],qb=[0,0];if(prR(va[0],va[1],va[2],qa)>-.6&&prR(vb[0],vb[1],vb[2],qb)>-.6){var an=Math.atan2(qb[1]-qa[1],qb[0]-qa[0]);g.save();g.translate(qb[0],qb[1]);g.rotate(an);g.fillStyle='rgba(159,230,255,.9)';g.beginPath();g.moveTo(8,0);g.lineTo(-6,-6);g.lineTo(-6,6);g.closePath();g.fill();g.restore();}}
+        g.restore();
+        var mv=VA.hvec(P.max,P.maz);if(prH(mv[0],mv[1],mv[2],o)){g.font='600 11px Manrope,system-ui,sans-serif';g.fillStyle='rgba(159,230,255,.95)';g.fillText('ISS path · highest '+new Date(P.mt).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}),o[0],o[1]-16);}
+        var N=X.iss.now;if(N&&N.alt>-1){var nv=VA.hvec(N.alt,N.az);if(prH(nv[0],nv[1],nv[2],o)){var lit=N.lit;g.save();g.fillStyle=lit?'#fff':'rgba(160,170,200,.6)';g.shadowColor='#9fe6ff';g.shadowBlur=lit?16:0;g.beginPath();g.arc(o[0],o[1],lit?4.5:3,0,6.2832);g.fill();g.restore();
+          g.font='700 12px Manrope,system-ui,sans-serif';g.fillStyle='#e9fbff';g.fillText(lit?'ISS':'ISS (in Earth’s shadow)',o[0],o[1]+18);}}
+      }
+    }
     mScr=null;arP=null;
     var sR=Math.asin(1737.4/MOON.dist),r=Math.max(SC*sR,13*Math.sqrt(zoom)+5),q=[0,0];
     if(prH(MH[0],MH[1],MH[2],o)&&o[0]>-r&&o[0]<W+r&&o[1]>-r&&o[1]<H+r){
@@ -1314,7 +1350,7 @@ var VA=(function(){
   var u=FAKE?1000/Math.min(screen.width,screen.height):1;
   if(u>1){star.style.width=star.style.height=(44*u)+'px';star.style.margin=(-22*u)+'px 0 0 '+(-22*u)+'px';}
   star.addEventListener('click',open);
-  window.openMoonSky=function(t){var was=on||busy;open('moon');if(t&&!was){setTime(t);updUi();}};
+  window.openMoonSky=function(t,aim){var was=on||busy;open('moon');if(t&&!was){setTime(t);updUi();}if(aim&&!was){a0=VA.norm(-aim.az);d0=Math.max(5,Math.min(80,aim.alt-8));ia=ib=0;fly=null;}};
   $('skx').addEventListener('click',close);
   $('skl').addEventListener('click',function(){lines=!lines;this.classList.toggle('on',lines);this.setAttribute('aria-pressed',lines?'true':'false');});
   addEventListener('keydown',function(e){if(on&&e.key==='Escape'){if(LOC&&locPop())return;close();}});
@@ -1652,6 +1688,106 @@ window.vescLoc=function(){
   b.addEventListener('click',function(){b.hidden=true;});
   try{if(!sessionStorage.getItem('vesc_tars')){sessionStorage.setItem('vesc_tars','1');setTimeout(function(){if(i<0&&!window.skyOn)say('Hi. I’m TARS. Click me for rocket launches, eclipses, meteor showers and space news.');},6500);}}catch(_){}
 })();
+window.VPL=(function(){
+  var R=Math.PI/180,E=[
+    ['Mercury',[0.38709927,0.00000037,0.20563593,0.00001906,7.00497902,-0.00594749,252.25032350,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],'#c9b9a6'],
+    ['Venus',[0.72333566,0.00000390,0.00677672,-0.00004107,3.39467605,-0.00078890,181.97909950,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],'#fff2c9'],
+    ['Earth',[1.00000261,0.00000562,0.01671123,-0.00004392,-0.00001531,-0.01294668,100.46457166,35999.37244981,102.93768193,0.32327364,0,0]],
+    ['Mars',[1.52371034,0.00001847,0.09339410,0.00007882,1.84969142,-0.00813131,-4.55343205,19140.30268499,-23.94362959,0.44441088,49.55953891,-0.29257343],'#ff9a6b'],
+    ['Jupiter',[5.20288700,-0.00011607,0.04838624,-0.00013253,1.30439695,-0.00183714,34.39644051,3034.74612775,14.72847983,0.21252668,100.47390909,0.20469106],'#ffe1b0'],
+    ['Saturn',[9.53667594,-0.00125060,0.05386179,-0.00050991,2.48599187,0.00193609,49.95424423,1222.49362201,92.59887831,-0.41897216,113.66242448,-0.28867794],'#f3d7a0']];
+  function helio(k,T){
+    var q=E[k][1],a=q[0]+q[1]*T,e=q[2]+q[3]*T,I=(q[4]+q[5]*T)*R,L=q[6]+q[7]*T,w=q[8]+q[9]*T,O=(q[10]+q[11]*T)*R,M=((L-w)%360)*R,EE=M+e*Math.sin(M);
+    for(var i=0;i<8;i++)EE-=(EE-e*Math.sin(EE)-M)/(1-e*Math.cos(EE));
+    var x=a*(Math.cos(EE)-e),y=a*Math.sqrt(1-e*e)*Math.sin(EE),ww=w*R-O,cw=Math.cos(ww),sw=Math.sin(ww),cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(I),sI=Math.sin(I);
+    return [(cw*cO-sw*sO*cI)*x+(-sw*cO-cw*sO*cI)*y,(cw*sO+sw*cO*cI)*x+(-sw*sO+cw*cO*cI)*y,(sw*sI)*x+(cw*sI)*y];
+  }
+  function mag(n,r,d,al){switch(n){
+    case 'Mercury':return -0.42+5*Math.log10(r*d)+0.038*al-0.000273*al*al+0.000002*al*al*al;
+    case 'Venus':return -4.40+5*Math.log10(r*d)+0.0009*al+0.000239*al*al-0.00000065*al*al*al;
+    case 'Mars':return -1.52+5*Math.log10(r*d)+0.016*al;
+    case 'Jupiter':return -9.40+5*Math.log10(r*d)+0.005*al;
+    default:return -8.88+5*Math.log10(r*d)+0.044*al;}}
+  function pos(t){
+    var T=(t/864e5+2440587.5-2451545)/36525,ea=helio(2,T),eps=(23.43928-0.0130042*T)*R,out=[];
+    for(var k=0;k<6;k++){if(k===2)continue;var h=helio(k,T),g=[h[0]-ea[0],h[1]-ea[1],h[2]-ea[2]],d=Math.hypot(g[0],g[1],g[2]);
+      var lt=d*0.0057755;h=helio(k,T-lt/36525);g=[h[0]-ea[0],h[1]-ea[1],h[2]-ea[2]];d=Math.hypot(g[0],g[1],g[2]);
+      var r=Math.hypot(h[0],h[1],h[2]),re=Math.hypot(ea[0],ea[1],ea[2]),al=Math.acos(Math.max(-1,Math.min(1,(r*r+d*d-re*re)/(2*r*d))))/R,
+          lam=Math.atan2(g[1],g[0])/R+1.397*T,bet=Math.asin(g[2]/d)/R,  /* precession J2000 -> of date */
+          ye=g[1]*Math.cos(eps)-g[2]*Math.sin(eps),ze=g[1]*Math.sin(eps)+g[2]*Math.cos(eps),
+          ra=((Math.atan2(ye,g[0])/R+1.397*T*0.9175)%360+360)%360,dec=Math.asin(ze/d)/R+0.0 ,
+          slon=Math.atan2(-ea[1],-ea[0])/R,elong=Math.acos(Math.cos(bet*R)*Math.cos((lam-1.397*T-slon)*R))/R;
+      out.push({name:E[k][0],col:E[k][2],ra:ra,dec:dec,d:d,r:r,mag:mag(E[k][0],r,d,al),elong:elong,east:((lam-1.397*T-slon)%360+360)%360<180});}
+    return out;
+  }
+  return {pos:pos};
+})();
+window.VTN=(function(){
+  var R=Math.PI/180,DIRS=['north','north-northeast','northeast','east-northeast','east','east-southeast','southeast','south-southeast','south','south-southwest','southwest','west-southwest','west','west-northwest','northwest','north-northwest'],SH=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  function dir(az,short){var i=Math.round(((az%360)+360)%360/22.5)%16;return short?SH[i]:DIRS[i];}
+  function sunAlt(t,lat,lon){return VA.sunSky(t,lat,lon).alt;}
+  function sunTimes(t0,lat,lon){var o={rise:null,set:null},p=null,pt=0;for(var i=0;i<=216;i++){var t=t0+i*6e5,v=sunAlt(t,lat,lon)+0.833;if(p!==null){if(p<0&&v>=0&&!o.rise)o.rise=pt+(t-pt)*(-p/(v-p));if(p>=0&&v<0&&!o.set)o.set=pt+(t-pt)*(p/(p-v));}p=v;pt=t;}return o;}
+  function planetsAt(t,lat,lon){return VPL.pos(t).map(function(p){var h=VA.horiz(p.ra,p.dec,t,lat,lon);return {name:p.name,col:p.col,mag:p.mag,alt:h.alt,az:h.az,elong:p.elong,east:p.east};});}
+  /* night window: now if dark, else from next dusk; until next dawn */
+  function night(now,lat,lon){var a=null,b=null;for(var t=now;t<now+36*36e5;t+=6e5){var d=sunAlt(t,lat,lon)<-6;if(d&&a===null)a=t;if(!d&&a!==null){b=t;break;}}return a===null?null:{a:a,b:b||a+10*36e5};}
+  function tonight(now,lat,lon){
+    var n=night(now,lat,lon);if(!n)return {night:null,list:[]};
+    var S={};for(var t=n.a;t<=n.b;t+=15*6e4){planetsAt(t,lat,lon).forEach(function(p){if(p.alt<8)return;var s=S[p.name]||(S[p.name]={name:p.name,col:p.col,mag:p.mag,from:t,to:t,best:p.alt,bt:t,baz:p.az,faz:p.az});s.to=t;s.taz=p.az;if(p.alt>s.best){s.best=p.alt;s.bt=t;s.baz=p.az;s.mag=p.mag;}});}
+    var list=Object.keys(S).map(function(k){return S[k];}).filter(function(s){return s.to-s.from>=30*6e4||s.best>15;}).sort(function(a,b){return a.mag-b.mag;});
+    return {night:n,list:list};
+  }
+  function bright(m){return m<-3?'Brightest thing in the sky after the moon':m<-1.5?'Very bright':m<0.5?'Bright':m<2?'Easy to see':'Faint';}
+  /* ---------- ISS ---------- */
+  var ISS={state:'idle',passes:[],rec:null,epoch:0,cbs:[]};
+  function loadLib(cb){if(window.satellite)return cb();var s=document.createElement('script');s.src='js/satellite.min.js';s.onload=cb;s.onerror=function(){ISS.state='err';done();};document.head.appendChild(s);}
+  function done(){var c=ISS.cbs;ISS.cbs=[];c.forEach(function(f){f();});}
+  function getTle(cb){
+    try{var c=JSON.parse(localStorage.getItem('vesc_tle')||'null');if(c&&Date.now()-c.t<12*36e5)return cb(c.l1,c.l2);}catch(_){}
+    var src=[['https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE','txt'],['https://tle.ivanstanojevic.me/api/tle/25544','json'],['https://api.wheretheiss.at/v1/satellites/25544/tles','json']];
+    (function next(i){
+      if(i>=src.length){try{var c=JSON.parse(localStorage.getItem('vesc_tle')||'null');if(c)return cb(c.l1,c.l2);}catch(_){}ISS.state='err';return done();}
+      fetch(src[i][0]).then(function(r){if(!r.ok)throw 0;return src[i][1]==='txt'?r.text():r.json();}).then(function(d){
+        var l1,l2;if(typeof d==='string'){var L=d.split(/\r?\n/).filter(function(x){return /^[12] /.test(x);});l1=L[0];l2=L[1];}else{l1=d.line1;l2=d.line2;}
+        if(!/^1 25544/.test(l1||'')||!/^2 25544/.test(l2||''))throw 0;
+        try{localStorage.setItem('vesc_tle',JSON.stringify({t:Date.now(),l1:l1,l2:l2}));}catch(_){}cb(l1,l2);
+      }).catch(function(){next(i+1);});
+    })(0);
+  }
+  function look(t,obs){
+    var d=new Date(t),pv=satellite.propagate(ISS.rec,d);if(!pv||!pv.position)return null;var p=pv.position,gm=satellite.gstime(d),la=satellite.ecfToLookAngles(obs,satellite.eciToEcf(p,gm));
+    var s=VA.sun(t),sv=[Math.cos(s.dec*R)*Math.cos(s.ra*R),Math.cos(s.dec*R)*Math.sin(s.ra*R),Math.sin(s.dec*R)],dt=p.x*sv[0]+p.y*sv[1]+p.z*sv[2],lit=dt>0||Math.hypot(p.x-dt*sv[0],p.y-dt*sv[1],p.z-dt*sv[2])>6371;
+    return {alt:la.elevation/R,az:((la.azimuth/R)%360+360)%360,lit:lit,range:la.rangeSat};
+  }
+  function compute(lat,lon){
+    var obs={latitude:lat*R,longitude:lon*R,height:0.05},now=Date.now(),out=[],cur=null;
+    for(var t=now-15*6e4;t<now+4*864e5;t+=3e4){
+      var l=look(t,obs);if(!l)continue;
+      if(l.alt>=10){if(!cur)cur={start:t,pts:[],max:0,vis:false};var dark=sunAlt(t,lat,lon)<-6;l.t=t;l.v=l.lit&&dark;cur.pts.push(l);if(l.v)cur.vis=true;if(l.alt>cur.max){cur.max=l.alt;cur.mt=t;cur.maz=l.az;}}
+      else if(cur){cur.end=t;out.push(cur);cur=null;}
+    }
+    out.forEach(function(p){var b=p.pts.filter(function(x){return x.v;});p.vs=b.length?b[0]:p.pts[0];p.ve=b.length?b[b.length-1]:p.pts[p.pts.length-1];
+      /* add low ends for drawing */ [p.start-3e4,p.end].forEach(function(tt,i){var l=look(tt,obs);if(l){l.t=tt;if(i)p.pts.push(l);else p.pts.unshift(l);}});});
+    ISS.passes=out;ISS.lat=lat;ISS.lon=lon;ISS.obs=obs;
+  }
+  function iss(lat,lon,cb){
+    if(ISS.state==='ok'&&Math.abs(ISS.lat-lat)<.01&&Math.abs(ISS.lon-lon)<.01&&ISS.at>Date.now()-30*6e4){cb&&cb();return;}
+    cb&&ISS.cbs.push(cb);if(ISS.state==='load')return;ISS.state='load';
+    loadLib(function(){if(!window.satellite){ISS.state='err';return done();}getTle(function(l1,l2){
+      try{ISS.rec=satellite.twoline2satrec(l1,l2);ISS.epoch=ISS.rec.jdsatepoch?(ISS.rec.jdsatepoch-2440587.5)*864e5:0;compute(lat,lon);ISS.at=Date.now();ISS.state='ok';}catch(e){ISS.state='err';}done();});});
+  }
+  function issNow(t,lat,lon){if(ISS.state!=='ok'||!window.satellite)return null;var obs={latitude:lat*R,longitude:lon*R,height:0.05};var l=look(t,obs);if(l)l.dark=sunAlt(t,lat,lon)<-6;return l;}
+  /* ---------- sky overlay for the moon view ---------- */
+  var pc={k:''};
+  window.vescSkyExtra=function(t,lat,lon){
+    var k=Math.round(t/6e4)+'|'+lat+'|'+lon;if(pc.k!==k){pc.k=k;pc.pl=planetsAt(t,lat,lon);}
+    var o={pl:pc.pl,iss:null};
+    if(ISS.state==='ok'&&Math.abs(ISS.lat-lat)<.01&&Math.abs(ISS.lon-lon)<.01){
+      for(var i=0;i<ISS.passes.length;i++){var p=ISS.passes[i];if(t>p.start-10*6e4&&t<p.end+10*6e4){o.iss={pass:p,now:t>=p.start-3e4&&t<=p.end?issNow(t,lat,lon):null};break;}}
+    }else if(ISS.state==='idle')iss(lat,lon);
+    return o;
+  };
+  return {tonight:tonight,bright:bright,dir:dir,sunTimes:sunTimes,iss:iss,ISS:ISS,planetsAt:planetsAt,night:night};
+})();
 window.VEV=(function(){
   var R=Math.PI/180,DAY=864e5;
   function T(t){return (t/DAY+2440587.5-2451545)/36525;}
@@ -1679,12 +1815,14 @@ window.VEV=(function(){
   var t=document.getElementById('tars');if(!t||!window.VA||!window.VEV)return;
   var DAY=864e5,H=36e5,LL='https://ll.thespacedevs.com/2.3.0/',SN='https://api.spaceflightnewsapi.net/v4/articles/';
   var p=document.createElement('div');p.id='radar';p.hidden=true;p.setAttribute('role','dialog');p.setAttribute('aria-label','TARS space radar');
-  p.innerHTML='<div class="rh"><div class="rtl">TARS &middot; SPACE RADAR</div><button class="rx" type="button" aria-label="Close">&#10005;</button></div>'+
-    '<div class="rsay" aria-live="polite"></div>'+
+  p.innerHTML='<div class="rh"><div class="rtl">TARS &middot; SPACE RADAR</div><div><button class="rvo" type="button" aria-pressed="true" title="TARS voice">&#128266;</button><button class="rx" type="button" aria-label="Close">&#10005;</button></div></div>'+
+    '<div class="rsay" aria-live="polite"></div><div class="racts"></div>'+
     '<div class="rtabs" role="tablist"><button type="button" data-t="next" class="on">Next up</button><button type="button" data-t="launch">Launches</button><button type="button" data-t="sky">Sky</button><button type="button" data-t="news">News</button></div>'+
     '<div class="rchips" hidden><button type="button" data-f="all" class="on">All</button><button type="button" data-f="nasa">NASA</button><button type="button" data-f="ev">Spacewalks &amp; more</button></div>'+
     '<div class="rlist"></div>'+
-    '<div class="rft"><button type="button" class="rmoon">&#127769; Moon view</button><span class="rsrc">Launches: The Space Devs &middot; News: Spaceflight News API &middot; Sky: calculated</span></div>';
+    '<div class="rask"><div class="rsug"><button type="button">Next launch</button><button type="button">ISS tonight</button><button type="button">Planets tonight</button><button type="button">Tell me a joke</button></div>'+
+    '<form class="rform" autocomplete="off"><input type="text" maxlength="140" placeholder="Ask TARS… e.g. when is the next eclipse?" aria-label="Ask TARS"><button type="submit" aria-label="Send">&#10148;</button></form></div>'+
+    '<div class="rft"><button type="button" class="rmoon">&#127769; Moon view</button><span class="rsrc">Launches: The Space Devs &middot; News: Spaceflight News API &middot; ISS: CelesTrak &middot; Sky: calculated</span></div>';
   document.body.appendChild(p);
   var q=function(s){return p.querySelector(s);},list=q('.rlist'),sayEl=q('.rsay'),tab='next',filt='all',open=false,ty=0,open1=-1;
   var u=FAKE?Math.min(1.7,1000/Math.min(screen.width,screen.height)):1;
@@ -1719,7 +1857,30 @@ window.VEV=(function(){
     var y=new Date().getFullYear();for(var yy=y;yy<=y+1;yy++)SHOW.forEach(function(x){var pk=new Date(yy,x[1],x[2],2).getTime()+DAY;if(pk<now-DAY||pk>now+380*DAY)return;var ph=VA.phase(pk),lit=Math.round(ph.k*100),q=lit<25?'Great year: dark sky':lit<60?'OK: some moonlight':'Poor: bright moon';
       out.push({cat:'sky',sub:'meteor',icon:'🌠',t:pk,title:x[0]+' meteor shower',meta:'Peak night of '+fd(pk-DAY,{day:'numeric',month:'short'})+'–'+new Date(pk).getDate()+' · up to '+x[3]+'/hr',desc:x[4]+' Moon '+lit+'% lit. '+q+'.',go:pk,dur:4*H,dim:lit>=60});});
     out=out.filter(function(e){return e.t>now-6*H;}).sort(function(a,b){return a.t-b.t;});
-    skyC=out;skyK=k;return out;
+    skyC=tonightItems(L,now).concat(out);skyK=k;return skyC;
+  }
+  var PIC={Mercury:'⚪',Venus:'⭐',Mars:'🔴',Jupiter:'🟠',Saturn:'🪐'};
+  function issItems(L,now){
+    var I=VTN.ISS;if(I.state!=='ok')return [];
+    return I.passes.filter(function(p){return p.vis&&p.ve.t>now;}).slice(0,5).map(function(p){
+      var shadow=p.ve.t<p.pts[p.pts.length-1].t-6e4&&!p.ve.lit===false&&p.pts[p.pts.length-1].lit===false;
+      return {cat:'sky',sub:'iss',tn:true,icon:'🛰️',t:p.vs.t,big:p.max>=40,title:'ISS flyover'+(p.max>=40?' · great pass':''),
+        meta:fd(p.vs.t)+', '+ft(p.vs.t)+' · up to '+Math.round(p.max)+'° · '+VTN.dir(p.vs.az,1)+' → '+VTN.dir(p.ve.az,1),
+        desc:'Look for a bright, steady star moving fast, with no blinking lights. It appears in the '+VTN.dir(p.vs.az)+' at '+ft(p.vs.t)+', is highest ('+Math.round(p.max)+'°) in the '+VTN.dir(p.maz)+' at '+ft(p.mt)+', and '+(p.pts[p.pts.length-1].lit?'sets':'fades into Earth’s shadow')+' in the '+VTN.dir(p.ve.az)+' at '+ft(p.ve.t)+'. 7 people may be waving back.',
+        go:Math.max(p.vs.t,Math.min(p.mt,p.ve.t))-6e4,aim:{az:p.maz,alt:p.max},dur:10*6e4,old:I.epoch&&now-I.epoch>6*DAY};
+    });
+  }
+  function tonightItems(L,now){
+    var tn=VTN.tonight(now,L.lat,L.lon),out=issItems(L,now);
+    tn.list.forEach(function(p){var up=now>=p.from&&now<=p.to;
+      out.push({cat:'sky',sub:'planet',tn:true,icon:PIC[p.name]||'✨',t:p.from,right:up?'Up now':null,title:p.name+(up?' is up now':' tonight'),
+        meta:ft(p.from)+' – '+ft(p.to)+' · '+VTN.bright(p.mag),
+        desc:'Look '+VTN.dir(p.faz)+(up?' now':' from '+ft(p.from))+'. Highest ('+Math.round(p.best)+'°) around '+ft(p.bt)+' in the '+VTN.dir(p.baz)+'. Brightness: magnitude '+p.mag.toFixed(1).replace('-','−')+'.'+(p.name==='Venus'?' It’s the “evening/morning star”.':p.name==='Saturn'?' A small telescope shows the rings.':p.name==='Jupiter'?' Binoculars show its 4 big moons.':p.name==='Mars'?' Look for the orange-red colour.':''),
+        go:up?now:p.bt,aim:{az:up?VTN.planetsAt(now,L.lat,L.lon).filter(function(x){return x.name===p.name;})[0].az:p.baz,alt:up?Math.max(10,p.best/2):p.best},dur:H});});
+    out.sort(function(a,b){return a.t-b.t;});
+    if(VTN.ISS.state==='ok'&&!out.some(function(e){return e.sub==='iss';}))out.unshift({cat:'sky',sub:'iss',tn:true,icon:'🛰️',t:now,right:'—',title:'No visible ISS passes soon',meta:'Next 4 days from '+L.name,desc:'The ISS only shows up when it’s dark where you are but the station is still in sunlight. Check back in a few days.'});
+    if(!tn.list.length)out.push({cat:'sky',sub:'planet',tn:true,icon:'🪐',t:now,right:'—',title:'No bright planets tonight',meta:'They’re too close to the sun right now'});
+    return out;
   }
   /* ---------- feeds ---------- */
   var feeds={launch:null,event:null,news:null,comet:null},st={};
@@ -1728,7 +1889,7 @@ window.VEV=(function(){
   function feed(name,url,max,map){
     var c=cget('vesc_r_'+name,max);if(c)feeds[name]=c.d;if(c&&c.fresh)return;if(st[name]==='load')return;st[name]='load';
     fetch(url).then(function(r){if(!r.ok)throw r.status;return r.json();}).then(function(j){feeds[name]=map(j.results||[]);cset('vesc_r_'+name,feeds[name]);st[name]='ok';render();greet(false);})
-      .catch(function(){st[name]='err';render();});
+      .catch(function(){st[name]='err';render();greet(false);});
   }
   function img(o){return o&&typeof o==='object'?(o.thumbnail_url||o.image_url||''):o||'';}
   function isNasa(x){return /NASA|National Aeronautics|Artemis/i.test(JSON.stringify(x));}
@@ -1755,22 +1916,27 @@ window.VEV=(function(){
     var pick=[],fm=S.filter(function(e){return e.icon==='🌕';})[0],ec=S.filter(function(e){return e.sub==='eclipse';})[0],me=S.filter(function(e){return e.sub==='meteor';})[0],nasa=Lc.filter(function(e){return e.nasa;})[0];
     Lc.slice(0,3).forEach(function(e){pick.push(e);});if(nasa&&pick.indexOf(nasa)<0)pick.push(nasa);Ev.slice(0,1).forEach(function(e){pick.push(e);});
     [fm,me,ec].forEach(function(e){if(e)pick.push(e);});
+    var is=S.filter(function(e){return e.sub==='iss'&&e.go;})[0];if(is)pick.push(is);
+    var pls=S.filter(function(e){return e.sub==='planet'&&e.go;});if(pls.length)pick.push({cat:'sky',sub:'planet',icon:'🪐',t:pls[0].t,right:pls.some(function(x){return x.right;})?'Tonight':null,title:'Planets tonight: '+pls.map(function(x){return x.title.split(' ')[0];}).join(', '),meta:'Tap Sky for where to look',desc:pls.map(function(x){return x.title.split(' ')[0]+': '+x.meta;}).join('. ')+'.',go:pls[0].go,aim:pls[0].aim});
     pick.sort(function(a,b){return a.t-b.t;});return pick.concat(N.slice(0,3));
   }
   function render(){
     if(!open)return;
     q('.rchips').hidden=tab!=='launch';
-    shown=items();var h='',now=Date.now(),newsHead=false;
+    shown=items();var h='',now=Date.now(),newsHead=false,coming=false;
     shown.forEach(function(e,i){
       if(e.cat==='news'&&tab==='next'&&!newsHead){newsHead=true;h+='<div class="rsec">Latest news</div>';}
       if(e.past&&tab==='sky'&&!newsHead){newsHead=true;h+='<div class="rsec">Comet watch &middot; latest news</div>';}
-      var right=e.cat==='news'||e.past?rel(e.t):(e.live?'<b class="rlive">● LIVE</b>':(e.t<now&&e.cat==='launch'?'<b class="rlive">LIFTOFF?</b>':rel(e.t)));
+      if(tab==='sky'&&e.tn&&!h)h+='<div class="rsec">Tonight &amp; next few days &middot; '+esc(loc().name)+'</div>'+(VTN.ISS.state==='load'?'<div class="rm rpad">Finding ISS flyovers…</div>':VTN.ISS.state==='err'?'<div class="rm rpad">Couldn’t load ISS data right now.</div>':'');
+      if(tab==='sky'&&!e.tn&&!e.past&&!coming){coming=true;h+='<div class="rsec">Coming up</div>';}
+      var right=e.right?esc(e.right):e.cat==='news'||e.past?rel(e.t):(e.live?'<b class="rlive">● LIVE</b>':(e.t<now&&e.cat==='launch'?'<b class="rlive">LIFTOFF?</b>':rel(e.t)));
       var when=e.cat==='launch'&&!e.ev?(e.prec==='Month'||e.prec==='Quarter'||e.prec==='Year'?'No date yet · '+fd(e.t,{month:'short',year:'numeric'}):fd(e.t)+', '+ft(e.t))+(e.status?' · '+e.status:''):'';
       h+='<div class="ri'+(open1===i?' op':'')+(e.big?' big':'')+(e.dim?' dim':'')+'" data-i="'+i+'"><button type="button" class="rrow" aria-expanded="'+(open1===i)+'"><span class="ric">'+e.icon+'</span><span class="rtx"><span class="rt">'+esc(e.title)+(e.nasa?' <i class="rnasa">NASA</i>':'')+'</span><span class="rm">'+esc(when||e.meta)+'</span></span><span class="rr">'+right+'</span></button>';
       if(open1===i){
         h+='<div class="rd">'+(e.img&&safe(e.img)?'<img src="'+esc(e.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+(when&&e.meta?'<div class="rm2">'+esc(e.meta)+'</div>':'')+(e.where?'<div class="rm2">📍 '+esc(e.where)+'</div>':'')+(e.desc?'<p>'+esc(e.desc)+'</p>':'')+'<div class="rbt">';
         if(e.go)h+='<button type="button" data-a="sky">🔭 See it in the sky</button>';
-        if(e.cat!=='news'&&!e.past&&e.t>now)h+='<button type="button" data-a="cal">📅 Add to calendar</button>';
+        if(e.cat!=='news'&&!e.past&&e.t>now&&e.right!=='—')h+='<button type="button" data-a="cal">📅 Add to calendar</button>';
+        if(e.old)h+='<div class="rm">ISS orbit data is a few days old, so times may be off by a minute or two.</div>';
         if(e.cat==='launch'&&!e.ev)h+='<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.title+' launch live')+'" target="_blank" rel="noopener">▶ Watch</a>';
         if(safe(e.link))h+='<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+(e.cat==='news'||e.past?'Read story ↗':'▶ Watch ↗')+'</a>';
         h+='</div></div>';
@@ -1784,30 +1950,117 @@ window.VEV=(function(){
     else if(!shown.length)h+='<div class="rmsg">Nothing here right now.</div>';
     list.innerHTML=h;
   }
-  function greet(force){
-    if(!open)return;if(!force&&sayEl.dataset.done)return;
-    var now=Date.now(),S=sky(),Lc=(feeds.launch||[]).filter(function(e){return e.t>now&&e.prec!=='Month';}),bits=[],ec=S.filter(function(e){return e.sub==='eclipse';})[0],fm=S.filter(function(e){return e.icon==='🌕';})[0],me=S.filter(function(e){return e.sub==='meteor';})[0];
+  /* ---------- voice ---------- */
+  var VO=true;try{VO=localStorage.getItem('vesc_voice')!=='0';}catch(_){}
+  var syn=window.speechSynthesis,voice=null;
+  function pickVoice(){if(!syn)return;var v=syn.getVoices().filter(function(x){return /^en/i.test(x.lang);});voice=v.filter(function(x){return /Daniel|UK English Male|Guy|David|Ryan|Fred|Alex|Male/i.test(x.name);})[0]||v.filter(function(x){return /en-GB/i.test(x.lang);})[0]||v[0]||null;}
+  if(syn){pickVoice();syn.onvoiceschanged=pickVoice;}
+  function speak(s){
+    if(!syn||!VO)return;syn.cancel();
+    var x=s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}️‍]/gu,'').replace(/°/g,' degrees').replace(/(\d)h (\d+)m/g,'$1 hours $2 minutes').replace(/(\d)h\b/g,'$1 hours').replace(/(\d)d (\d+)h/g,'$1 days $2 hours').replace(/\bISS\b/g,'I.S.S.').replace(/\bNASA\b/g,'NASA').replace(/ · /g,', ').replace(/−/g,'minus ');
+    var u=new SpeechSynthesisUtterance(x);if(voice)u.voice=voice;u.pitch=.7;u.rate=1.04;u.volume=.9;
+    u.onstart=function(){t.classList.add('talk');};u.onend=u.onerror=function(){t.classList.remove('talk');};syn.speak(u);
+  }
+  function setVo(v){VO=v;try{localStorage.setItem('vesc_voice',v?'1':'0');}catch(_){}var b=q('.rvo');b.innerHTML=v?'&#128266;':'&#128263;';b.setAttribute('aria-pressed',v);b.title=v?'TARS voice on':'TARS voice off';if(!v&&syn)syn.cancel();}
+  /* ---------- talk ---------- */
+  function type(s,qq,acts,voice){
+    clearInterval(ty);var k=0;sayEl.innerHTML=(qq?'<span class="rq">› '+esc(qq)+'</span>':'')+'<span class="ra"></span>';var a=sayEl.querySelector('.ra');
+    var A=q('.racts');A.innerHTML='';(acts||[]).forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=x[1];A.appendChild(b);});
+    t.classList.add('talk');ty=setInterval(function(){k+=2;a.textContent=s.slice(0,k);if(k>=s.length){clearInterval(ty);if(!(syn&&syn.speaking))t.classList.remove('talk');}},22);
+    if(voice!==false)speak(s);
+  }
+  function summary(){
+    var now=Date.now(),S=sky(),Lc=(feeds.launch||[]).filter(function(e){return e.t>now&&e.prec!=='Month';}),bits=[],ec=S.filter(function(e){return e.sub==='eclipse';})[0],fm=S.filter(function(e){return e.icon==='🌕';})[0],me=S.filter(function(e){return e.sub==='meteor';})[0],is=S.filter(function(e){return e.sub==='iss'&&e.go;})[0];
     if(Lc[0])bits.push(Lc[0].title+' launches '+rel(Lc[0].t)+'.');
+    if(is&&is.t-now<DAY*1.5)bits.push('ISS flies over '+rel(is.t)+'.');
     if(fm)bits.push('Full moon '+rel(fm.t)+'.');
     if(me&&me.t-now<30*DAY)bits.push(me.title.replace(' meteor shower','')+' meteors peak '+rel(me.t)+'.');
     if(ec&&ec.t-now<120*DAY)bits.push(ec.title+' '+rel(ec.t)+'.');
-    bits=bits.slice(0,3);var s=bits.length?'Scan complete. '+bits.join(' '):'Scanning…';if(!feeds.launch&&force)s='Scanning… '+bits.join(' ');
-    if(feeds.launch)sayEl.dataset.done=1;
-    clearInterval(ty);var k=0;t.classList.add('talk');ty=setInterval(function(){k+=2;sayEl.textContent=s.slice(0,k);if(k>=s.length){clearInterval(ty);t.classList.remove('talk');}},22);
+    return 'Scan complete. '+bits.slice(0,3).join(' ');
   }
-  function show(){open=true;fit();p.hidden=false;var b=document.getElementById('tsay');if(b)b.hidden=true;open1=-1;load();render();delete sayEl.dataset.done;greet(true);t.setAttribute('aria-expanded','true');}
-  function hide(){open=false;p.hidden=true;clearInterval(ty);t.classList.remove('talk');t.setAttribute('aria-expanded','false');}
+  function greet(force){
+    if(!open||asked)return;if(!force&&sayEl.dataset.done)return;
+    var ready=feeds.launch||st.launch==='err';
+    if(!ready){if(force)type('Scanning…',null,null,false);return;}
+    sayEl.dataset.done=1;type(summary());
+  }
+  /* ---------- brain ---------- */
+  var HUM=75,asked=false;try{HUM=+(localStorage.getItem('vesc_humor')||75);}catch(_){}
+  var JOKES=['Why did the astronaut break up with the moon? It needed space. I’ll see myself out.','I told a joke about the ISS. It went over everyone’s head. Every 90 minutes.','How does the moon cut its hair? Eclipse it.','I asked the sun for a joke. It said it only does stand-up at noon.','Black holes have no sense of humour. Every joke just gets sucked in.','What’s a rocket’s favourite drink? Anything with a good kick at liftoff.','I’d tell you a joke about Pluto, but it doesn’t qualify anymore.','Why is the moon always broke? It’s down to its last quarter.'],
+      FACTS=['A day on Venus is longer than its year.','The ISS moves at about 28,000 km/h. It circles Earth every 90 minutes.','Saturn would float in a bathtub big enough. It’s less dense than water.','The footprints on the moon will last millions of years. No wind.','Light from the sun takes about 8 minutes 20 seconds to reach you.','Jupiter has more than 90 known moons.'],
+      TAG=['Honesty setting: 90%.','That one was free.','Beep. Kidding. I don’t beep.','Humor setting holding steady.'];
+  function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+  function tail(s){return HUM>=70&&Math.random()<HUM/500?s+' '+rnd(TAG):s;}
+  function sunTxt(L){var d=new Date();d.setHours(0,0,0,0);var st2=VTN.sunTimes(d.getTime(),L.lat,L.lon);return 'Today in '+L.name+': sunrise '+(st2.rise?ft(st2.rise):'—')+', sunset '+(st2.set?ft(st2.set):'—')+'.';}
+  function answer(raw){
+    var m=raw.toLowerCase().trim(),L=loc(),now=Date.now(),S=sky(),Lc=(feeds.launch||[]).filter(function(e){return e.t>now-H;}),go=function(tb){return ['Show me',function(){setTab(tb);}];},mv=['Open moon view',function(){hide();window.openMoonSky&&window.openMoonSky();}];
+    var w=function(re){return re.test(m);},num=m.match(/(\d{1,3})\s*%?/);
+    if(w(/humou?r/)&&num){HUM=Math.max(0,Math.min(100,+num[1]));try{localStorage.setItem('vesc_humor',HUM);}catch(_){}return {s:HUM>=100?'Humor setting 100%. You’re going to regret this.':HUM<=10?'Humor setting '+HUM+'%. Fine. I am now a very serious robot.':'Humor setting '+HUM+'%. Adjusted.'};}
+    if(w(/honest/)&&num){var hv=+num[1];return {s:hv>=100?'Absolute honesty isn’t always the most diplomatic option. Staying at 90%.':'Honesty setting '+Math.min(100,hv)+'%. Noted. Mostly.'};}
+    if(w(/humou?r|honest/))return {s:'Humor setting: '+HUM+'%. Honesty setting: 90%. Say “humor 60” to change it.'};
+    if(w(/^(hi|hey|hello|yo|sup|hai|helo)\b/))return {s:tail(rnd(['Hello, human. Ask me about launches, the ISS, planets, eclipses or the moon.','Hey. TARS online. What do you want to know about space?']))};
+    if(w(/who are you|what are you|your name|about you/))return {s:'I’m TARS, Vesc’s space helper. I track rocket launches, the ISS, planets, eclipses, meteor showers, the moon and space news, from wherever you are.'};
+    if(w(/help|what can you|commands|how do i/))return {s:'Try asking: next launch, next NASA launch, ISS tonight, planets tonight, where is the moon, next full moon, next eclipse, meteor shower, comet news, space news, sunset, or tell me a joke. You can also say “humor 50”.'};
+    if(w(/joke|funny|laugh/))return HUM<30?{s:'Humor setting too low for jokes. Here’s a fact instead: '+rnd(FACTS)}:{s:rnd(JOKES)};
+    if(w(/fact|tell me something|random/))return {s:rnd(FACTS)};
+    if(w(/\biss\b|space station|flyover|fly over|pass(es)? (over|tonight)/)){
+      var I=VTN.ISS;if(I.state!=='ok')return {s:I.state==='err'?'I can’t reach the ISS tracking data right now. Try again later.':'Still calculating ISS orbits. Ask me again in a second.'};
+      var ps=S.filter(function(e){return e.sub==='iss'&&e.go;});
+      if(!ps.length)return {s:'No visible ISS passes over '+L.name+' in the next 4 days. It only shows up when it’s dark for you and sunny up there.'};
+      var p=ps[0];return {s:'Next ISS flyover from '+L.name+': '+fd(p.t)+' at '+ft(p.t)+' ('+rel(p.t)+'). '+p.desc,acts:[['🔭 Show me the path',function(){hide();window.openMoonSky&&window.openMoonSky(p.go,p.aim);}],go('sky')]};
+    }
+    var PN=['mercury','venus','mars','jupiter','saturn'],pn=PN.filter(function(x){return m.indexOf(x)>=0;})[0];
+    if(pn||w(/planet/)){
+      var pl=S.filter(function(e){return e.sub==='planet'&&e.go;});
+      if(pn){var one=pl.filter(function(e){return e.title.toLowerCase().indexOf(pn)===0;})[0];
+        if(!one){var pp=VPL.pos(now).filter(function(x){return x.name.toLowerCase()===pn;})[0];return {s:pn[0].toUpperCase()+pn.slice(1)+' isn’t well placed tonight. It’s only '+Math.round(pp.elong)+'° from the sun, so it’s lost in the glare.'};}
+        return {s:one.title+'. '+one.meta+'. '+one.desc,acts:[['🔭 Show me',function(){hide();window.openMoonSky&&window.openMoonSky(one.go,one.aim);}]]};}
+      if(!pl.length)return {s:'No bright planets are well placed tonight. They’re all too close to the sun.'};
+      return {s:'Tonight from '+L.name+': '+pl.map(function(e){return e.title.split(' ')[0]+' ('+e.meta.split(' · ')[0]+')';}).join(', ')+'.',acts:[go('sky')]};
+    }
+    if(w(/eclipse/)){var sol=w(/solar|sun/),lun=w(/lunar|moon/),es=S.filter(function(e){return e.sub==='eclipse'&&(!sol||/solar/i.test(e.title))&&(!lun||/lunar/i.test(e.title));});
+      var vis=es.filter(function(e){return /✅/.test(e.desc);})[0],e1=es[0];if(!e1)return {s:'No eclipses found in the next few years. Strange. Let me recalibrate.'};
+      return {s:'Next: '+e1.title+', '+e1.meta+' ('+rel(e1.t)+'). '+e1.desc.replace(/[✅❌] ?/g,'')+(vis&&vis!==e1?' The next one you can see from '+L.name+' is the '+vis.title.toLowerCase()+' on '+fd(vis.t,{day:'numeric',month:'short',year:'numeric'})+'.':''),acts:[['📅 Add to calendar',function(){ics(e1);}],go('sky')]};}
+    if(w(/meteor|shooting star/)){var me=S.filter(function(e){return e.sub==='meteor';})[0];return me?{s:me.title+': '+me.meta+' ('+rel(me.t)+'). '+me.desc+' Go somewhere away from city lights.',acts:[['📅 Add to calendar',function(){ics(me);}]]}:{s:'No meteor showers in my list right now.'};}
+    if(w(/comet/)){var c=feeds.comet||[];return c.length?{s:'Latest comet news: “'+c[0].title+'” ('+rel(c[0].t)+', '+c[0].meta.replace('Comet news · ','')+'). Bright comets are rare and hard to predict, so I watch the news for them.',acts:[['Read it',function(){window.open(c[0].link,'_blank','noopener');}]]}:{s:'No fresh comet news right now. Bright comets are rare. I’ll keep watching.'};}
+    if(w(/full moon|supermoon|blue moon/)){var fm=S.filter(function(e){return e.icon==='🌕'&&(!w(/super/)||/Super/.test(e.title));})[0];return fm?{s:'Next '+(w(/super/)?'supermoon':'full moon')+': '+fm.title+', '+fm.meta.replace('Full moon · ','')+' ('+rel(fm.t)+'). '+fm.desc,acts:[['🔭 Show me',function(){hide();window.openMoonSky&&window.openMoonSky(fm.go);}]]}:{s:'No supermoon in the next year.'};}
+    if(w(/new moon|dark sky/)){var nm=S.filter(function(e){return e.icon==='🌑';})[0];return {s:'Next new moon: '+nm.meta+' ('+rel(nm.t)+'). '+nm.desc};}
+    if(w(/moon/)){var ph=VA.phase(now),ms=VA.moonSky(now,L.lat,L.lon);return {s:'The moon is a '+ph.name.toLowerCase()+', '+Math.round(ph.k*100)+'% lit. Right now it’s '+(ms.alt>0?Math.round(ms.alt)+'° up in the '+VTN.dir(ms.az):'below the horizon')+' from '+L.name+'.',acts:[mv]};}
+    if(w(/sunset|sunrise|sun (rise|set)|golden hour/))return {s:sunTxt(L)};
+    if(w(/spacewalk|\beva\b|docking|event/)){var ev=(feeds.event||[]).filter(function(e){return e.t>now-H;})[0];return ev?{s:'Next: '+ev.title+' ('+ev.meta+'), '+fd(ev.t)+' at '+ft(ev.t)+' ('+rel(ev.t)+').',acts:[['Show me',function(){setTab('launch');}]]}:{s:'No spacewalks or dockings on my radar yet.'};}
+    if(w(/launch|rocket|spacex|nasa|starship|falcon|artemis|liftoff|blast/)){
+      if(!feeds.launch){load();return {s:st.launch==='err'?'I can’t reach the launch feed right now.':'Still scanning launches. Ask me again in a second.'};}
+      var key=['nasa','spacex','starship','artemis','falcon','rocket lab','isro','china','esa','blue origin'].filter(function(x){return m.indexOf(x)>=0;})[0],ls=Lc.filter(function(e){return !key||(key==='nasa'?e.nasa:JSON.stringify(e).toLowerCase().indexOf(key)>=0);});
+      if(!ls.length)return {s:'No upcoming '+(key?key.toUpperCase()+' ':'')+'launches in my list right now.'};
+      var l=ls[0];return {s:'Next'+(key?' '+(key==='nasa'?'NASA':key[0].toUpperCase()+key.slice(1)):'')+' launch: '+l.title+(l.meta?' ('+l.meta+')':'')+', '+(l.prec==='Month'?'sometime in '+fd(l.t,{month:'long',year:'numeric'}):fd(l.t)+' at '+ft(l.t)+', '+rel(l.t))+(l.where?'. From '+l.where:'')+'.',acts:[go('launch')]};
+    }
+    if(w(/news|headline|happening/)){var n=feeds.news||[];if(!n.length){load();return {s:'Fetching the news. Ask again in a second.'};}return {s:'Top story: “'+n[0].title+'” from '+n[0].meta+', '+rel(n[0].t)+'.',acts:[go('news')]};}
+    if(w(/weather|cloud|rain/))return {s:'I can’t see clouds from up here. Check a weather app. I only do orbits.'};
+    if(w(/where am i|location|my town|my city/))return {s:'I’m using '+L.name+(L.guess?' (a guess)':'')+'. You can change it in the moon view: tap 📍.',acts:[mv]};
+    if(w(/time ?travel|future|past/))return {s:'Open the moon view and drag the time bar. You can see the sky on any date. No wormhole needed.',acts:[mv]};
+    if(w(/black hole|gargantua|wormhole/))return {s:'Type “cooper” in the terminal on this page. Trust me.'};
+    if(w(/thank|thanks|thx|terima kasih/))return {s:tail('Anytime. That’s what I’m here for.')};
+    if(w(/love you|you('| a)re (cool|great|awesome|the best)/))return {s:'Noted. Adjusting ego setting to 100%.'};
+    return {s:'That’s not in my data banks. Try: next launch, ISS tonight, planets tonight, next eclipse, or where is the moon.'};
+  }
+  function ask(qq){qq=String(qq||'').trim().slice(0,140);if(!qq)return;asked=true;var r;try{r=answer(qq);}catch(e){r={s:'Something glitched in my circuits. Try asking another way.'};}type(r.s,qq,r.acts);}
+  function show(){open=true;asked=false;fit();var Lq=loc();VTN.iss(Lq.lat,Lq.lon,function(){skyC=null;render();});p.hidden=false;var b=document.getElementById('tsay');if(b)b.hidden=true;open1=-1;load();render();delete sayEl.dataset.done;q('.racts').innerHTML='';greet(true);t.setAttribute('aria-expanded','true');}
+  function hide(){open=false;p.hidden=true;clearInterval(ty);if(syn)syn.cancel();t.classList.remove('talk');t.setAttribute('aria-expanded','false');}
   window.openRadar=function(tb){if(tb)setTab(tb);if(!open)show();};
   function setTab(x){tab=x;open1=-1;[].forEach.call(p.querySelectorAll('.rtabs button'),function(b){b.classList.toggle('on',b.dataset.t===x);b.setAttribute('aria-selected',b.dataset.t===x);});render();list.scrollTop=0;}
   t.setAttribute('aria-label','TARS: upcoming launches, eclipses, meteor showers and space news');
   t.addEventListener('click',function(e){e.stopImmediatePropagation();if(open)hide();else show();},true);
   q('.rx').onclick=hide;
+  setVo(VO);q('.rvo').onclick=function(){setVo(!VO);};
+  q('.rform').onsubmit=function(e){e.preventDefault();var i=this.querySelector('input');ask(i.value);i.value='';};
+  q('.rsug').onclick=function(e){var b=e.target.closest('button');if(b)ask(b.textContent);};
+  window.askTars=function(x){if(!open)show();ask(x);};
   q('.rtabs').onclick=function(e){var b=e.target.closest('button');if(b)setTab(b.dataset.t);};
   q('.rchips').onclick=function(e){var b=e.target.closest('button');if(!b)return;filt=b.dataset.f;[].forEach.call(this.children,function(c){c.classList.toggle('on',c===b);});open1=-1;render();};
   q('.rmoon').onclick=function(){hide();window.openMoonSky&&window.openMoonSky();};
   list.onclick=function(e){
     var a=e.target.closest('[data-a]'),it=e.target.closest('.ri');if(!it)return;var ev=shown[+it.dataset.i];
-    if(a){if(a.dataset.a==='cal')ics(ev);else{hide();window.openMoonSky&&window.openMoonSky(ev.go);}return;}
+    if(a){if(a.dataset.a==='cal')ics(ev);else{hide();window.openMoonSky&&window.openMoonSky(ev.go,ev.aim);}return;}
     if(e.target.closest('.rrow')){if(ev.cat==='news'&&!ev.desc&&safe(ev.link)){window.open(ev.link,'_blank','noopener');return;}open1=open1===+it.dataset.i?-1:+it.dataset.i;render();}
   };
   document.addEventListener('click',function(e){var path=e.composedPath?e.composedPath():[e.target];if(open&&path.indexOf(p)<0&&path.indexOf(t)<0)hide();});
