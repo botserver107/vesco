@@ -2989,7 +2989,7 @@ addEventListener('keydown',function(e){
   function offline(){joined=false;toast('Couldn’t connect. You’re here alone for now.');if(!ROOM)boardLoad();}
   function claimOwner(go){if(!window.vescOwnerFetch||!me){if(go)go(false);return;}
     vescOwnerFetch('/lounge_owner',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:1,key:me.id,updated_at:new Date().toISOString()})})
-      .then(function(r){if(r&&r.ok){owner=me.id;if(go)go(true);else{try{ch&&ch.track({n:me.n,c:me.c,h:me.h,o:1});}catch(_){}}toast('★ Owner verified. Welcome back, Vesc.');}else{if(go)go(false);toast('Logged in, but the lounge owner SQL isn’t set up yet, so no star.');}})
+      .then(function(r){if(r&&r.ok){owner=me.id;if(go)go(true);else{try{ch&&ch.track({n:me.n,c:me.c,h:me.h,o:1});}catch(_){}}toast('★ Owner verified. Welcome back, Vesc.');}else{if(go)go(false);var st=r?r.status:0;(r?r.text():Promise.resolve('')).then(function(t){var m='';try{m=JSON.parse(t).message||'';}catch(_){m=String(t||'').slice(0,120);}toast('No star yet ('+st+(m?': '+m:'')+')');}).catch(function(){toast('No star yet ('+st+')');});}})
       .catch(function(){if(go)go(false);});}
   addEventListener('vesc-owner',function(){if(window.loungeOn&&me&&joined)claimOwner();});
   function reserved(n){return String(n||'').toLowerCase().replace(/3/g,'e').replace(/[5$]/g,'s').replace(/[^a-z]/g,'')==='vesc';}
