@@ -566,7 +566,9 @@ html.skyon #sprog{display:none}
 .lg-mv button{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#f2ece4;border-radius:12px;padding:9px 12px;text-align:left}
 .lg-mv button.on{border-color:#7bd88f;background:rgba(123,216,143,.14)}.lg-mv b{color:#ffd23f}
 .lg-row{display:flex;gap:6px}.lg-row input{flex:1;min-width:0;background:rgba(255,248,238,.08);border:1px solid rgba(255,217,168,.25);border-radius:12px;padding:9px 12px;color:#fff;font:500 16px 'Manrope',sans-serif;outline:none}
-.lg-rmy{display:flex;flex-direction:column;gap:6px}.lg-rmy small{text-align:center}
+.lg-rmy{display:flex;flex-direction:column;gap:6px}
+#lounge{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#lounge input,#lounge textarea{-webkit-user-select:text;user-select:text}#lounge button:focus{outline:none}#lounge button:focus-visible{outline:2px solid rgba(255,210,63,.6);outline-offset:2px}
+.lg-rmy button.lg-lkon{background:rgba(255,120,90,.15);border-color:rgba(255,120,90,.45);color:#ffb3a0}.lg-rmy small{text-align:center}
 .lg-rmy .lg-big{background:linear-gradient(135deg,#ff9a3d,#e0603a);color:#fff;border:0;font-weight:700;padding:12px}
 .lg-tv{position:absolute;z-index:1;background:#000;border-radius:2px;overflow:visible;box-shadow:0 0 30px rgba(120,170,255,.25)}
 .lg-tv iframe{width:100%;height:100%;border:0;display:block}
@@ -2858,7 +2860,7 @@ addEventListener('keydown',function(e){
   var wHeart=0,petHeart=0,G=[],gone={},iris=null,introT=0,baseS=3,aq=0,notes=[],catHeart=0,me=null,P={},ch=null,sb=null,owner=null,lightBig=false,lava=0,tarsSay=null,log=[],muted={},joined=false,lastCh=0,lastEm=0,lastGo=0,raf=0,last=0,T=0,keys={},dust=[];
   try{muted=JSON.parse(ls('vesc_lmute')||'{}');}catch(_){}
   for(var i=0;i<26;i++)dust.push({x:Math.random()*RW,y:20+Math.random()*180,v:.02+Math.random()*.05,p:Math.random()*6});
-  function newP(id,d){return {id:id,n:d.n||'Astronaut',c:+d.c||0,h:+d.h||0,x:d.x||30,y:d.y||176,tx:d.tx||d.x||60,ty:d.ty||d.y||176,f:1,s:'idle',seat:-1,em:null,emT:0,bub:null,bubT:0,o:0,rate:[]};}
+  function newP(id,d){return {id:id,n:d.n||'Astronaut',c:+d.c||0,h:+d.h||0,x:d.x||30,y:d.y||176,tx:d.tx||d.x||60,ty:d.ty||d.y||176,f:1,s:'idle',seat:-1,em:null,emT:0,bub:null,bubT:0,o:0,ro:+d.ro||0,rate:[]};}
   function walkTo(p,x,y,seat){standUp(p);p.arr=null;var q=seat>=0?seatApp(seat):freeNear(x,y);p.tx=q[0];p.ty=q[1];p.goSeat=seat;p.em=null;}
   function step(p,dt){
     if(p.s==='sit')return;var dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy),sp=SPEED*dt;
@@ -2998,12 +3000,12 @@ addEventListener('keydown',function(e){
       var synced=false,tracked=false;
       ch.on('presence',{event:'sync'},function(){
         var st=ch.presenceState(),keys2=Object.keys(st),seen={};
-        keys2.forEach(function(k){if(k===me.id)return;var d=(st[k]&&st[k][0])||{};seen[k]=1;if(gone[k]&&Date.now()-gone[k]<15000)return;if(!P[k]){P[k]=newP(k,{n:clean(d.n,16)||'Astronaut',c:d.c,h:d.h});P[k].x=P[k].tx=PAD.x;P[k].y=P[k].ty=PAD.y;if(tracked&&Date.now()-tracked>2500){P[k].bm={t:performance.now(),o:0};sfx(1,.5);}else P[k].wait=performance.now();}else{P[k].n=clean(d.n,16)||P[k].n;P[k].c=+d.c||0;P[k].h=+d.h||0;}if(d.o&&k!==owner)checkOwner();});
+        keys2.forEach(function(k){if(k===me.id)return;var d=(st[k]&&st[k][0])||{};seen[k]=1;if(gone[k]&&Date.now()-gone[k]<15000)return;if(!P[k]){P[k]=newP(k,{n:clean(d.n,16)||'Astronaut',c:d.c,h:d.h,ro:d.ro});P[k].x=P[k].tx=PAD.x;P[k].y=P[k].ty=PAD.y;if(tracked&&Date.now()-tracked>2500){P[k].bm={t:performance.now(),o:0};sfx(1,.5);}else P[k].wait=performance.now();}else{P[k].n=clean(d.n,16)||P[k].n;P[k].c=+d.c||0;P[k].h=+d.h||0;}if(d.o&&k!==owner)checkOwner();});
         for(var k in P)if(!seen[k])delete P[k];
         $('.lg-n').textContent='👥 '+(Object.keys(P).length+(tracked?1:0));
         if(!synced){synced=true;if(keys2.filter(function(k){return k!==me.id;}).length>=MAXP){toast('The lounge is full right now ('+MAXP+' people). You can watch, and try again soon.');return;}track();}
       });
-      ch.on('presence',{event:'join'},function(e){if(e.key===me.id||!tracked)return;if(Date.now()-tracked<2500){setTimeout(function(){send('st',myState());},300);return;}var d=(e.newPresences&&e.newPresences[0])||{};addLog('',(reserved(d.n)&&e.key!==owner?'Guest':clean(d.n,16))+' came in','sys');if(isLeader())setTimeout(function(){send('room',{mu:MU.st,tv:TV.st});},500+Math.random()*400);setTimeout(function(){send('st',myState());},200+Math.random()*600);});
+      ch.on('presence',{event:'join'},function(e){if(e.key===me.id||!tracked)return;if(ROOM&&myRooms()[ROOM.code]&&rLocked(ROOM.code)&&e.key!==owner){var jk=e.key;setTimeout(function(){send('rkick',{target:jk,why:'locked'});},1500);}if(Date.now()-tracked<2500){setTimeout(function(){send('st',myState());},300);return;}var d=(e.newPresences&&e.newPresences[0])||{};addLog('',(reserved(d.n)&&e.key!==owner?'Guest':clean(d.n,16))+' came in','sys');if(isLeader())setTimeout(function(){send('room',{mu:MU.st,tv:TV.st});},500+Math.random()*400);setTimeout(function(){send('st',myState());},200+Math.random()*600);});
       ch.on('presence',{event:'leave'},function(e){if(e.key===me.id)return;var p=P[e.key];if(p)addLog('',dn(p)+' left','sys');});
       ch.on('broadcast',{event:'st'},function(m){var d=m.payload||{},p=P[d.id];if(!p)return;if(p.wait||Math.hypot(p.x-d.x,p.y-d.y)>30){p.x=+d.x;p.y=+d.y;}p.wait=0;p.tx=+d.tx;p.ty=+d.ty;p.f=d.f<0?-1:1;if(d.s==='sit'&&d.seat>=0&&SEATS[d.seat]){p.s='sit';p.seat=+d.seat;p.x=SEATS[p.seat].x;p.y=SEATS[p.seat].y;}else{p.goSeat=-1;}});
       ch.on('broadcast',{event:'go'},function(m){var d=m.payload||{},p=P[d.id];if(!p||!rateOk(p))return;var sx=+d.seat;standUp(p);p.em=null;if(sx>=0&&SEATS[sx]){p.goSeat=sx;var ap=seatApp(sx);p.tx=ap[0];p.ty=ap[1];}else{p.goSeat=-1;p.tx=Math.max(6,Math.min(RW-6,+d.tx||p.x));p.ty=Math.max(128,Math.min(RH-4,+d.ty||p.y));}});
@@ -3019,7 +3021,7 @@ addEventListener('keydown',function(e){
       ch.on('broadcast',{event:'dr'},function(m){var d=m.payload||{},p=P[d.id];if(!p||ROOM)return;var n=Date.now();p.dr=(p.dr||[]).filter(function(t){return n-t<4000;});if(p.dr.length>40)return;p.dr.push(n);addStroke({c:d.c,w:+d.w,p:d.p});});
       ch.on('broadcast',{event:'clr'},function(m){if(!ROOM)boardLoad();});
       ch.on('broadcast',{event:'lay'},function(m){var d=m.payload||{};if(!ROOM||d.code!==ROOM.code||!P[d.id])return;ROOM.lay=cleanLay(d.lay);podBuild();});
-      ch.on('broadcast',{event:'kick'},function(m){var d=m.payload||{};if(d.target!==me.id)return;
+      ch.on('broadcast',{event:'rkick'},function(m){var d=m.payload||{},p=P[d.id];if(d.target!==me.id||!ROOM||!p||!p.ro||isV())return;var c=ROOM.code;if(d.why==='kick')ls('vesc_rban_'+c,String(Date.now()+600000));toast(d.why==='kick'?'You were removed from '+ROOM.name+'.':'That room is locked right now.');goRoom(null);});ch.on('broadcast',{event:'kick'},function(m){var d=m.payload||{};if(d.target!==me.id)return;
         fetch(SBU+'/rest/v1/lounge_kicks?select=id&target=eq.'+encodeURIComponent(me.id)+'&created_at=gt.'+encodeURIComponent(new Date(Date.now()-120000).toISOString()),{headers:{apikey:SBK}}).then(function(r){return r.ok?r.json():[];}).then(function(a){if(a&&a.length){ls('vesc_lkick',String(Date.now()+10*60000));close();setTimeout(function(){alert('The owner removed you from the lounge. You can come back in 10 minutes.');},300);}}).catch(function(){});});
       ch.subscribe(function(status){
         if(status==='SUBSCRIBED'){setTimeout(function(){if(!synced){synced=true;track();}},1500);}
@@ -3028,7 +3030,7 @@ addEventListener('keydown',function(e){
       function track(){
         if(tracked)return;tracked=Date.now();joined=true;
         var isOwner=!!ls('vesc_owner');
-        var go=function(o){ch.track({n:me.n,c:me.c,h:me.h,o:o?1:0}).then(function(){$('.lg-n').textContent='👥 '+(Object.keys(P).length+1);send('st',myState());}).catch(function(){});if(!ROOM)boardLoad();};
+        var go=function(o){ch.track({n:me.n,c:me.c,h:me.h,o:o?1:0,ro:ROOM&&myRooms()[ROOM.code]?1:0}).then(function(){$('.lg-n').textContent='👥 '+(Object.keys(P).length+1);send('st',myState());}).catch(function(){});if(!ROOM)boardLoad();};
         if(isOwner)claimOwner(go);
         else{go(false);checkOwner();}
       }
@@ -3082,6 +3084,7 @@ addEventListener('keydown',function(e){
     var mb=document.createElement('button');mb.type='button';mb.textContent=muted[p.id]?'Unmute':'Mute';mb.onclick=function(){if(muted[p.id])delete muted[p.id];else{muted[p.id]=1;p.bub=null;}ls('vesc_lmute',JSON.stringify(muted));el.hidden=true;toast(muted[p.id]?p.n+' is muted for you.':p.n+' is unmuted.');};el.appendChild(mb);
     var wb=document.createElement('button');wb.type='button';wb.textContent='👋 Wave';wb.onclick=function(){el.hidden=true;me.f=p.x>me.x?1:-1;emote('wave');};el.appendChild(wb);
     if(isOwn){var kb=document.createElement('button');kb.type='button';kb.className='lg-kick';kb.textContent='Remove from lounge';kb.onclick=function(){el.hidden=true;if(!window.vescOwnerFetch)return;window.vescOwnerFetch('/lounge_kicks',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({target:p.id})}).then(function(r){if(!r.ok)throw 0;send('kick',{target:p.id});toast(p.n+' was removed.');}).catch(function(){toast('Couldn’t remove them. Is the lounge SQL set up?');});};el.appendChild(kb);}
+    if(ROOM&&myRooms()[ROOM.code]&&p.id!==owner){var rk=document.createElement('button');rk.type='button';rk.className='lg-kick';rk.textContent='🚪 Remove from my room';rk.onclick=function(){el.hidden=true;send('rkick',{target:p.id,why:'kick'});toast(dn(p)+' was removed from your room.');};el.appendChild(rk);}
     el.hidden=false;el.style.left=Math.max(8,Math.min(W-170,sx-80))+'px';el.style.top=Math.max(60,sy-130)+'px';}
   cv.addEventListener('pointerdown',function(e){
     var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))ae.blur();
@@ -3435,7 +3438,7 @@ addEventListener('keydown',function(e){
   function setMode(r){ROOM=r;decoOff();panel(null);if(r){RW=PW;PAD=PPAD;podBuild();tvSet(null,false);history.replaceState(null,'','#room='+r.code);}else{RW=MAINW;PAD=MPAD;SEATS=MSEATS;room();if(/^#room=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);}
     $('.lg-t').firstChild.textContent=r?r.name+' ':'Vesc’s Lounge ';$('.lg-bk').hidden=!r;$('.lg-dc').hidden=!(r&&myRooms()[r.code]);PET.init=0;size();}
   var switching=false;
-  function goRoom(code){if(switching||!me)return;switching=true;panel(null);closeScope(true);
+  function goRoom(code){if(switching||!me)return;if(code&&!isV()&&!myRooms()[code]){if(rBanned(code)){toast('You were removed from that room. Try again later.');return;}var lr=openRooms().filter(function(e){return e.code===code;})[0];if(lr&&lr.lk){toast('That room is locked right now.');return;}}switching=true;panel(null);closeScope(true);
     var fin=function(){iris={t:performance.now(),d:550,dir:-1,cx:OX+me.x*S,cy:OY+(me.y-14)*S,cb:function(){
       try{if(ch){ch.untrack();sb.removeChannel(ch);}}catch(_){}ch=null;joined=false;P={};G=[];gone={};MU.votes={};muSet({on:0,tr:MU.st.tr,t0:0},false);muSilence();
       var after=function(r){if(code&&!r){toast('Couldn’t find that room.');}setMode(r||null);me.x=me.tx=PAD.x;me.y=me.ty=PAD.y;me.s='idle';me.seat=-1;me.bm={t:performance.now()+300,o:0};
@@ -3443,19 +3446,23 @@ addEventListener('keydown',function(e){
       if(code)loadRoom(code,after);else after(null);}};};
     standUp(me);me.bm={t:performance.now(),o:1};me.bub=null;send('bye',{});sfx(0);setTimeout(fin,700);}
   var WH={ch:null,st:{}};
-  function whereTrack(){if(!WH.ch||!me)return;try{WH.ch.track({n:dn(me),r:ROOM?ROOM.code:'',rn:ROOM?ROOM.name:'',own:ROOM&&myRooms()[ROOM.code]?1:0});}catch(_){}}
+  function isV(){return !!((window.vescIsOwner&&window.vescIsOwner())||(owner&&me&&owner===me.id));}
+  function rLocked(c){return ls('vesc_lock_'+c)==='1';}
+  function rBanned(c){var t=+(ls('vesc_rban_'+c)||0);return t>Date.now();}
+  function whereTrack(){if(!WH.ch||!me)return;try{WH.ch.track({n:dn(me),r:ROOM?ROOM.code:'',rn:ROOM?ROOM.name:'',own:ROOM&&myRooms()[ROOM.code]?1:0,lk:ROOM&&myRooms()[ROOM.code]&&rLocked(ROOM.code)?1:0});}catch(_){}}
   function whereJoin(){if(WH.ch||!sb||!me)return;try{WH.ch=sb.channel('vesc-where',{config:{presence:{key:me.id}}});WH.ch.on('presence',{event:'sync'},function(){WH.st=WH.ch.presenceState()||{};if(!$('.lg-rm').hidden)rmRender();roomsBadge();}).subscribe(function(st2){if(st2==='SUBSCRIBED')whereTrack();});}catch(_){WH.ch=null;}}
   function whereLeave(){if(WH.ch){try{WH.ch.untrack();sb.removeChannel(WH.ch);}catch(_){}WH.ch=null;WH.st={};roomsBadge();}}
-  function openRooms(){var m={};for(var k in WH.st){var a=WH.st[k],d=a&&a[a.length-1];if(!d||!d.r||!/^[a-z0-9]{6}$/.test(d.r))continue;var e=m[d.r]||(m[d.r]={code:d.r,name:clean(d.rn||'',40)||'A room',n:0,own:false,ppl:[]});e.n++;if(d.own)e.own=true;if(e.ppl.length<3)e.ppl.push(clean(d.n||'',16)||'Astronaut');}
+  function openRooms(){var m={};for(var k in WH.st){var a=WH.st[k],d=a&&a[a.length-1];if(!d||!d.r||!/^[a-z0-9]{6}$/.test(d.r))continue;var e=m[d.r]||(m[d.r]={code:d.r,name:clean(d.rn||'',40)||'A room',n:0,own:false,lk:false,ppl:[]});e.n++;if(d.own){e.own=true;e.lk=!!d.lk;}if(e.ppl.length<3)e.ppl.push(clean(d.n||'',16)||'Astronaut');}
     return Object.keys(m).map(function(k){return m[k];}).filter(function(e){return e.own;}).sort(function(a,b){return b.n-a.n;});}
   function roomsBadge(){var i=$('.lg-rmb i');if(!i)return;var n=openRooms().filter(function(e){return !ROOM||e.code!==ROOM.code;}).length;i.hidden=!n;i.textContent=n;}
   function rmList(){var box=$('.lg-rml');box.innerHTML='';var list=openRooms(),h=document.createElement('h4');h.textContent='Open now · people at home';box.appendChild(h);
     if(!list.length){var pp=document.createElement('p');pp.textContent='Nobody is in their room right now.';box.appendChild(pp);return;}
     list.slice(0,8).forEach(function(e){var r=document.createElement('div');r.className='r';var dv=document.createElement('div'),b2=document.createElement('b'),sp=document.createElement('span');b2.textContent=e.name;sp.textContent='👥 '+e.n+' · '+e.ppl.join(', ')+(e.n>e.ppl.length?'…':'');dv.appendChild(b2);dv.appendChild(sp);r.appendChild(dv);
-      var bt=document.createElement('button');bt.type='button';var here=ROOM&&ROOM.code===e.code;bt.textContent=here?'You’re here':'Join';bt.disabled=!!here;bt.onclick=function(){panel(null);goRoom(e.code);};r.appendChild(bt);box.appendChild(r);});}
+      var bt=document.createElement('button');bt.type='button';var here=ROOM&&ROOM.code===e.code;var v=isV(),no=!here&&!v&&(e.lk||rBanned(e.code));if(e.lk)b2.textContent='🔒 '+e.name;bt.textContent=here?'You’re here':no?(e.lk?'Locked':'Removed'):(e.lk&&v?'Join ★':'Join');bt.disabled=!!here||no;bt.onclick=function(){panel(null);goRoom(e.code);};r.appendChild(bt);box.appendChild(r);});}
   function rmRender(){rmList();var m=$('.lg-rmy'),mine=myRooms(),codes=Object.keys(mine);m.innerHTML='';
     function btn(txt,fn,cls){var b2=document.createElement('button');b2.type='button';b2.textContent=txt;if(cls)b2.className=cls;b2.onclick=fn;m.appendChild(b2);}
     if(codes.length){var c0=codes[0];btn('🏠 Go to my room',function(){panel(null);goRoom(c0);});btn('🔗 Copy invite link',function(){var u=location.origin+location.pathname+'#room='+c0;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Invite link copied: '+u);}).catch(function(){prompt('Send this link to a friend:',u);});});
+      if(ROOM&&ROOM.code===c0){var lkd=rLocked(c0);btn(lkd?'🔒 Locked · only you (tap to open)':'🔓 Open to everyone (tap to lock)',function(){ls('vesc_lock_'+c0,lkd?'0':'1');whereTrack();toast(lkd?'Your room is open again.':'Room locked. New people can’t join.');rmRender();},lkd?'lg-lkon':'');}
       var sm=document.createElement('small');sm.textContent='Your room code: '+c0.toUpperCase();m.appendChild(sm);}
     else btn('✨ Make my own room',function(){if(!me)return;var code=rcode(6),sec=rcode(24),mine2=myRooms();mine2[code]=sec;ls('vesc_myrooms',JSON.stringify(mine2));
       var r={code:code,name:(dn(me)||'My')+'’s room',lay:defLay()};ROOM=r;saveRoom(true);ROOM=null;ls('vesc_room_'+code,JSON.stringify({name:r.name,lay:r.lay}));panel(null);toast('Your room is ready. Tap 🎨 Decorate to make it yours.');goRoom(code);},'lg-big');
