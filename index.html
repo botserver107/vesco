@@ -530,6 +530,7 @@ html.skyon #sprog{display:none}
 #lounge.on{display:block;animation:lgin .5s ease}
 @keyframes lgfade{to{opacity:.3}}
 @keyframes lgin{from{opacity:0}to{opacity:1}}
+#lounge,#lounge *{-webkit-tap-highlight-color:transparent}#lounge>canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #lounge>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #lounge button{font:inherit;cursor:pointer}
 .lg-top{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:linear-gradient(#0d0605,rgba(13,6,5,0));z-index:2}
@@ -1798,6 +1799,7 @@ var VA=(function(){
   addEventListener('scroll',function(){if(!tip.hidden)hide();},{passive:true});
   function closePop(){if(pop){pop.remove();pop=null;}}
   addEventListener('click',function(e){
+    if(window.loungeOn||e.target.closest('#lounge'))return;
     if(window.skyOn||(window.inPlanet&&window.inPlanet(e.clientX,e.clientY))||(window.inMoon&&window.inMoon(e.clientX,e.clientY)))return;
     if(pop&&pop.contains(e.target))return;
     if(e.target.closest('button,a,input,#gift,.term,.gb,#nlog,#nown,.pl,#pfact,#game'))return;
@@ -3263,6 +3265,9 @@ addEventListener('keydown',function(e){
     if(k==='mu'){muRender();rainUI();}if(k==='tvp')tvRender();if(k==='rm')rmRender();
     if(k==='bd'){var m=$('.lg-bd'),cv2=m.querySelector('canvas'),wd=Math.min(L.clientWidth-40,900,(L.clientHeight-150)*BW/BH);cv2.width=Math.round(wd*Math.min(2,devicePixelRatio||1));cv2.height=Math.round(cv2.width*BH/BW);cv2.style.width=Math.round(wd)+'px';cv2.style.height=Math.round(wd*BH/BW)+'px';
       m.querySelector('.lg-bclr').hidden=!(owner&&me&&owner===me.id);bdPaint();}}
+  /* on phones, a text box only gets focus (and the keyboard) when you tap that box itself */
+  var lastPD=null,lastPDt=0;document.addEventListener('pointerdown',function(e){lastPD=e.target;lastPDt=Date.now();},true);
+  L.addEventListener('focusin',function(e){var t=e.target;if(!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.type==='range'||!matchMedia('(pointer:coarse)').matches)return;if(lastPD===t&&Date.now()-lastPDt<1500)return;t.blur();},true);
   [].forEach.call(L.querySelectorAll('.lg-pc'),function(b2){b2.onclick=function(){panel(null);};});
   /* ---------- personal rooms ---------- */
   var WALLS=[['Cozy','#2c160e','#6d3b22'],['Sage','#16221a','#4a6a4e'],['Night','#0e1228','#323e78'],['Lavender','#1c1428','#64508e'],['Peach','#2e1a16','#a8705a'],['Mint','#0e2622','#35796c'],['Charcoal','#111116','#44444f']];
