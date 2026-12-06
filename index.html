@@ -1055,6 +1055,10 @@ ti.addEventListener('keydown',function(e){
   if(v==='events'||v==='launches'||v==='news'||v==='radar'){say('TARS is on it…');window.openRadar&&window.openRadar(v==='launches'?'launch':v==='news'?'news':'next');return;}
   if(/^tars[,!. ]*\s*(it['’]?s|its)\s+me\b/.test(v)){var own=window.vescIsOwner&&vescIsOwner();say(own?'TARS: I know. Welcome back, Vesc.':'TARS: Prove it.');if(!own)window.vescLogin&&vescLogin();return;}
   if(v==='apod'||v==='photo'){var ap=document.getElementById('apod');if(ap&&!ap.hidden){say('Scrolling to today’s space photo…');ap.scrollIntoView({behavior:'smooth'});}else say('No space photo today. NASA might be napping.');return;}
+  if(/^(ardyni|ardy)\b/.test(v)){var lines=['♡ hi ardyni ♡','TARS: scanning the universe for the cutest person...','TARS: ...found her. it’s you, ardyni.','TARS: fun fact: vesc smiles every time your name shows up.','TARS: you are his favourite star in this whole galaxy ✦','( ˘ ³˘)♥  sending you a space hug'];
+    lines.forEach(function(l,i){setTimeout(function(){say(l,'ok');},i*700);});
+    for(var hi=0;hi<28;hi++)(function(hi){setTimeout(function(){var h=document.createElement('div');h.textContent=['💗','💖','💕','🌸','✨','💜'][hi%6];h.style.cssText='position:fixed;z-index:99;pointer-events:none;bottom:-40px;left:'+(Math.random()*96)+'vw;font-size:'+(18+Math.random()*22)+'px;transition:transform 4s ease-out,opacity 4s ease-in;opacity:1';document.body.appendChild(h);requestAnimationFrame(function(){requestAnimationFrame(function(){h.style.transform='translate('+(Math.random()*80-40)+'px,-'+(innerHeight+80)+'px) rotate('+(Math.random()*60-30)+'deg)';h.style.opacity='0';});});setTimeout(function(){h.remove();},4200);},hi*120);})(hi);
+    return;}
   if(v==='lounge'){say('Opening the lounge…');window.openLounge&&window.openLounge();return;}
   if(v==='play'){say('Launching Asteroid Run…');window.openGame&&window.openGame();return;}
   if(v==='stars'){for(var i=0;i<8;i++)(function(i){setTimeout(function(){dropped.push({x:Math.random()*W,y:Math.random()*H*.7+sy*.1,r:1.8,p:0,s:.02,z:0,g:1,t:0,b:performance.now()});},i*120);})(i);say('Made a few stars.');return;}
