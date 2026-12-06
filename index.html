@@ -1056,7 +1056,7 @@ ti.addEventListener('keydown',function(e){
   if(/^tars[,!. ]*\s*(it['’]?s|its)\s+me\b/.test(v)){var own=window.vescIsOwner&&vescIsOwner();say(own?'TARS: I know. Welcome back, Vesc.':'TARS: Prove it.');if(!own)window.vescLogin&&vescLogin();return;}
   if(v==='apod'||v==='photo'){var ap=document.getElementById('apod');if(ap&&!ap.hidden){say('Scrolling to today’s space photo…');ap.scrollIntoView({behavior:'smooth'});}else say('No space photo today. NASA might be napping.');return;}
   if(window.__ardW){window.__ardW=false;var tv=v;(crypto.subtle?crypto.subtle.digest('SHA-256',new TextEncoder().encode(tv)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}):Promise.resolve('')).then(function(hx){if(hx==='f8d1a614935f45497ee746b6f91a78cceb62e05c4bc7205574b211345843a1de')window.__ardShow();else say('TARS: wrong code. this one is only for her ♡');});return;}
-  if(/^(ardyni|ardy)\b/.test(v)){window.__ardW=true;window.__ardShow=window.__ardShow||function(){var lines=['♡ hi ardyni ♡','TARS: scanning the universe for the cutest person...','TARS: ...found her. it’s you, ardyni.','TARS: fun fact: vesc smiles every time your name shows up.','TARS: you are his favourite star in this whole galaxy ✦','( ˘ ³˘)♥  sending you a space hug'];
+  if(/^(ardyni|ardy)\b/.test(v)){window.__ardW=true;window.__ardShow=window.__ardShow||function(){window.ardOverlay&&window.ardOverlay();var lines=['♡ hi ardyni ♡','TARS: scanning the universe for the cutest person...','TARS: ...found her. it’s you, ardyni.','TARS: fun fact: vesc smiles every time your name shows up.','TARS: you are his favourite star in this whole galaxy ✦','( ˘ ³˘)♥  sending you a space hug'];
     lines.forEach(function(l,i){setTimeout(function(){say(l,'ok');},i*700);});
     for(var hi=0;hi<28;hi++)(function(hi){setTimeout(function(){var h=document.createElement('div');h.textContent=['💗','💖','💕','🌸','✨','💜'][hi%6];h.style.cssText='position:fixed;z-index:99;pointer-events:none;bottom:-40px;left:'+(Math.random()*96)+'vw;font-size:'+(18+Math.random()*22)+'px;transition:transform 4s ease-out,opacity 4s ease-in;opacity:1';document.body.appendChild(h);requestAnimationFrame(function(){requestAnimationFrame(function(){h.style.transform='translate('+(Math.random()*80-40)+'px,-'+(innerHeight+80)+'px) rotate('+(Math.random()*60-30)+'deg)';h.style.opacity='0';});});setTimeout(function(){h.remove();},4200);},hi*120);})(hi);
 };say('TARS: ♡ secret area. enter the code:');return;}
@@ -3537,6 +3537,35 @@ document.getElementById('loungebtn').onclick=function(){window.openLounge();};(f
     .then(function(d){try{localStorage.setItem('vesc_apod',JSON.stringify({k:today(),d:d}));}catch(_){}show(d);})
     .catch(function(){if(c&&c.d)show(c.d);});
 })();
+</script>
+<script>
+/* Ardyni's pink cat surprise */
+window.ardOverlay=function(){
+  if(document.getElementById('ardo'))return;
+  var o=document.createElement('div');o.id='ardo';
+  o.innerHTML='<style>#ardo{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#ffd6ea,#ff9ac8 55%,#e86aa6);overflow:hidden;font-family:Manrope,sans-serif;animation:ardIn .6s ease}'+
+  '@keyframes ardIn{from{opacity:0;transform:scale(1.08)}}@keyframes ardUp{to{transform:translateY(-120vh) rotate(var(--r))}}@keyframes ardBob{50%{transform:translateY(-14px) rotate(-6deg)}}@keyframes ardBeat{50%{transform:scale(1.15)}}@keyframes ardWalk{from{left:-90px}to{left:calc(100% + 90px)}}@keyframes ardHop{50%{transform:translateY(-10px)}}'+
+  '#ardo .c{position:relative;z-index:2;background:rgba(255,255,255,.82);border:4px solid #fff;border-radius:34px;padding:26px 30px 22px;max-width:min(440px,88vw);text-align:center;box-shadow:0 20px 60px rgba(180,40,110,.35);backdrop-filter:blur(6px)}'+
+  '#ardo h2{margin:6px 0 4px;font-size:2.1rem;color:#e0337f;letter-spacing:.5px}#ardo .hb{font-size:3.4rem;display:inline-block;animation:ardBeat 1s ease-in-out infinite}'+
+  '#ardo .t{min-height:7.5em;color:#a3245e;font-weight:600;font-size:1.02rem;line-height:1.55;margin-top:10px}#ardo .t p{margin:0 0 4px;opacity:0;transition:opacity .6s}#ardo .t p.on{opacity:1}'+
+  '#ardo .cats{font-size:2.3rem;margin-top:6px}#ardo .cats span{display:inline-block;animation:ardBob 1.6s ease-in-out infinite}'+
+  '#ardo .x{margin-top:14px;background:#ff5fa2;color:#fff;border:0;border-radius:999px;padding:10px 22px;font:700 1rem Manrope,sans-serif;cursor:pointer;box-shadow:0 6px 0 #d63f84}#ardo .x:active{transform:translateY(3px);box-shadow:0 3px 0 #d63f84}'+
+  '#ardo .f{position:absolute;bottom:-60px;pointer-events:none;animation:ardUp linear forwards;z-index:1}'+
+  '#ardo .w{position:absolute;bottom:18px;font-size:2.4rem;animation:ardWalk 9s linear infinite;z-index:1}#ardo .w i{display:inline-block;font-style:normal;animation:ardHop .45s ease-in-out infinite}</style>'+
+  '<div class="c"><div class="hb">💗</div><h2>hi ardyni ♡</h2><div class="cats"></div><div class="t"></div><button class="x" type="button">aww close 🐾</button></div>';
+  document.body.appendChild(o);
+  var cats=['😺','😻','🐱','😽','🐈'],cw=o.querySelector('.cats');cats.forEach(function(c,i){var sp=document.createElement('span');sp.textContent=c;sp.style.animationDelay=(i*.2)+'s';cw.appendChild(sp);});
+  var msg=['TARS found the cutest person in the universe… it’s you 🌸','you make vesc smile every single day 😻','you are his favourite star in the whole galaxy ✨','*a hundred tiny cats bring you a space hug* 🐾💕'],t=o.querySelector('.t');
+  msg.forEach(function(m,i){var p=document.createElement('p');p.textContent=m;t.appendChild(p);setTimeout(function(){p.classList.add('on');},700+i*1300);});
+  [0,1].forEach(function(k){var w=document.createElement('div');w.className='w';w.style.animationDelay=(k*4.5)+'s';w.style.bottom=(10+k*46)+'px';w.innerHTML='<i>'+(k?'🐈':'🐈‍⬛')+'</i>';if(k)w.style.animationDirection='reverse';o.appendChild(w);});
+  var stuff=['💗','💖','💕','🌸','😻','🐱','✨','🎀','💞','😽','🐾'],alive=true;
+  function pop(){if(!alive)return;var e=document.createElement('div');e.className='f';e.textContent=stuff[Math.floor(Math.random()*stuff.length)];var d=5+Math.random()*5;e.style.cssText+=';left:'+(Math.random()*98)+'vw;font-size:'+(18+Math.random()*30)+'px;animation-duration:'+d+'s;--r:'+(Math.random()*90-45)+'deg';o.appendChild(e);setTimeout(function(){e.remove();},d*1000);setTimeout(pop,140);}
+  pop();
+  try{var a=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047,784,1047].forEach(function(f,i){var os=a.createOscillator(),g=a.createGain(),tt=a.currentTime+i*.13;os.type='triangle';os.frequency.value=f;g.gain.setValueAtTime(.08,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.35);os.connect(g);g.connect(a.destination);os.start(tt);os.stop(tt+.4);});}catch(_){}
+  function close(){alive=false;o.style.transition='opacity .4s';o.style.opacity='0';setTimeout(function(){o.remove();},400);document.removeEventListener('keydown',esc);}
+  function esc(e){if(e.key==='Escape')close();}
+  o.querySelector('.x').onclick=close;document.addEventListener('keydown',esc);
+};
 </script>
 </body>
 </html>
