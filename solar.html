@@ -36,7 +36,7 @@ body.foc .lab{opacity:0}
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div class="top"><b>VESC</b><a href="index.html">← Classic page</a></div>
+<div class="top"><b>VESC</b><a href="index.html?classic" id="cl">← Classic page</a></div>
 <div class="hero"><h1>Pick a planet.</h1><p>Every part of my corner of space is its own world. Drag to look around, tap a planet to fly there.</p><small>Drag · Tap · Explore</small></div>
 <div class="card" id="card"><div class="k" id="ck"></div><h2 id="ct"></h2><p id="cp"></p><div class="row"><a id="co" href="#">Open →</a><button id="cb" type="button">‹ Back</button></div></div>
 <script>
@@ -46,9 +46,10 @@ var PL=[
  {n:'Work',k:'Ocean world',d:'Things I’ve made: apps, bots and this very site.',h:'index.html#work',r:.9,o:5.3,t:1},
  {n:'Music',k:'Aurora world',d:'What I’m listening to right now.',h:'index.html#music',r:.85,o:7.0,t:2},
  {n:'Hang out',k:'Jungle moon',d:'Leave a star, make a wish, say hi.',h:'index.html#hang',r:.8,o:8.7,t:3},
- {n:'Lounge',k:'Sunset planet',d:'A cozy pixel room in space. Walk around, chat, make your own room.',h:'index.html#lounge',r:.85,o:10.4,t:4},
- {n:'Play',k:'Rocky world',d:'Asteroid Run: dodge rocks, beat bosses, top the board.',h:'index.html#play',r:.6,o:12.0,t:5}
+ {n:'Lounge',k:'Sunset planet',d:'A cozy pixel room in space. Walk around, chat, make your own room.',h:'index.html?go=lounge',r:.85,o:10.4,t:4},
+ {n:'Play',k:'Rocky world',d:'Asteroid Run: dodge rocks, beat bosses, top the board.',h:'index.html?go=play',r:.6,o:12.0,t:5}
 ];
+document.getElementById('cl').addEventListener('click',function(){try{localStorage.setItem('vesc_view','classic');}catch(_){}});
 var cv=document.getElementById('gl'),gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'})||cv.getContext('experimental-webgl');
 if(!gl){document.body.innerHTML='<p style="padding:40px">Your browser can’t show 3D. <a href="index.html" style="color:#9fc3ff">Open the classic page</a>.</p>';return;}
 var FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
