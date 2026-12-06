@@ -711,6 +711,12 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent!important
 .lg-sh{position:absolute;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));text-align:center;font-size:.75rem;color:rgba(255,255,255,.4);pointer-events:none}
 @media (max-width:640px){.lg-si{top:58px;left:12px;right:12px;max-width:none}}
 a.nplay{text-decoration:none}nav a.nplay{color:var(--amber);padding:7px 14px}nav a.nplay:hover{color:#fff}@media (max-width:640px){#solarbtn{padding:7px 10px}}
+.wkc{display:block;position:relative;text-decoration:none;color:inherit;padding:28px;border-radius:26px;border:1px solid var(--line);background:radial-gradient(500px 200px at 20% -10%,rgba(155,176,255,.18),transparent 70%),linear-gradient(160deg,rgba(155,176,255,.07),rgba(15,20,55,.4));transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s}
+.wkc:hover{transform:translateY(-4px);border-color:rgba(155,176,255,.45);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.wkt{display:flex;gap:18px;align-items:flex-start}.wki{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.6rem;background:linear-gradient(135deg,#ffb04a,#a86bff);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.wkt b{display:block;font:700 1.35rem Syne,sans-serif;margin-bottom:4px}.wkt p{margin:0;color:var(--muted);max-width:56ch}
+.wkg{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 18px}.wkg span{font-size:.78rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:#aeb8ee;background:rgba(255,255,255,.03)}
+.wkgo{font-weight:700;color:var(--amber)}.wkc:hover .wkgo{letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -817,7 +823,7 @@ window.vescIntro=function(b){
 <header>
   <nav>
     <span class="logo">Vesc<span class="dstat" id="dstat" tabindex="0" hidden><i></i><span class="dtip" id="dtip"></span></span></span>
-    <ul><li><a href="#skills">Skills</a></li><li><a href="#work">Work</a></li><li><a href="#music">Music</a></li><li><a href="#hang">Hang out</a></li></ul>
+    <ul><li><a href="work.html#skills">Skills</a></li><li><a href="work.html#work">Work</a></li><li><a href="#music">Music</a></li><li><a href="#hang">Hang out</a></li></ul>
     <div class="nr">
       <a class="nplay nview" id="solarbtn" href="solar.html" title="Switch to the 3D solar-system view"><span aria-hidden="true">&#129680;</span> 3D view</a>
       <button class="nplay nlounge" id="loungebtn" type="button" title="Hang out in the lounge"><span aria-hidden="true">&#128715;&#65039;</span> Lounge</button>
@@ -852,18 +858,11 @@ window.vescIntro=function(b){
 
   <section id="skills">
     <h2>Things I’ve done</h2>
-    <div class="skill"><b>AI setup (OpenClaw)</b><div class="track"><i data-w="60"></i></div></div>
-    <div class="skill"><b>Vibe coding apps</b><div class="track"><i data-w="75"></i></div></div>
-    <div class="skill"><b>Computers & tech</b><div class="track"><i data-w="85"></i></div></div>
-    <div class="skill"><b>Minecraft & PC</b><div class="track"><i data-w="70"></i></div></div>
-  </section>
-
-  <section id="work">
-    <h2>Selected work</h2>
-    <div class="proj"><h3>OpenClaw setup</h3><p>Got my own AI assistant up and running with OpenClaw.</p></div>
-    <div class="proj"><h3>Vibe-coded apps</h3><p>I build apps by describing what I want and shaping it with AI.</p></div>
-    <div class="proj"><h3>Claude Code</h3><p>I build and update this site just by chatting with Claude Code. No more re-uploading files.</p></div>
-    <div class="proj"><h3>Minecraft & PC</h3><p>Tech and games are how I hang out, and this site is part of that.</p></div>
+    <a class="wkc" href="work.html" id="wkc">
+      <div class="wkt"><span class="wki">&#10024;</span><div><b>See everything I’ve built</b><p>AI setup with OpenClaw, vibe-coded apps, and a full tour of everything inside this site, with screenshots.</p></div></div>
+      <div class="wkg"><span>AI setup</span><span>Vibe coding</span><span>Tech</span><span>Minecraft &amp; PC</span><span>The Lounge</span><span>Asteroid Run</span></div>
+      <span class="wkgo">Open the work page &rarr;</span>
+    </a>
   </section>
 
   <section id="music">

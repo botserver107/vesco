@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What I’ve built · Vesc Space</title>
+<meta name="description" content="Things I’ve done and selected work: AI setup, vibe-coded apps, and everything inside Vesc Space.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap">
+<style>
+:root{--void:#05060f;--ink:#e9ecff;--muted:#8f97c9;--line:rgba(160,175,255,.16);--glow:#9bb0ff;--amber:#ffc98a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:radial-gradient(1100px 800px at 82% -8%,#16205a 0%,transparent 60%),radial-gradient(900px 700px at -10% 90%,#1a1245 0%,transparent 60%),var(--void);color:var(--ink);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:1.02rem;line-height:1.65;-webkit-font-smoothing:antialiased;min-height:100vh}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:14px max(20px,env(safe-area-inset-left));background:rgba(5,6,15,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .lg{font:800 1.05rem Syne,sans-serif;letter-spacing:.3em;text-decoration:none;margin-right:auto}
+.bar a.p{font-size:.85rem;text-decoration:none;color:#cfd8ff;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);padding:7px 14px;border-radius:999px;white-space:nowrap}
+.bar a.p:hover{background:rgba(255,255,255,.14)}
+.bar a.t{font-size:.9rem;text-decoration:none;color:var(--muted)}.bar a.t:hover{color:#fff}
+@media (max-width:640px){.bar a.t{display:none}}
+main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 max(22px,env(safe-area-inset-left)) 80px}
+section{padding:9vh 0 2vh}
+.kick{font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);margin:0 0 10px}
+h1,h2,h3{font-family:Syne,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;background:linear-gradient(120deg,#fff 25%,#9fc3ff 62%,#d9a8ff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
+h2::after{content:'';display:block;width:52px;height:2px;margin-top:14px;border-radius:2px;background:linear-gradient(90deg,#ffc98a,rgba(255,201,138,0))}
+.lead{color:#aab3e0;max-width:60ch;font-size:1.1rem;margin:14px 0 0}
+.sub{color:var(--muted);max-width:62ch;margin:0 0 30px}
+.hero{padding-top:11vh}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:38px}
+.stat{padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,rgba(155,176,255,.08),rgba(155,176,255,.02))}
+.stat b{display:block;font:800 clamp(1.5rem,4vw,2.1rem) Syne,sans-serif;background:linear-gradient(120deg,#fff,#9fc3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:.82rem;color:var(--muted)}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.jump a{text-decoration:none;font-size:.88rem;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid var(--line);color:#cfd8ff;background:rgba(255,255,255,.03);transition:.25s}
+.jump a:hover{border-color:var(--glow);background:rgba(155,176,255,.12);color:#fff}
+/* skills */
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{position:relative;padding:22px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(155,176,255,.08),rgba(15,20,55,.35));overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s}
+.card::before{content:'';position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(420px 160px at var(--mx,50%) -20%,rgba(155,176,255,.18),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{transform:translateY(-4px);border-color:rgba(155,176,255,.4);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.card:hover::before{opacity:1}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;margin-bottom:14px;background:var(--g,linear-gradient(135deg,#5b6bff,#a86bff));box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.card h3{font-size:1.3rem;font-weight:700}
+.lvl{display:flex;align-items:center;gap:12px;margin:12px 0 12px}
+.lvl .tr{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.lvl .tr i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#6b7cff,#b9a7ff);box-shadow:0 0 14px rgba(155,176,255,.7);transition:width 1.6s cubic-bezier(.16,.8,.24,1)}
+.lvl em{font-style:normal;font-size:.78rem;color:var(--amber);white-space:nowrap}
+.card p{margin:0 0 12px;color:#b9c2ee}
+.card ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:7px}
+.card li{position:relative;padding-left:20px;color:#c9cff0;font-size:.95rem}
+.card li::before{content:'';position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow)}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tags span{font-size:.74rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:#aeb8ee;background:rgba(255,255,255,.03)}
+/* featured */
+.feat{margin-top:6px;padding:0;overflow:hidden}
+.feat .hd{padding:26px 26px 6px}
+.feat .hd h3{font-size:clamp(1.6rem,4vw,2.2rem)}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:18px 26px 6px}
+@media (max-width:700px){.shots{grid-template-columns:1fr;padding:16px 16px 4px}.feat .hd{padding:22px 18px 4px}}
+.shot{position:relative;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;background:#000;aspect-ratio:16/9}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.shot:hover img{transform:scale(1.04)}
+.shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;font-size:.84rem;font-weight:600;background:linear-gradient(transparent,rgba(3,4,12,.9));color:#e9ecff}
+.shot figcaption small{display:block;font-weight:400;color:#9fb0ff;font-size:.74rem}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;padding:16px 26px 8px}
+@media (max-width:700px){.fgrid{padding:14px 16px 6px}}
+.f{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.f b{display:block;font-size:.98rem;margin-bottom:3px}.f b span{margin-right:6px}
+.f p{margin:0;color:#9fa9de;font-size:.88rem;line-height:1.5}
+.fx{padding:14px 26px 26px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (max-width:700px){.fx{padding:12px 16px 20px}}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 .9rem Manrope,sans-serif;padding:11px 20px;border-radius:999px;border:0;cursor:pointer;transition:.25s}
+.btn.a{background:linear-gradient(135deg,#ffb04a,#ff6a3d);color:#2a1206}.btn.a:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.btn.g{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#e9ecff}.btn.g:hover{background:rgba(255,255,255,.15)}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+/* work cards */
+.big{display:grid;grid-template-columns:1fr;gap:16px}
+.wk{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:start}
+@media (max-width:640px){.wk{grid-template-columns:1fr;gap:6px}}
+.wk .art{aspect-ratio:1;border-radius:20px;display:grid;place-items:center;font-size:3.2rem;background:var(--g);position:relative;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+.wk .art::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.3),transparent 55%)}
+@media (max-width:640px){.wk .art{width:84px;font-size:2.2rem;border-radius:16px}}
+.wk h3{font-size:1.45rem;margin-bottom:6px}
+.wk .st{display:inline-block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
+@media (max-width:820px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.steps{grid-template-columns:1fr}}
+.step{position:relative;padding:20px 18px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.step::before{counter-increment:s;content:'0' counter(s);font:800 1.7rem Syne,sans-serif;color:rgba(155,176,255,.35);display:block;margin-bottom:6px}
+.step b{display:block;font-size:1rem;margin-bottom:4px}.step p{margin:0;font-size:.88rem;color:#9fa9de;line-height:1.5}
+.cta{margin-top:10vh;text-align:center;padding:44px 22px;border-radius:28px;border:1px solid var(--line);background:radial-gradient(600px 240px at 50% 0%,rgba(155,176,255,.16),transparent 70%),rgba(255,255,255,.02)}
+.cta h2::after{margin-left:auto;margin-right:auto}.cta p{color:#aab3e0;max-width:46ch;margin:0 auto 22px}
+.cta .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:50;background:rgba(3,4,12,.92);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 20px 80px rgba(0,0,0,.7)}
+footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:.85rem;padding:0 20px 40px}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="bar"><a class="lg" href="index.html">VESC</a><a class="t" href="#skills">Skills</a><a class="t" href="#site">This site</a><a class="t" href="#work">Work</a><a class="p" href="solar.html" id="v3">🪐 3D view</a><a class="p" href="index.html">← Home</a></div>
+<main>
+
+<section class="hero">
+  <p class="kick rv">Things I’ve done · Selected work</p>
+  <h1 class="rv" style="--d:.05s">What I’ve built.</h1>
+  <p class="lead rv" style="--d:.1s">I like making things by describing them and shaping them with AI. Here’s what I know, what I’ve made, and a full tour of everything inside this site.</p>
+  <div class="stats">
+    <div class="stat rv" style="--d:.15s"><b data-n="3900" data-s="+">0</b><span>lines in the main page</span></div>
+    <div class="stat rv" style="--d:.2s"><b data-n="41">0</b><span>furniture items to decorate with</span></div>
+    <div class="stat rv" style="--d:.25s"><b data-n="200">0</b><span>items per personal room</span></div>
+    <div class="stat rv" style="--d:.3s"><b data-n="5">0</b><span>zones in Asteroid Run</span></div>
+  </div>
+  <div class="jump rv" style="--d:.35s"><a href="#skills">Skills</a><a href="#site">This site</a><a href="#work">Other work</a><a href="#how">How I build</a></div>
+</section>
+
+<section id="skills">
+  <p class="kick rv">Skills</p>
+  <h2 class="rv">Things I’ve done</h2>
+  <p class="sub rv">Honest levels: where I’m strong, and where I’m still learning.</p>
+  <div class="grid2">
+    <div class="card rv" style="--g:linear-gradient(135deg,#ff8a3d,#ff4f6d)">
+      <div class="ic">🤖</div><h3>AI setup (OpenClaw)</h3>
+      <div class="lvl"><div class="tr"><i data-w="60"></i></div><em>Getting good · 60%</em></div>
+      <p>Running my own AI assistant and making it actually useful.</p>
+      <ul><li>Set up and run my own assistant with OpenClaw</li><li>Learning how to connect models, tools and chats together</li><li>Fixing what breaks and tuning it until it feels right</li></ul>
+      <div class="tags"><span>OpenClaw</span><span>AI assistants</span><span>Automation</span></div>
+    </div>
+    <div class="card rv" style="--d:.08s;--g:linear-gradient(135deg,#5b6bff,#a86bff)">
+      <div class="ic">✨</div><h3>Vibe coding apps</h3>
+      <div class="lvl"><div class="tr"><i data-w="75"></i></div><em>Strong · 75%</em></div>
+      <p>Describe it, shape it with AI, test it, ship it.</p>
+      <ul><li>Turn ideas into working apps by describing them clearly</li><li>Refine with feedback until it feels good on phone and PC</li><li>Ship small, ship often, keep improving</li></ul>
+      <div class="tags"><span>Claude Code</span><span>HTML · JS</span><span>Fast iteration</span></div>
+    </div>
+    <div class="card rv" style="--g:linear-gradient(135deg,#27c4a8,#2a8cff)">
+      <div class="ic">💻</div><h3>Computers &amp; tech</h3>
+      <div class="lvl"><div class="tr"><i data-w="85"></i></div><em>Very comfortable · 85%</em></div>
+      <p>Always poking at how things work.</p>
+      <ul><li>Comfortable with PCs, software and gadgets</li><li>Figuring out why something broke, then fixing it</li><li>Picking up new tools quickly</li></ul>
+      <div class="tags"><span>PC</span><span>Troubleshooting</span><span>Software</span></div>
+    </div>
+    <div class="card rv" style="--d:.08s;--g:linear-gradient(135deg,#5fcf5f,#2a9d4a)">
+      <div class="ic">⛏️</div><h3>Minecraft &amp; PC</h3>
+      <div class="lvl"><div class="tr"><i data-w="70"></i></div><em>Solid · 70%</em></div>
+      <p>Where I unwind, and where a lot of ideas start.</p>
+      <ul><li>Minecraft and PC games are how I hang out</li><li>Games inspire what I build, like Asteroid Run and the Lounge</li></ul>
+      <div class="tags"><span>Minecraft</span><span>PC gaming</span><span>Game ideas</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="site">
+  <p class="kick rv">Featured project</p>
+  <h2 class="rv">Vesc Space (this site)</h2>
+  <p class="sub rv">My little corner of the universe. It started as a page with some stars and turned into a whole world.</p>
+  <div class="card feat rv">
+    <div class="hd"><div class="ic" style="--g:linear-gradient(135deg,#ffb04a,#a86bff)">🪐</div><h3>A website you can walk around in</h3>
+      <p style="color:#b9c2ee;margin:8px 0 0;max-width:62ch">Built entirely by chatting with Claude Code. No frameworks, no build step: just one page, canvas and WebGL graphics, and a realtime backend.</p></div>
+    <div class="shots">
+      <figure class="shot"><img src="img/lounge.jpg" alt="The Lounge" loading="lazy"><figcaption>The Lounge<small>A multiplayer pixel hangout in space</small></figcaption></figure>
+      <figure class="shot"><img src="img/room.jpg" alt="A decorated personal room" loading="lazy"><figcaption>Your own room<small>Decorate with up to 200 items</small></figcaption></figure>
+      <figure class="shot"><img src="img/game.jpg" alt="Asteroid Run" loading="lazy"><figcaption>Asteroid Run<small>Dodge rocks, beat bosses, top the board</small></figcaption></figure>
+      <figure class="shot"><img src="img/solar.jpg" alt="The 3D solar-system view" loading="lazy"><figcaption>3D solar-system view<small>Every part of the site is a planet</small></figcaption></figure>
+    </div>
+    <div class="fgrid">
+      <div class="f"><b><span>🛋️</span>The Lounge</b><p>Walk around, chat, sit on the couch, hear the shared radio and watch the TV together with other people in real time.</p></div>
+      <div class="f"><b><span>🏠</span>Personal rooms</b><p>Make your own room, decorate it, share a link. Lock the door or remove guests. Friends can see who’s home and knock.</p></div>
+      <div class="f"><b><span>🎸</span>Instruments &amp; music</b><p>A playable guitar with songs, a saxophone, a shared radio and YouTube on the TV. Everyone in the room hears it.</p></div>
+      <div class="f"><b><span>🚀</span>Asteroid Run</b><p>An arcade game with 5 zones, boss fights, power-ups, ship skins and a global leaderboard.</p></div>
+      <div class="f"><b><span>🤖</span>TARS</b><p>A terminal assistant you can talk to. Ask for rocket launches, eclipses, meteor showers and space news.</p></div>
+      <div class="f"><b><span>🌌</span>Live sky</b><p>An interactive night sky, plus a Moon view that shows today’s real phase.</p></div>
+      <div class="f"><b><span>⭐</span>Star notes</b><p>Click the sky to leave a star with a message. It stays there for everyone who visits.</p></div>
+      <div class="f"><b><span>🎧</span>Live status</b><p>My Discord status light, and whatever I’m playing on Spotify flies across the page as a little rocket.</p></div>
+      <div class="f"><b><span>🧊</span>3D everywhere</b><p>A WebGL solar-system view of the whole site, and a cinematic hyperspace intro.</p></div>
+    </div>
+    <div class="fx">
+      <a class="btn a" href="index.html?go=lounge">Open the Lounge →</a>
+      <a class="btn g" href="index.html?go=play">Play Asteroid Run</a>
+      <a class="btn g" href="solar.html">3D view</a>
+      <div class="stack tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Canvas</span><span>WebGL</span><span>Supabase</span><span>Postgres</span><span>GitHub Pages</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <p class="kick rv">Selected work</p>
+  <h2 class="rv">Other things I’ve made</h2>
+  <p class="sub rv">Different projects, same idea: describe it, build it, make it better.</p>
+  <div class="big">
+    <div class="card wk rv"><div class="art" style="--g:linear-gradient(135deg,#ff8a3d,#ff4f6d)">🤖</div>
+      <div><span class="st">AI · Setup</span><h3>OpenClaw setup</h3><p>Got my own AI assistant up and running with OpenClaw.</p>
+      <ul><li>Installed and configured it on my own machine</li><li>Connected it so it can help with everyday things</li><li>Still tinkering: every week it learns something new</li></ul>
+      <div class="tags"><span>OpenClaw</span><span>Self-hosted</span><span>AI</span></div></div></div>
+    <div class="card wk rv"><div class="art" style="--g:linear-gradient(135deg,#5b6bff,#a86bff)">✨</div>
+      <div><span class="st">Apps · Built with AI</span><h3>Vibe-coded apps</h3><p>I build apps by describing what I want and shaping it with AI.</p>
+      <ul><li>From idea to something you can click in one sitting</li><li>Examples you can try right now: the Lounge and Asteroid Run</li><li>Tested on both phone and PC before they go live</li></ul>
+      <div class="tags"><span>Games</span><span>Realtime</span><span>Web apps</span></div>
+      <div class="fx" style="padding:14px 0 0"><a class="btn g" href="index.html?go=lounge">Try the Lounge</a><a class="btn g" href="index.html?go=play">Try Asteroid Run</a></div></div></div>
+    <div class="card wk rv"><div class="art" style="--g:linear-gradient(135deg,#27c4a8,#2a8cff)">💬</div>
+      <div><span class="st">Workflow</span><h3>Claude Code</h3><p>I build and update this site just by chatting with Claude Code. No more re-uploading files.</p>
+      <ul><li>I describe a change, it edits the page and publishes it</li><li>New features go live within about a minute</li><li>This whole page was written that way</li></ul>
+      <div class="tags"><span>Claude Code</span><span>Git</span><span>GitHub Pages</span></div></div></div>
+    <div class="card wk rv"><div class="art" style="--g:linear-gradient(135deg,#5fcf5f,#2a9d4a)">⛏️</div>
+      <div><span class="st">Games · Hobby</span><h3>Minecraft &amp; PC</h3><p>Tech and games are how I hang out, and this site is part of that.</p>
+      <ul><li>Games are where a lot of my ideas come from</li><li>The Lounge is a place to hang out, just like a game server</li></ul>
+      <div class="tags"><span>Minecraft</span><span>PC</span><span>Hanging out</span></div></div></div>
+  </div>
+</section>
+
+<section id="how">
+  <p class="kick rv">Process</p>
+  <h2 class="rv">How I build</h2>
+  <p class="sub rv">The same four steps every time.</p>
+  <div class="steps">
+    <div class="step rv"><b>Describe it</b><p>Say what I want, in plain words.</p></div>
+    <div class="step rv" style="--d:.08s"><b>Build with AI</b><p>Claude Code writes it, I steer.</p></div>
+    <div class="step rv" style="--d:.16s"><b>Test it properly</b><p>On a phone, a slow phone and a PC.</p></div>
+    <div class="step rv" style="--d:.24s"><b>Ship it</b><p>It goes live, then I improve it.</p></div>
+  </div>
+  <div class="cta rv"><h2>Want to see it for real?</h2><p>Everything above is live. Walk around the Lounge, play the game, or fly through the 3D view.</p>
+    <div class="row"><a class="btn a" href="index.html?go=lounge">Open the Lounge</a><a class="btn g" href="solar.html">3D view</a><a class="btn g" href="index.html">← Back home</a></div></div>
+</section>
+
+</main>
+<footer>Vesc Space · built by chatting with Claude Code</footer>
+<div id="lb"><img alt=""></div>
+<script>
+(function(){
+/* stars */
+var cv=document.getElementById('sky'),g=cv.getContext('2d'),W,H,D,S=[];
+function fit(){D=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);S=[];for(var i=0;i<Math.round(W*H/9000);i++)S.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.3,p:Math.random()*6,s:.003+Math.random()*.01,z:Math.random()*.6+.2});}
+fit();addEventListener('resize',fit);var sy=0;addEventListener('scroll',function(){sy=scrollY;},{passive:true});
+var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(){g.clearRect(0,0,W,H);for(var i=0;i<S.length;i++){var s=S[i];s.p+=s.s;var y=((s.y-sy*s.z*.25)%H+H)%H;g.globalAlpha=.35+.65*Math.abs(Math.sin(s.p));g.fillStyle='#dce4ff';g.beginPath();g.arc(s.x,y,s.r,0,6.3);g.fill();}g.globalAlpha=1;if(!reduce&&!document.hidden)requestAnimationFrame(draw);else setTimeout(function(){requestAnimationFrame(draw);},reduce?4000:300);}
+draw();
+/* reveal + meters + counters */
+function count(el){var n=+el.dataset.n,sfx=el.dataset.s||'',t0=performance.now();(function f(now){var k=Math.min(1,(now-t0)/1400),e=1-Math.pow(1-k,3);el.textContent=Math.round(n*e).toLocaleString()+(k>=1?sfx:'');if(k<1)requestAnimationFrame(f);})(t0);}
+var io=new IntersectionObserver(function(en){en.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;el.classList.add('in');el.querySelectorAll('[data-w]').forEach(function(i){i.style.width=i.dataset.w+'%';});el.querySelectorAll('[data-n]').forEach(count);if(el.dataset&&el.dataset.n)count(el);io.unobserve(el);});},{rootMargin:'0px 0px -6% 0px',threshold:.08});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+/* glow follows mouse on cards */
+document.querySelectorAll('.card').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');});});
+/* lightbox */
+var lb=document.getElementById('lb'),li=lb.querySelector('img');
+document.querySelectorAll('.shot').forEach(function(s){s.addEventListener('click',function(){li.src=s.querySelector('img').src;lb.classList.add('on');});});
+lb.addEventListener('click',function(){lb.classList.remove('on');});addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on');});
+/* remember view choice */
+document.getElementById('v3').addEventListener('click',function(){try{localStorage.setItem('vesc_view','solar');}catch(_){}});
+document.querySelectorAll('a[href="index.html"]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('vesc_view','classic');}catch(_){}a.href='index.html?classic';});});
+})();
+</script>
+</body>
+</html>
