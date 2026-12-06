@@ -3542,6 +3542,7 @@ document.getElementById('loungebtn').onclick=function(){window.openLounge();};(f
 /* Ardyni's surprise: space theme, pixel cats */
 window.ardOverlay=function(){
   if(document.getElementById('ardo'))return;
+  try{holdView();}catch(_){}
   var o=document.createElement('div');o.id='ardo';
   o.innerHTML='<style>#ardo{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--void,#05060f);animation:ardIn .7s ease}'+
   '@keyframes ardIn{from{opacity:0}}#ardo>canvas{position:absolute;inset:0;width:100%;height:100%}'+
@@ -3550,7 +3551,7 @@ window.ardOverlay=function(){
   '#ardo .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line,rgba(160,175,255,.16));font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted,#8f97c9)}#ardo .bar i{width:10px;height:10px;border-radius:50%;background:#2a2f55}#ardo .bar i:first-child{background:#ff9ad5}#ardo .bar span{margin-left:6px}'+
   '#ardo .cat{display:block;margin:18px auto 4px;image-rendering:pixelated;width:300px;max-width:80%;height:auto}'+
   '#ardo h2{margin:4px 0 0;text-align:center;font:600 1.5rem Manrope,Inter,sans-serif;color:var(--ink,#e9ecff);letter-spacing:.2px}#ardo h2 b{color:#ff9ad5;font-weight:600}'+
-  '#ardo .t{padding:14px 22px 6px;min-height:8.6em;font:13.5px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink,#e9ecff)}#ardo .t div{white-space:pre-wrap}#ardo .t em{font-style:normal;color:#ff9ad5}#ardo .t .cur{display:inline-block;width:7px;height:1em;vertical-align:-2px;background:#ff9ad5;animation:ardB 1s steps(1) infinite}@keyframes ardB{50%{opacity:0}}'+
+  '@media (max-width:480px){#ardo .t{padding:12px 16px 4px!important;font-size:12.5px!important}#ardo h2{font-size:1.35rem!important}#ardo .cat{width:240px!important}}#ardo .t{padding:14px 22px 6px;min-height:8.6em;font:13.5px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink,#e9ecff)}#ardo .t div{white-space:pre-wrap}#ardo .t em{font-style:normal;color:#ff9ad5}#ardo .t .cur{display:inline-block;width:7px;height:1em;vertical-align:-2px;background:#ff9ad5;animation:ardB 1s steps(1) infinite}@keyframes ardB{50%{opacity:0}}'+
   '#ardo .ft{display:flex;justify-content:flex-end;padding:6px 16px 16px}#ardo .x{background:rgba(255,154,213,.1);border:1px solid rgba(255,154,213,.35);color:#ffd3ea;border-radius:999px;padding:8px 16px;font:600 .85rem Manrope,Inter,sans-serif;cursor:pointer}#ardo .x:hover{background:rgba(255,154,213,.2)}</style>'+
   '<canvas></canvas><div class="w" role="dialog" aria-label="For Ardyni"><div class="bar"><i></i><i></i><i></i><span>ardyni@space ~ ♡</span></div><canvas class="cat" width="60" height="26"></canvas><h2>hi <b>ardyni</b></h2><div class="t"></div><div class="ft"><button class="x" type="button">close ♡</button></div></div>';
   document.body.appendChild(o);
@@ -3582,7 +3583,7 @@ window.ardOverlay=function(){
     (function step(){if(!alive)return;tx.data=s2.slice(0,++k);if(k<s2.length)setTimeout(step,28+Math.random()*30);else setTimeout(typeLine,520);})();}
   setTimeout(typeLine,700);
   try{var a=new (window.AudioContext||window.webkitAudioContext)();[659,784,988,1319].forEach(function(f,i){var os=a.createOscillator(),gg=a.createGain(),tt=a.currentTime+.2+i*.16;os.type='sine';os.frequency.value=f;gg.gain.setValueAtTime(.0001,tt);gg.gain.exponentialRampToValueAtTime(.06,tt+.02);gg.gain.exponentialRampToValueAtTime(.0001,tt+.9);os.connect(gg);gg.connect(a.destination);os.start(tt);os.stop(tt+1);});}catch(_){}
-  function close(){alive=false;removeEventListener('resize',fit);document.removeEventListener('keydown',esc);o.style.transition='opacity .45s';o.style.opacity='0';setTimeout(function(){o.remove();},450);}
+  function close(){alive=false;removeEventListener('resize',fit);document.removeEventListener('keydown',esc);o.style.transition='opacity .45s';o.style.opacity='0';setTimeout(function(){o.remove();try{restoreView();}catch(_){}},450);}
   function esc(e){if(e.key==='Escape')close();}
   o.querySelector('.x').onclick=close;document.addEventListener('keydown',esc);
 };
