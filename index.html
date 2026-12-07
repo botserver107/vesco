@@ -702,6 +702,8 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent!important
 .ptop{list-style:none;margin:0 18px 6px;padding:10px 12px;border-radius:12px;background:rgba(5,6,15,.45);font-size:.85rem;counter-reset:t}
 .ptop li{display:flex;gap:8px;padding:3px 0}.ptop li b{width:1.4em;color:var(--muted);font-weight:600}.ptop li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptop li i{font-style:normal;color:var(--amber);font-variant-numeric:tabular-nums}
 .ptop .pm{opacity:.6}
+.pcw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);text-decoration:none;margin-bottom:18px}.pcw .pci{aspect-ratio:16/10;height:100%}.pcw .pct{justify-content:center;padding:24px 28px;gap:10px}.pcw .pct b{font-size:1.6rem}.pcw .pcgo{margin-top:6px}.pcn{align-self:flex-start;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#05060f;background:var(--amber);padding:3px 9px;border-radius:999px}
+@media (max-width:760px){.pcw{grid-template-columns:1fr}}
 .pcl{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(5,6,15,.45);font-size:.85rem;opacity:1!important}
 @media (max-width:900px){.pcg{grid-template-columns:1fr 1fr}.pc[data-p="sky"]{grid-column:1/-1}}
 @media (max-width:600px){.pcg{grid-template-columns:1fr}}
@@ -913,6 +915,7 @@ window.vescIntro=function(b){
 
   <section id="play">
     <h2>Things to do here</h2>
+    <a class="pc pcw" href="earth.html"><span class="pci"><img src="img/earth.jpg" alt="The Earth from space with a golden record player floating beside you" loading="lazy" decoding="async"></span><span class="pct"><small class="pcn">New</small><b>&#127757; Float above Earth</b><span>A live 3D Earth with real day and night right now. Fly around, zoom in close or drift far away, visit the Moon, catch shooting stars, and play records on a gramophone floating next to you.</span><span class="pcgo">Go to space &rarr;</span></span></a>
     <div class="pcg">
       <button type="button" class="pc" data-p="lounge"><span class="pci"><img src="img/lounge.jpg" alt="The lounge with astronauts hanging out" loading="lazy" decoding="async"></span><span class="pct"><b>&#128715;&#65039; The Lounge</b><span>Hang out with whoever’s online. Chat, sit on the couch, play guitar, or build your own room.</span><span class="pcl" id="pcL">&#128101; Checking who’s here…</span><span class="pcgo">Enter &rarr;</span></span></button>
       <div class="pc pcgm"><button type="button" class="pcb" data-p="game"><span class="pci"><img src="img/game.jpg" alt="Asteroid Run gameplay" loading="lazy" decoding="async"></span><span class="pct"><b>&#128640; Asteroid Run</b><span>Dodge rocks, beat bosses, unlock ships. Can you make the top five?</span></span></button>
