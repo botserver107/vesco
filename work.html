@@ -108,7 +108,7 @@ footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-siz
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<div class="bar"><a class="lg" href="index.html">VESC</a><a class="t" href="#skills">Skills</a><a class="t" href="#site">This site</a><a class="t" href="#work">Work</a><a class="p" href="solar.html" id="v3">🪐 3D view</a><a class="p" href="index.html">← Home</a></div>
+<div class="bar"><a class="lg" href="index.html">VESC</a><a class="t" href="#skills">Skills</a><a class="t" href="#site">This site</a><a class="t" href="#work">Work</a><a class="p" href="index.html">← Home</a></div>
 <main>
 
 <section class="hero">
@@ -171,7 +171,6 @@ footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-siz
       <figure class="shot"><img src="img/lounge.jpg" alt="The Lounge" loading="lazy"><figcaption>The Lounge<small>A multiplayer pixel hangout in space</small></figcaption></figure>
       <figure class="shot"><img src="img/room.jpg" alt="A decorated personal room" loading="lazy"><figcaption>Your own room<small>Decorate with up to 200 items</small></figcaption></figure>
       <figure class="shot"><img src="img/game.jpg" alt="Asteroid Run" loading="lazy"><figcaption>Asteroid Run<small>Dodge rocks, beat bosses, top the board</small></figcaption></figure>
-      <figure class="shot"><img src="img/solar.jpg" alt="The 3D solar-system view" loading="lazy"><figcaption>3D solar-system view<small>Every part of the site is a planet</small></figcaption></figure>
     </div>
     <div class="fgrid">
       <div class="f"><b><span>🛋️</span>The Lounge</b><p>Walk around, chat, sit on the couch, hear the shared radio and watch the TV together with other people in real time.</p></div>
@@ -182,12 +181,12 @@ footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-siz
       <div class="f"><b><span>🌌</span>Live sky</b><p>An interactive night sky, plus a Moon view that shows today’s real phase.</p></div>
       <div class="f"><b><span>⭐</span>Star notes</b><p>Click the sky to leave a star with a message. It stays there for everyone who visits.</p></div>
       <div class="f"><b><span>🎧</span>Live status</b><p>My Discord status light, and whatever I’m playing on Spotify flies across the page as a little rocket.</p></div>
-      <div class="f"><b><span>🧊</span>3D everywhere</b><p>A WebGL solar-system view of the whole site, and a cinematic hyperspace intro.</p></div>
+      <div class="f"><b><span>🧊</span>3D everywhere</b><p>A cinematic WebGL hyperspace intro and a live 3D sky viewer.</p></div>
     </div>
     <div class="fx">
       <a class="btn a" href="index.html?go=lounge">Open the Lounge →</a>
       <a class="btn g" href="index.html?go=play">Play Asteroid Run</a>
-      <a class="btn g" href="solar.html">3D view</a>
+      
       <div class="stack tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Canvas</span><span>WebGL</span><span>Supabase</span><span>Postgres</span><span>GitHub Pages</span></div>
     </div>
   </div>
@@ -228,8 +227,8 @@ footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-siz
     <div class="step rv" style="--d:.16s"><b>Test it properly</b><p>On a phone, a slow phone and a PC.</p></div>
     <div class="step rv" style="--d:.24s"><b>Ship it</b><p>It goes live, then I improve it.</p></div>
   </div>
-  <div class="cta rv"><h2>Want to see it for real?</h2><p>Everything above is live. Walk around the Lounge, play the game, or fly through the 3D view.</p>
-    <div class="row"><a class="btn a" href="index.html?go=lounge">Open the Lounge</a><a class="btn g" href="solar.html">3D view</a><a class="btn g" href="index.html">← Back home</a></div></div>
+  <div class="cta rv"><h2>Want to see it for real?</h2><p>Everything above is live. Walk around the Lounge, or play the game.</p>
+    <div class="row"><a class="btn a" href="index.html?go=lounge">Open the Lounge</a><a class="btn g" href="index.html">← Back home</a></div></div>
 </section>
 
 </main>
@@ -255,7 +254,7 @@ var lb=document.getElementById('lb'),li=lb.querySelector('img');
 document.querySelectorAll('.shot').forEach(function(s){s.addEventListener('click',function(){li.src=s.querySelector('img').src;lb.classList.add('on');});});
 lb.addEventListener('click',function(){lb.classList.remove('on');});addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on');});
 /* remember view choice */
-document.getElementById('v3').addEventListener('click',function(){try{localStorage.setItem('vesc_view','solar');}catch(_){}});
+
 document.querySelectorAll('a[href="index.html"]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('vesc_view','classic');}catch(_){}a.href='index.html?classic';});});
 })();
 </script>
