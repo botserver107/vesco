@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
 <title>Vesc ✦ Earth view</title>
 <meta name="description" content="Float in space, look at the Earth, and play music on a record player among the stars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,6 +33,11 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
 .ctl button.on{border-color:var(--amber);box-shadow:0 0 18px rgba(255,201,138,.25)}
 .hint{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:999px;font-size:.85rem;color:#cfd5ff;white-space:nowrap;transition:opacity 1s;pointer-events:none}
 .hint.off{opacity:0}
+.fsb{margin-left:auto;width:42px;height:42px;border-radius:12px;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:border-color .2s}
+.fsb:hover{border-color:rgba(160,175,255,.5)}.fsb[hidden]{display:none}
+.fsb svg{width:20px;height:20px}
+.toast{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 58px);transform:translate(-50%,-6px);padding:10px 16px;border-radius:14px;font-size:.85rem;max-width:min(420px,calc(100vw - 32px));text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:6}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .tip{position:fixed;padding:7px 12px;border-radius:10px;font-size:.8rem;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
 .tip.on{opacity:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#000;transition:opacity 1.2s;z-index:5}
@@ -61,6 +70,19 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
 #yt{margin-top:10px;border-radius:12px;overflow:hidden}
 #yt iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 .err{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted)}
+@media (max-height:500px) and (orientation:landscape){
+  .top{padding-top:max(8px,env(safe-area-inset-top))}
+  .bk{padding:7px 12px;font-size:.82rem}.tt small{display:none}.fsb{width:36px;height:36px}
+  .ctl{bottom:max(8px,env(safe-area-inset-bottom));gap:6px}
+  .ctl button{width:36px;height:36px;font-size:1rem;border-radius:11px}
+  .hint{font-size:.72rem;padding:7px 12px;bottom:max(8px,env(safe-area-inset-bottom));max-width:52vw;white-space:normal;text-align:center;border-radius:12px}
+  .pl{left:calc(max(8px,env(safe-area-inset-left)) + 50px);right:auto;top:max(54px,calc(env(safe-area-inset-top) + 48px));bottom:max(8px,env(safe-area-inset-bottom));width:min(320px,48vw);max-height:none;padding:10px 12px}
+  .pl[hidden]{transform:translateX(-10px)}
+  .plh{margin-bottom:4px}.np{font-size:.85rem}.pb{margin:6px 0 8px}
+  .pbt{margin-bottom:8px}.pbt button{width:36px;height:36px;font-size:.9rem}.pbt button#pp{width:44px;height:44px;margin-top:-4px}
+  .vol{margin-bottom:6px}.tl{display:grid;grid-template-columns:1fr 1fr;margin-bottom:8px}.tl button{padding:5px 8px;font-size:.78rem}
+  .toast{top:calc(max(8px,env(safe-area-inset-top)) + 46px)}
+}
 @media (max-width:640px){
   .hint{font-size:.75rem;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 54px);left:12px;right:12px;transform:none;white-space:normal;border-radius:14px;text-align:center}
   .pl{top:auto;bottom:max(12px,env(safe-area-inset-bottom));right:12px;left:72px;width:auto;max-width:none;max-height:48vh;padding:12px}
@@ -78,6 +100,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
 <header class="top">
   <a class="bk glass" href="index.html">&larr; Vesc Space</a>
   <div class="tt"><b>Earth view</b><small id="clk">Day and night, live right now</small></div>
+  <button type="button" class="fsb glass" id="fs" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="fsi" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </header>
 <div class="ctl">
   <button type="button" class="glass" id="zin" title="Zoom in" aria-label="Zoom in">+</button>
@@ -87,6 +110,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
   <button type="button" class="glass" id="mus" title="Music" aria-label="Music">&#127925;</button>
 </div>
 <div class="hint glass" id="hint">Drag to look around &middot; Scroll or pinch to zoom &middot; WASD to fly &middot; Click the record player for music</div>
+<div class="toast glass" id="toast"></div>
 <div class="tip glass" id="tip">&#127925; Play some music</div>
 
 <div class="pl glass" id="pl" hidden>
@@ -430,6 +454,25 @@ function openPanel(){$('pl').hidden=false;}
 function togglePanel(){$('pl').hidden=!$('pl').hidden;}
 $('plx').onclick=()=>{$('pl').hidden=true;};
 $('mus').onclick=togglePanel;
+
+/* ---------- full screen (and sideways on phones) ---------- */
+const DE=document.documentElement,canFS=!!(DE.requestFullscreen||DE.webkitRequestFullscreen);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+let tT=0;function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),ms||3500);}
+async function toggleFS(){
+  if(isFS()){try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(_){}return;}
+  if(!canFS){toast(/iPhone|iPod/.test(navigator.userAgent)?'iPhone can’t do full screen in Safari. Tap Share, then “Add to Home Screen”, and open it from there for full screen.':'Your browser doesn’t support full screen here.',6000);return;}
+  try{await (DE.requestFullscreen?DE.requestFullscreen({navigationUI:'hide'}):DE.webkitRequestFullscreen());}catch(_){return;}
+  if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});
+}
+function fsUi(){const on=isFS();$('fsi').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('fs').title=on?'Exit full screen (F)':'Full screen (F)';$('fs').setAttribute('aria-label',on?'Exit full screen':'Full screen');
+  if(!on&&screen.orientation&&screen.orientation.unlock){try{screen.orientation.unlock();}catch(_){}}setTimeout(resize,150);}
+document.addEventListener('fullscreenchange',fsUi);document.addEventListener('webkitfullscreenchange',fsUi);
+if(standalone)$('fs').hidden=true;
+$('fs').onclick=toggleFS;
+addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&e.key.toLowerCase()==='f'&&!e.ctrlKey&&!e.metaKey)toggleFS();});
+addEventListener('orientationchange',()=>setTimeout(resize,300));
 render();
 
 /* ---------- clock ---------- */
