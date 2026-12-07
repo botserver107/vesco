@@ -89,6 +89,8 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
 .sw input[type=color]{width:30px;height:30px;border:0;padding:0;background:none;cursor:pointer}
 .rg{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--muted)}.rg input{flex:1;accent-color:#ffc98a}.rg b{min-width:3.2em;text-align:right;color:var(--ink);font-weight:500}
 .tg{display:flex;align-items:center;justify-content:space-between;font-size:.85rem;padding:4px 0;cursor:pointer}.tg input{accent-color:#ffc98a;width:18px;height:18px}
+.lyp #ly3d[hidden],.lyp .tg[hidden]{display:none}
+.rg{font-size:.75rem}
 .lyfoot{display:flex;gap:8px;margin-top:14px}.lyfoot button{flex:1}
 @media (max-height:500px) and (orientation:landscape){.lyp{top:max(54px,calc(env(safe-area-inset-top) + 48px));bottom:max(8px,env(safe-area-inset-bottom));max-height:none;width:min(340px,46vw);padding:10px 12px}}
 @media (max-width:640px){.lyp{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:72px;right:12px;width:auto;max-width:none;max-height:55vh;padding:12px}}
@@ -156,7 +158,17 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
 <div class="lyp glass" id="lyp" hidden>
   <div class="plh"><b>&#127912; Lyrics style</b><button type="button" id="lypx" aria-label="Close">&times;</button></div>
   <label class="tg">Show lyrics <input type="checkbox" id="ly_on"></label>
-  <h4>Where</h4><div class="seg" data-k="pos"><button data-v="top">Above Earth</button><button data-v="back">Behind Earth</button><button data-v="low">Below</button><button data-v="screen">On top of everything</button></div>
+  <h4>Where</h4><div class="seg" data-k="pos"><button data-v="follow">Follow me (3D)</button><button data-v="top">Above Earth</button><button data-v="back">Behind Earth</button><button data-v="low">Below</button><button data-v="screen">On top of everything</button></div>
+  <div id="ly3d">
+  <h4>How far</h4><label class="rg">Close<input type="range" id="ly_dist" min="0" max="100" step="1">Far</label>
+  <h4>Following</h4><div class="seg" data-k="follow"><button data-v="smooth">Drift after me</button><button data-v="lock">Locked to view</button><button data-v="stay">Stay where it appears</button><button data-v="orbit">Circle around me</button></div>
+  <h4>Follow speed</h4><label class="rg">Lazy<input type="range" id="ly_fspeed" min="0" max="100" step="1">Snappy</label>
+  <h4>Float</h4><div class="seg" data-k="float"><button data-v="bob">Bob</button><button data-v="drift">Drift</button><button data-v="spin">Spin in</button><button data-v="wave">Wave</button><button data-v="still">Still</button></div>
+  <h4>Height</h4><label class="rg">Low<input type="range" id="ly_hy" min="-100" max="100" step="1">High</label>
+  <h4>Side</h4><label class="rg">Left<input type="range" id="ly_hx" min="-100" max="100" step="1">Right</label>
+  <label class="tg">Always face me <input type="checkbox" id="ly_face"></label>
+  <label class="tg">Never hide behind planets <input type="checkbox" id="ly_front"></label>
+  </div>
   <h4>Animation</h4><div class="seg" data-k="anim"><button data-v="fade">Fade up</button><button data-v="kara">Karaoke</button><button data-v="pop">Pop</button><button data-v="type">Typewriter</button></div>
   <h4>Font</h4><div class="seg" data-k="font"><button data-v="clean">Clean</button><button data-v="bold">Bold</button><button data-v="pixel">Pixel</button><button data-v="retro">Retro</button><button data-v="hand">Handwritten</button></div>
   <h4>Colour</h4><div class="sw" data-k="col"></div>
@@ -166,7 +178,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
   <h4>Timing</h4><label class="rg"><input type="range" id="ly_off" min="-3" max="3" step="0.1"><b id="ly_offv"></b></label>
   <h4>Extras</h4>
   <label class="tg">Show the next line <input type="checkbox" id="ly_next"></label>
-  <label class="tg">Gentle wave <input type="checkbox" id="ly_wave"></label>
+  <label class="tg" id="ly_wavel">Gentle wave <input type="checkbox" id="ly_wave"></label>
   <div class="lyfoot"><button type="button" class="lyb2" id="lytest">Preview</button><button type="button" class="lyb2" id="lyreset">Reset</button></div>
 </div>
 
@@ -495,8 +507,8 @@ function ytTime(){const p=YTP.p;if(!p||typeof p.getCurrentTime!=='function')retu
   if(t!==ytLast){ytLast=t;ytAt=n;}return YTP.st===1?ytLast+(n-ytAt)/1000:ytLast;}
 
 /* ---------- lyrics: synced lines from LRCLIB, floating in space ---------- */
-const LYDEF={on:true,pos:'top',anim:'kara',font:'bold',col:'#ffffff',hi:'#ffc98a',size:100,glow:60,off:0,next:true,wave:true};
-let LYC=Object.assign({},LYDEF);try{Object.assign(LYC,JSON.parse(localStorage.getItem('vesc_lyr')||'{}'));}catch(_){}
+const LYDEF={on:true,pos:'follow',anim:'kara',font:'bold',col:'#ffffff',hi:'#ffc98a',size:100,glow:60,off:0,next:true,wave:true,dist:30,follow:'smooth',float:'bob',fspeed:35,hy:75,hx:0,face:true,front:true};
+let LYC=Object.assign({},LYDEF);try{const sv=JSON.parse(localStorage.getItem('vesc_lyr')||'{}');Object.assign(LYC,sv);if(sv.dist===undefined)LYC.pos='follow';}catch(_){}
 const LY={lines:[],idx:-2,src:'',preview:0};
 function lyStatus(t){$('lys').textContent=t;}
 function lyReset(){LY.lines=[];LY.idx=-2;lyShow(-1);}
@@ -545,10 +557,11 @@ const lyMat=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,unif
       #include <colorspace_fragment>
     }`});
 const lyG=new THREE.Group();cam.add(lyG);
+const lyW=new THREE.Group();scene.add(lyW);
 const LYM=[];// {mesh, info, role:'cur'|'next'|'old', t, born}
 function lyMesh(text){const info=lineCanvas(text);const tx=new THREE.CanvasTexture(info.c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=aniso;const m=new THREE.Mesh(new THREE.PlaneGeometry(1,360/2048),lyMat());
-  const u=m.material.uniforms;u.map.value=tx;u.rows.value=info.rows;u.r1.value.set(...info.r1);u.r2.value.set(...info.r2);u.split.value=info.split;m.frustumCulled=false;m.renderOrder=-1;lyG.add(m);return {m,info,text,op:0,y:0,s:1,born:el};}
-function lyDispose(o){lyG.remove(o.m);o.m.material.uniforms.map.value.dispose();o.m.material.dispose();o.m.geometry.dispose();}
+  const u=m.material.uniforms;u.map.value=tx;u.rows.value=info.rows;u.r1.value.set(...info.r1);u.r2.value.set(...info.r2);u.split.value=info.split;m.frustumCulled=false;m.renderOrder=-1;(LYC.pos==='follow'?lyW:lyG).add(m);return {m,info,text,op:0,y:0,s:1,born:el};}
+function lyDispose(o){o.m.parent&&o.m.parent.remove(o.m);o.m.material.uniforms.map.value.dispose();o.m.material.dispose();o.m.geometry.dispose();}
 function lyShow(i){
   for(const o of LYM)if(o.role!=='old'){o.role='old';o.dieAt=el;}
   if(i<0||!LY.lines[i]||!LY.lines[i].text)return;
@@ -576,7 +589,9 @@ function lyUpdate(dt){
     const L=LY.lines[i],N=LY.lines[i+1];LY.prog=L?Math.min(1,(t-L.t)/Math.max(.4,((N?N.t:L.t+4)-L.t)*(LYC.anim==='type'?.45:.92))):0;
     if(LY.preview&&t>LY.lines[LY.lines.length-1].t+4){LY.preview=0;LY.lines=LY.saved||[];LY.idx=-2;lyShow(-1);}}
   else if(LY.idx!==-2&&!LY.lines.length){LY.idx=-2;lyShow(-1);}
-  const lay=lyLayout();lyG.position.set(0,0,-lay.d);
+  const fol=LYC.pos==='follow';let lay;
+  if(fol){followStep(dt);lay={y:0,W:FT.W,scr:LYC.front};}else{lay=lyLayout();lyG.position.set(0,0,-lay.d);}
+  lyW.visible=LYC.on;
   for(let k=LYM.length-1;k>=0;k--){const o=LYM[k],m=o.m,u=m.material.uniforms;lyColors(o);u.t.value=el;
     const age=el-o.born;let ty=lay.y,ts=lay.W,to=1;
     if(o.role==='cur'){u.prog.value=LYC.anim==='kara'||LYC.anim==='type'?(LY.prog||0):1;
@@ -587,10 +602,37 @@ function lyUpdate(dt){
     const k3=Math.min(1,dt*(o.role==='old'?5:7));
     if(!o.init){o.y=o.role==='next'?ty:ty+rise;o.s=ts;o.op=0;o.init=1;}
     o.y+=(ty+rise-o.y)*k3;o.s+=(ts-o.s)*k3;o.op+=(to-o.op)*Math.min(1,dt*(o.role==='old'?6:5));
-    m.position.set(0,o.y,0);m.scale.setScalar(o.s);u.op.value=o.op;
-    m.rotation.set(LYC.wave?Math.sin(el*.7+o.born)*.08:0,LYC.wave?Math.sin(el*.5+o.born*2)*.12:0,LYC.wave?Math.sin(el*.6)*.015:0);
-    m.layers.set(lay.scr?1:0);m.material.depthTest=!lay.scr;
+    u.op.value=o.op;m.scale.setScalar(o.s);
+    if(fol){
+      // a hologram in the world: its own anchor, drifting after you
+      if(!o.ap){o.ap=FT.tp.clone();o.aq=FT.tq.clone();}
+      const ap=LYC.follow==='stay'?o.ap:FT.p,aq=LYC.face?(LYC.follow==='stay'?o.aq:FT.q):o.aq;
+      const W=lay.W;let lx=0,ly=o.y,lz=0,rx=0,ry=0,rz=0;
+      if(LYC.float==='bob'){ly+=Math.sin(el*1.3+o.born)*W*.02;rz=Math.sin(el*.7+o.born)*.02;}
+      else if(LYC.float==='drift'){lx+=Math.sin(el*.45+o.born)*W*.04;ly+=Math.cos(el*.6+o.born)*W*.015;lz+=Math.sin(el*.35+o.born*2)*W*.06;ry=Math.sin(el*.4+o.born)*.18;rx=Math.sin(el*.55)*.06;}
+      else if(LYC.float==='spin'){const k4=Math.min(1,age*1.4);ry=(1-(1-Math.pow(1-k4,3)))*Math.PI*.6+Math.sin(el*.5+o.born)*.12;ly+=Math.sin(el*1.1+o.born)*W*.012;}
+      else if(LYC.float==='wave'){rx=Math.sin(el*.7+o.born)*.1;ry=Math.sin(el*.5+o.born*2)*.16;rz=Math.sin(el*.6)*.02;}
+      _lv.set(lx,ly,lz).applyQuaternion(aq);m.position.copy(ap).add(_lv);
+      m.quaternion.copy(aq).multiply(_lq.setFromEuler(_le.set(rx,ry,rz)));
+      m.layers.set(LYC.front?1:0);m.material.depthTest=true;
+    }else{
+      m.position.set(0,o.y,0);
+      m.rotation.set(LYC.wave?Math.sin(el*.7+o.born)*.08:0,LYC.wave?Math.sin(el*.5+o.born*2)*.12:0,LYC.wave?Math.sin(el*.6)*.015:0);
+      m.layers.set(lay.scr?1:0);m.material.depthTest=!lay.scr;}
     if(o.role==='old'&&o.op<.01){lyDispose(o);LYM.splice(k,1);}}}
+/* 3D follow: where the lyrics want to be, and a lazy point that drifts after it */
+const _lv=new THREE.Vector3(),_lq=new THREE.Quaternion(),_le=new THREE.Euler(),_lm=new THREE.Matrix4(),_cu=new THREE.Vector3(),_cr=new THREE.Vector3(),_cf=new THREE.Vector3();
+const FT={p:new THREE.Vector3(),q:new THREE.Quaternion(),tp:new THREE.Vector3(),tq:new THREE.Quaternion(),init:false,W:1};
+function lyDist(){return .35*Math.pow(90,LYC.dist/100);}
+function followStep(dt){const D=lyDist(),th=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+  cam.getWorldDirection(_cf);_cu.set(0,1,0).applyQuaternion(cam.quaternion);_cr.set(1,0,0).applyQuaternion(cam.quaternion);
+  const dir=_cf.clone();if(LYC.follow==='orbit')dir.applyAxisAngle(_cu,Math.sin(el*.22)*.85).applyAxisAngle(_cr,Math.sin(el*.17)*.25);
+  FT.tp.copy(cam.position).addScaledVector(dir,D).addScaledVector(_cu,LYC.hy/100*D*th*.75).addScaledVector(_cr,LYC.hx/100*D*th*cam.aspect*.7);
+  FT.tq.setFromRotationMatrix(_lm.lookAt(cam.position,FT.tp,_cu));
+  // width so a line looks about the same size wherever it floats
+  const W40=Math.min(40*th*cam.aspect*1.75,40*th*3.2)*LYC.size/100;FT.W=W40*D/40;
+  if(!FT.init||LYC.follow==='lock'){FT.p.copy(FT.tp);FT.q.copy(FT.tq);FT.init=true;return;}
+  const k=1-Math.exp(-dt*(.5+LYC.fspeed/100*9));FT.p.lerp(FT.tp,k);FT.q.slerp(FT.tq,k);}
 const PREV=[[0,'♪ Your lyrics float here ♪'],[2.6,'Drifting past the stars tonight'],[5.4,'The Earth is turning slow and bright'],[8.2,'This is how your lyrics will look']];
 function lyPreview(keep){if(!keep){LY.saved=LY.preview?LY.saved:LY.lines;}LY.lines=PREV.map(x=>({t:x[0],text:x[1]}));LY.preview=el-(keep?0:0);LY.idx=-2;for(const o of LYM.splice(0))lyDispose(o);}
 
@@ -598,23 +640,26 @@ function lyPreview(keep){if(!keep){LY.saved=LY.preview?LY.saved:LY.lines;}LY.lin
 const COLS=['#ffffff','#ffc98a','#ff9ad5','#8fd8ff','#a6ff9a','#c7a6ff','rainbow'];
 function lySave(){try{localStorage.setItem('vesc_lyr',JSON.stringify(LYC));}catch(_){}}
 function lyUi(){
+  $('ly3d').hidden=LYC.pos!=='follow';$('ly_wavel').hidden=LYC.pos==='follow';$('ly_dist').value=LYC.dist;$('ly_fspeed').value=LYC.fspeed;$('ly_hy').value=LYC.hy;$('ly_hx').value=LYC.hx;$('ly_face').checked=LYC.face;$('ly_front').checked=LYC.front;
   $('ly_on').checked=LYC.on;$('ly_next').checked=LYC.next;$('ly_wave').checked=LYC.wave;
   document.querySelectorAll('#lyp .seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',LYC[sg.dataset.k]===b.dataset.v)));
   document.querySelectorAll('#lyp .sw').forEach(sw=>{const k=sw.dataset.k;sw.innerHTML='';(k==='hi'?COLS.filter(c=>c!=='rainbow'):COLS).forEach(c=>{const b=document.createElement('button');b.type='button';b.title=c==='rainbow'?'Rainbow':c;b.style.background=c==='rainbow'?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':c;b.className=LYC[k]===c?'on':'';b.onclick=()=>{LYC[k]=c;lySave();lyUi();};sw.appendChild(b);});
     const ci=document.createElement('input');ci.type='color';ci.title='Pick any colour';ci.value=/^#/.test(LYC[k])?LYC[k]:'#ffffff';ci.oninput=()=>{LYC[k]=ci.value;lySave();sw.querySelectorAll('button').forEach(b=>b.classList.remove('on'));};sw.appendChild(ci);});
   $('ly_size').value=LYC.size;$('ly_sizev').textContent=LYC.size+'%';$('ly_glow').value=LYC.glow;$('ly_glowv').textContent=LYC.glow+'%';
   $('ly_off').value=LYC.off;$('ly_offv').textContent=(LYC.off>0?'+':'')+(+LYC.off).toFixed(1)+'s';}
-document.querySelectorAll('#lyp .seg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k,old=LYC[k];LYC[k]=b.dataset.v;lySave();lyUi();if(k==='font'&&old!==LYC.font)document.fonts.load(FONTS[LYC.font].replace('{s}','60')).then(lyRebuild,lyRebuild);}));
+document.querySelectorAll('#lyp .seg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k,old=LYC[k];LYC[k]=b.dataset.v;lySave();lyUi();if(k==='pos'&&old!==LYC.pos){FT.init=false;lyRebuild();}if(k==='follow')FT.init=false;if(k==='font'&&old!==LYC.font)document.fonts.load(FONTS[LYC.font].replace('{s}','60')).then(lyRebuild,lyRebuild);}));
 $('ly_on').onchange=e=>{LYC.on=e.target.checked;lySave();};
 $('ly_next').onchange=e=>{LYC.next=e.target.checked;lySave();lyRebuild();};
 $('ly_wave').onchange=e=>{LYC.wave=e.target.checked;lySave();};
+['dist','fspeed','hy','hx'].forEach(k=>{$('ly_'+k).oninput=e=>{LYC[k]=+e.target.value;lySave();};});
+['face','front'].forEach(k=>{$('ly_'+k).onchange=e=>{LYC[k]=e.target.checked;lySave();};});
 $('ly_size').oninput=e=>{LYC.size=+e.target.value;lySave();lyUi();};
 let glowT=0;$('ly_glow').oninput=e=>{LYC.glow=+e.target.value;lySave();lyUi();clearTimeout(glowT);glowT=setTimeout(lyRebuild,120);};
 $('ly_off').oninput=e=>{LYC.off=+e.target.value;lySave();lyUi();};
 $('lyc').onclick=()=>{$('lyp').hidden=false;$('pl').hidden=true;lyUi();};
 $('lypx').onclick=()=>{$('lyp').hidden=true;};
 $('lytest').onclick=()=>lyPreview(false);
-$('lyreset').onclick=()=>{LYC=Object.assign({},LYDEF);lySave();lyUi();lyRebuild();};
+$('lyreset').onclick=()=>{LYC=Object.assign({},LYDEF);FT.init=false;lySave();lyUi();lyRebuild();};
 document.fonts&&document.fonts.ready.then(()=>{if(LYM.length)lyRebuild();});
 lyUi();
 $('ytf').onsubmit=e=>{e.preventDefault();const inp=$('ytf').querySelector('input'),id=ytId(inp.value);if(!id){inp.value='';inp.placeholder='That isn’t a YouTube link';return;}inp.value='';inp.blur();ytPlay(id);};
