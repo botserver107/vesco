@@ -77,6 +77,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
 #lyf input{flex:1;min-width:0;font:inherit;font-size:.8rem;color:var(--ink);background:rgba(5,6,15,.6);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 #lyf button,.lyb2{font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:rgba(155,176,255,.1);color:var(--ink);cursor:pointer}
 .lyb2{width:100%}
+.lyrow{display:flex;gap:6px}.lyrow #lysync{flex:0 0 auto;width:auto}
 .lyp{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(70px,calc(env(safe-area-inset-top) + 60px));width:320px;max-width:calc(100vw - 32px);max-height:calc(100vh - 90px);overflow:auto;border-radius:20px;padding:16px;z-index:4;transition:opacity .3s,transform .3s}
 .lyp[hidden]{display:block;opacity:0;transform:translateY(-8px);pointer-events:none}
 .lyp h4{margin:12px 0 6px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -151,7 +152,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
   <div class="lyb" id="lyb" hidden>
     <div class="lyh"><b>&#127908; Lyrics</b><span id="lys">Looking for lyrics…</span></div>
     <form id="lyf"><input type="text" placeholder="Wrong lyrics? Type artist and song" aria-label="Search lyrics" autocomplete="off"><button type="submit">Find</button></form>
-    <button type="button" class="lyb2" id="lyc">&#127912; Customize lyrics</button>
+    <div class="lyrow"><button type="button" class="lyb2" id="lysync" title="Tap the moment you hear the next line start">&#127919; Sync</button><button type="button" class="lyb2" id="lyc">&#127912; Customize lyrics</button></div>
   </div>
 </div>
 
@@ -175,7 +176,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
   <h4>Karaoke highlight</h4><div class="sw" data-k="hi"></div>
   <h4>Size</h4><label class="rg"><input type="range" id="ly_size" min="50" max="200" step="5"><b id="ly_sizev"></b></label>
   <h4>Glow</h4><label class="rg"><input type="range" id="ly_glow" min="0" max="100" step="5"><b id="ly_glowv"></b></label>
-  <h4>Timing</h4><label class="rg"><input type="range" id="ly_off" min="-3" max="3" step="0.1"><b id="ly_offv"></b></label>
+  <h4>Timing for this song</h4><label class="rg">Earlier<input type="range" id="ly_off" min="-10" max="30" step="0.1">Later <b id="ly_offv"></b></label>
   <h4>Extras</h4>
   <label class="tg">Show the next line <input type="checkbox" id="ly_next"></label>
   <label class="tg" id="ly_wavel">Gentle wave <input type="checkbox" id="ly_wave"></label>
@@ -507,11 +508,14 @@ function ytTime(){const p=YTP.p;if(!p||typeof p.getCurrentTime!=='function')retu
   if(t!==ytLast){ytLast=t;ytAt=n;}return YTP.st===1?ytLast+(n-ytAt)/1000:ytLast;}
 
 /* ---------- lyrics: synced lines from LRCLIB, floating in space ---------- */
-const LYDEF={on:true,pos:'follow',anim:'kara',font:'bold',col:'#ffffff',hi:'#ffc98a',size:100,glow:60,off:0,next:true,wave:true,dist:30,follow:'smooth',float:'bob',fspeed:35,hy:75,hx:0,face:true,front:true};
-let LYC=Object.assign({},LYDEF);try{const sv=JSON.parse(localStorage.getItem('vesc_lyr')||'{}');Object.assign(LYC,sv);if(sv.dist===undefined)LYC.pos='follow';}catch(_){}
-const LY={lines:[],idx:-2,src:'',preview:0};
+const LYDEF={v:3,on:true,pos:'follow',anim:'type',font:'hand',col:'#ffffff',hi:'#ffc98a',size:80,glow:85,off:0,next:true,wave:true,dist:75,follow:'stay',float:'bob',fspeed:20,hy:30,hx:30,face:true,front:false};
+let LYC=Object.assign({},LYDEF);try{const sv=JSON.parse(localStorage.getItem('vesc_lyr')||'{}');if(sv.v===LYDEF.v)Object.assign(LYC,sv);}catch(_){}
+// per-song timing: guessed automatically, remembered when you fix it
+let LYOFF={};try{LYOFF=JSON.parse(localStorage.getItem('vesc_lyoff')||'{}')||{};}catch(_){}
+function offSave(){try{const k=Object.keys(LYOFF);if(k.length>300)delete LYOFF[k[0]];localStorage.setItem('vesc_lyoff',JSON.stringify(LYOFF));}catch(_){}}
+const LY={lines:[],idx:-2,src:'',preview:0,songOff:0,auto:false};
 function lyStatus(t){$('lys').textContent=t;}
-function lyReset(){LY.lines=[];LY.idx=-2;lyShow(-1);}
+function lyReset(){LY.lines=[];LY.idx=-2;LY.songOff=0;LY.auto=false;lyShow(-1);}
 function parseLRC(txt){const out=[];String(txt||'').split(/\r?\n/).forEach(l=>{const tags=[...l.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)];if(!tags.length)return;const text=l.replace(/\[[^\]]*\]/g,'').trim();tags.forEach(m=>out.push({t:+m[1]*60+parseFloat(m[2].replace(':','.')),text}));});return out.sort((a,b)=>a.t-b.t);}
 function cleanTitle(t){return String(t||'').replace(/\(.*?\)|\[.*?\]|【.*?】|「.*?」/g,' ').replace(/\b(official|music|video|lyrics?|lyric video|audio|hd|hq|4k|visuali[sz]er|mv|m\/v)\b/gi,' ').replace(/\s*[|｜].*$/,'').replace(/\s+(ft\.?|feat\.?|featuring)\s.*$/i,'').replace(/["“”]/g,'').replace(/\s+/g,' ').replace(/\s*-\s*$/,'').trim();}
 const LRC='https://lrclib.net/api/';
@@ -524,11 +528,16 @@ async function lyAuto(title,author,dur){if(!title){lyStatus('Couldn’t read the
   try{if(artist)best=pickBest(await lrcFetch('search?track_name='+encodeURIComponent(track)+'&artist_name='+encodeURIComponent(artist)),dur);}catch(_){}
   if(!best)try{best=pickBest(await lrcFetch('search?q='+encodeURIComponent((artist+' '+track).trim())),dur);}catch(_){}
   if(!best&&artist)try{best=pickBest(await lrcFetch('search?q='+encodeURIComponent(track)),dur);}catch(_){}
-  if(YTP.id!==id)return;lyUse(best);}
-function lyUse(best){if(!best){lyReset();lyStatus('No synced lyrics found. Try typing the artist and song.');return;}
-  LY.lines=parseLRC(best.syncedLyrics);LY.idx=-2;LY.preview=0;lyStatus(LY.lines.length?'♪ '+best.artistName+' – '+best.trackName:'No synced lyrics found.');}
+  if(YTP.id!==id)return;lyUse(best,dur);}
+function lyUse(best,dur){if(!best){lyReset();lyStatus('No synced lyrics found. Try typing the artist and song.');return;}
+  LY.lines=parseLRC(best.syncedLyrics);LY.idx=-2;LY.preview=0;
+  // a music video is often longer than the song: an intro before it starts. Shift the lyrics by the difference.
+  const id=YTP.id;LY.auto=false;
+  if(id&&LYOFF[id]!=null)LY.songOff=+LYOFF[id];
+  else{const d=(dur||0)-(best.duration||0);LY.songOff=dur&&best.duration&&d>1.5&&d<45?Math.round(d*10)/10:0;LY.auto=LY.songOff!==0;}
+  lyStatus(LY.lines.length?'♪ '+best.artistName+' – '+best.trackName+(LY.songOff?' · timing '+(LY.songOff>0?'+':'')+LY.songOff.toFixed(1)+'s':''):'No synced lyrics found.');lyUi();}
 $('lyf').onsubmit=async e=>{e.preventDefault();const inp=$('lyf').querySelector('input'),q=inp.value.trim();if(!q)return;inp.blur();lyStatus('Searching…');
-  let dur=0;try{dur=YTP.p.getDuration();}catch(_){}try{lyUse(pickBest(await lrcFetch('search?q='+encodeURIComponent(q)),dur));}catch(_){lyStatus('Lyrics search didn’t work. Try again.');}};
+  let dur=0;try{dur=YTP.p.getDuration();}catch(_){}try{if(YTP.id)delete LYOFF[YTP.id];lyUse(pickBest(await lrcFetch('search?q='+encodeURIComponent(q)),dur),dur);}catch(_){lyStatus('Lyrics search didn’t work. Try again.');}};
 
 const FONTS={clean:'800 {s}px Manrope, system-ui, sans-serif',bold:'800 {s}px Syne, sans-serif',pixel:'{s}px "Press Start 2P", monospace',retro:'{s}px VT323, monospace',hand:'700 {s}px Caveat, cursive'};
 const FSCALE={clean:1,bold:1,pixel:.62,retro:1.35,hand:1.3};
@@ -583,7 +592,7 @@ function lyLayout(){const d=40,th=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),
   else{const room=.84-top;y=(top+.84)/2;if(room<lh*1.2){y=.62;scr=true;}}
   return {d,h,w,y:y*h,W,scr};}
 function lyUpdate(dt){
-  let t=null;if(LY.preview){t=el-LY.preview;}else if(YTP.on&&LY.lines.length){t=ytTime();if(t!=null)t+=LYC.off+.15;}
+  let t=null;if(LY.preview){t=el-LY.preview;}else if(YTP.on&&LY.lines.length){t=ytTime();if(t!=null)t+=.15-LY.songOff;}
   lyG.visible=LYC.on;
   if(t!=null&&LY.lines.length){let i=-1;for(let k=0;k<LY.lines.length;k++){if(LY.lines[k].t<=t)i=k;else break;}if(i!==LY.idx){LY.idx=i;lyShow(i);}
     const L=LY.lines[i],N=LY.lines[i+1];LY.prog=L?Math.min(1,(t-L.t)/Math.max(.4,((N?N.t:L.t+4)-L.t)*(LYC.anim==='type'?.45:.92))):0;
@@ -646,7 +655,7 @@ function lyUi(){
   document.querySelectorAll('#lyp .sw').forEach(sw=>{const k=sw.dataset.k;sw.innerHTML='';(k==='hi'?COLS.filter(c=>c!=='rainbow'):COLS).forEach(c=>{const b=document.createElement('button');b.type='button';b.title=c==='rainbow'?'Rainbow':c;b.style.background=c==='rainbow'?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':c;b.className=LYC[k]===c?'on':'';b.onclick=()=>{LYC[k]=c;lySave();lyUi();};sw.appendChild(b);});
     const ci=document.createElement('input');ci.type='color';ci.title='Pick any colour';ci.value=/^#/.test(LYC[k])?LYC[k]:'#ffffff';ci.oninput=()=>{LYC[k]=ci.value;lySave();sw.querySelectorAll('button').forEach(b=>b.classList.remove('on'));};sw.appendChild(ci);});
   $('ly_size').value=LYC.size;$('ly_sizev').textContent=LYC.size+'%';$('ly_glow').value=LYC.glow;$('ly_glowv').textContent=LYC.glow+'%';
-  $('ly_off').value=LYC.off;$('ly_offv').textContent=(LYC.off>0?'+':'')+(+LYC.off).toFixed(1)+'s';}
+  $('ly_off').value=LY.songOff;$('ly_offv').textContent=(LY.songOff>0?'+':'')+(+LY.songOff).toFixed(1)+'s'+(LY.auto?' auto':'');}
 document.querySelectorAll('#lyp .seg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k,old=LYC[k];LYC[k]=b.dataset.v;lySave();lyUi();if(k==='pos'&&old!==LYC.pos){FT.init=false;lyRebuild();}if(k==='follow')FT.init=false;if(k==='font'&&old!==LYC.font)document.fonts.load(FONTS[LYC.font].replace('{s}','60')).then(lyRebuild,lyRebuild);}));
 $('ly_on').onchange=e=>{LYC.on=e.target.checked;lySave();};
 $('ly_next').onchange=e=>{LYC.next=e.target.checked;lySave();lyRebuild();};
@@ -655,7 +664,13 @@ $('ly_wave').onchange=e=>{LYC.wave=e.target.checked;lySave();};
 ['face','front'].forEach(k=>{$('ly_'+k).onchange=e=>{LYC[k]=e.target.checked;lySave();};});
 $('ly_size').oninput=e=>{LYC.size=+e.target.value;lySave();lyUi();};
 let glowT=0;$('ly_glow').oninput=e=>{LYC.glow=+e.target.value;lySave();lyUi();clearTimeout(glowT);glowT=setTimeout(lyRebuild,120);};
-$('ly_off').oninput=e=>{LYC.off=+e.target.value;lySave();lyUi();};
+$('ly_off').oninput=e=>{LY.songOff=+e.target.value;LY.auto=false;if(YTP.id){LYOFF[YTP.id]=LY.songOff;offSave();}lyUi();};
+$('lysync').onclick=()=>{if(!YTP.on||!LY.lines.length){lyStatus('Play a song with lyrics first.');return;}
+  const raw=ytTime();if(raw==null)return;const now=raw+.15-LY.songOff;let j=LY.idx+1;
+  // the line you just heard start is the next one shown (or the current one if it only just appeared)
+  if(LY.lines[LY.idx]&&now-LY.lines[LY.idx].t<1.2)j=LY.idx;while(LY.lines[j]&&!LY.lines[j].text)j++;
+  if(!LY.lines[j])return;LY.songOff=Math.round((raw+.15-LY.lines[j].t)*10)/10;LY.auto=false;LYOFF[YTP.id]=LY.songOff;offSave();lyUi();
+  lyStatus('Synced · timing '+(LY.songOff>0?'+':'')+LY.songOff.toFixed(1)+'s (saved for this song)');};
 $('lyc').onclick=()=>{$('lyp').hidden=false;$('pl').hidden=true;lyUi();};
 $('lypx').onclick=()=>{$('lyp').hidden=true;};
 $('lytest').onclick=()=>lyPreview(false);
