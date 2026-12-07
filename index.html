@@ -253,25 +253,29 @@ nav a{padding:8px 2px}
 @keyframes gnp{50%{box-shadow:0 0 50px rgba(255,122,224,.95)}}
 @media (pointer:fine){#game .gnova{display:none}}
 #game .gpick{pointer-events:auto;width:min(760px,100%);text-align:center}
-#game .gpt{font:24px 'Press Start 2P',monospace;color:#ffd23f;text-shadow:0 0 24px rgba(255,210,63,.6),0 4px 0 #7a4a00;margin-bottom:10px;animation:gpt .6s cubic-bezier(.2,1.6,.4,1)}
+#game .gpt{font:24px 'Press Start 2P',monospace;color:#ffd23f;text-shadow:4px 4px 0 #7a1f3d,-2px -2px 0 #000;margin-bottom:12px;animation:gpt .5s steps(5) both}
 @keyframes gpt{from{transform:scale(2.2);opacity:0}}
-#game .gps{color:#cfd5ff;font-size:.95rem;margin-bottom:18px}
-#game .gcards{display:flex;gap:14px;justify-content:center}
-#game .gcard{position:relative;flex:1 1 0;min-width:0;max-width:230px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px 16px;border:2px solid var(--rc);border-radius:18px;background:linear-gradient(180deg,rgba(20,24,60,.96),rgba(8,10,28,.96));color:#e9ecff;font:inherit;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 26px color-mix(in srgb,var(--rc) 35%,transparent),inset 0 0 40px color-mix(in srgb,var(--rc) 12%,transparent);animation:gcin .55s cubic-bezier(.2,1.4,.4,1) both;transition:transform .2s,box-shadow .2s}
-#game .gcard:hover,#game .gcard:focus-visible{transform:translateY(-8px) scale(1.04);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 44px color-mix(in srgb,var(--rc) 65%,transparent),inset 0 0 50px color-mix(in srgb,var(--rc) 22%,transparent)}
-@keyframes gcin{from{transform:translateY(60px) rotateY(90deg);opacity:0}}
-#game .gcr{font:8px 'Press Start 2P',monospace;color:var(--rc);letter-spacing:.1em}
-#game .gci{font-size:2.6rem;line-height:1.1;filter:drop-shadow(0 0 14px var(--rc))}
-#game .gcard b{font:11px 'Press Start 2P',monospace;line-height:1.4;color:#fff}
-#game .gcd{font-size:.85rem;color:#c9cff0;line-height:1.4;flex:1}
+#game .gps{font:10px 'Press Start 2P',monospace;color:#cfd5ff;margin-bottom:22px;animation:gbl 1s steps(2) infinite}
+@keyframes gbl{50%{opacity:.45}}
+#game .gcards{display:flex;gap:18px;justify-content:center}
+#game .gcard{position:relative;flex:1 1 0;min-width:0;max-width:230px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 14px 18px;border:4px solid var(--rc);border-radius:0;background:#0b0d24 repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px);color:#e9ecff;font:inherit;cursor:pointer;box-shadow:0 0 0 4px #05060f,8px 8px 0 4px rgba(0,0,0,.55),inset 0 0 0 4px color-mix(in srgb,var(--rc) 22%,transparent);image-rendering:pixelated;animation:gcin .45s steps(6) both;transition:transform .12s steps(2)}
+#game .gcard::before{content:'';position:absolute;left:0;right:0;top:0;height:30px;background:var(--rc);opacity:.18;pointer-events:none}
+#game .gcard:hover,#game .gcard:focus-visible{transform:translate(-4px,-8px);outline:0;box-shadow:0 0 0 4px #05060f,12px 16px 0 4px rgba(0,0,0,.55),inset 0 0 0 4px color-mix(in srgb,var(--rc) 40%,transparent)}
+#game .gcard:hover .gci,#game .gcard:focus-visible .gci{animation:gbob .5s steps(2) infinite}
+@keyframes gbob{50%{transform:translateY(-4px)}}
+@keyframes gcin{from{transform:translateY(48px);opacity:0}}
+#game .gcr{font:8px 'Press Start 2P',monospace;color:var(--rc);letter-spacing:.1em;position:relative}
+#game .gci{display:block;width:64px;height:64px;image-rendering:pixelated}
+#game .gcard b{font:10px 'Press Start 2P',monospace;line-height:1.6;color:#fff;text-shadow:2px 2px 0 #000}
+#game .gcd{font:8px 'Press Start 2P',monospace;color:#aab2e0;line-height:1.9;flex:1}
 #game .gcl{font:8px 'Press Start 2P',monospace;color:#ffd23f}
 #game .gcard kbd{position:absolute;top:8px;right:10px;font:8px 'Press Start 2P',monospace;color:rgba(255,255,255,.35)}
-#game .r-legendary{background:linear-gradient(180deg,rgba(60,44,8,.96),rgba(18,12,2,.96))}
-#game .r-legendary::after{content:'';position:absolute;inset:0;border-radius:16px;background:linear-gradient(110deg,transparent 30%,rgba(255,240,180,.25) 50%,transparent 70%);background-size:250% 100%;animation:gshine 2s linear infinite;pointer-events:none}
+#game .r-legendary{background:#1f1604 repeating-linear-gradient(0deg,rgba(255,210,63,.06) 0 2px,transparent 2px 4px)}
+#game .r-legendary::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,240,180,.22) 40% 48%,transparent 48% 52%,rgba(255,240,180,.22) 52% 55%,transparent 55%);background-size:250% 100%;animation:gshine 2s steps(16) infinite;pointer-events:none}
 @keyframes gshine{from{background-position:150% 0}to{background-position:-100% 0}}
-#game .gups{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:-6px 0 14px;font-size:1.2rem}
+#game .gups{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-6px 0 14px}#game .gups img{width:32px;height:32px;image-rendering:pixelated;display:block}
 #game .gups span{position:relative}#game .gups i{position:absolute;right:-6px;bottom:-4px;font:7px 'Press Start 2P',monospace;color:#ffd23f;font-style:normal}
-@media (max-width:600px){#game .gcards{flex-direction:column;align-items:stretch;gap:10px}#game .gcard{max-width:none;flex-direction:row;flex-wrap:wrap;text-align:left;padding:12px 14px;gap:4px 12px}#game .gci{font-size:2rem;order:-1}#game .gcard b{flex:1}#game .gcd{flex-basis:100%;font-size:.8rem}#game .gcr{position:absolute;bottom:10px;right:12px}#game .gcard kbd{display:none}#game .gpt{font-size:18px}}
+@media (max-width:600px){#game .gcards{flex-direction:column;align-items:stretch;gap:10px}#game .gcard{max-width:none;flex-direction:row;flex-wrap:wrap;text-align:left;padding:12px 14px;gap:4px 12px}#game .gci{width:48px;height:48px;order:-1}#game .gcard b{flex:1;align-self:center}#game .gcd{flex-basis:100%}#game .gcr{position:absolute;bottom:10px;right:12px}#game .gcard::before{height:6px}#game .gcard kbd{display:none}#game .gpt{font-size:18px}}
 #game .gst{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:16px;color:#c9cff0;font-size:.82rem}
 #game .gsub{display:flex;gap:6px;margin-bottom:6px}
 #game .gsub input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(5,6,15,.6);color:var(--ink);font:500 16px 'Manrope',system-ui,sans-serif}
@@ -2204,6 +2208,10 @@ var VA=(function(){
     for(var i=0;i<n;i++){var an=(i-(n-1)/2)*sp;shots.push({x:px+(i-(n-1)/2)*3,y:py,vx:Math.sin(an)*v,vy:-Math.cos(an)*v,d:d,p:pr,h:[]});}
     if(pw.rapid){shots.push({x:px-16,y:py+6,vx:-1.4,vy:-v,d:d,p:pr,h:[]});shots.push({x:px+16,y:py+6,vx:1.4,vy:-v,d:d,p:pr,h:[]});}
     if(up.wing){var ww=16*S()*1.15;[-1,1].forEach(function(sd){shots.push({x:px+sd*ww,y:py+8,vx:up.wing>1?sd*1.6:0,vy:-v,d:Math.max(1,Math.ceil(d/2)),p:0,h:[],w:1});});}}
+  var PIX={};function pix(ic){if(PIX[ic])return PIX[ic];var n=16,o=document.createElement('canvas');o.width=o.height=n;var q=o.getContext('2d');q.textAlign='center';q.textBaseline='middle';q.font='13px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';q.fillText(ic,n/2,n/2+1);
+    var d=q.getImageData(0,0,n,n),a=d.data,on=[];for(var i=0;i<n*n;i++){var al=a[i*4+3];on[i]=al>110;if(on[i]){a[i*4+3]=255;for(var k=0;k<3;k++)a[i*4+k]=Math.min(255,Math.round(a[i*4+k]/(al/255)/36)*36);}else a[i*4+3]=0;}
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++){var j=y*n+x;if(on[j])continue;if((x>0&&on[j-1])||(x<n-1&&on[j+1])||(y>0&&on[j-n])||(y<n-1&&on[j+n])){a[j*4]=5;a[j*4+1]=6;a[j*4+2]=15;a[j*4+3]=255;}}
+    q.putImageData(d,0,0);o.url=o.toDataURL();return PIX[ic]=o;}
   /* ---------- upgrade cards ---------- */
   function openCards(){var pool=UP.filter(function(x){return (up[x.id]||0)<x.max;}),pick=[];
     while(pick.length<3&&pool.length){var tot=pool.reduce(function(a,x){return a+RAR[x.r].w;},0),q=Math.random()*tot,k=0;for(;k<pool.length;k++){q-=RAR[pool[k].r].w;if(q<=0)break;}pick.push(pool.splice(Math.min(k,pool.length-1),1)[0]);}
@@ -2346,7 +2354,7 @@ var VA=(function(){
       /* combo */
       if(combo>=3){c.textAlign='right';var cs=1+Math.min(.5,combo/60);c.font=Math.round((10+Math.min(8,combo/4))*m+4)+"px 'Press Start 2P',monospace";c.fillStyle=combo>=24?'#ff9ad5':combo>=8?'#ffd23f':'#e9ecff';c.fillText(combo+' COMBO',W-16,92);c.font=Math.round(8*m+3)+"px 'Press Start 2P',monospace";c.fillStyle='#8f97c9';c.fillText('×'+cmult()+' SCORE',W-16,110);c.fillStyle='rgba(255,255,255,.15)';c.fillRect(W-96,116,80,4);c.fillStyle='#ff9ad5';c.fillRect(W-96,116,80*Math.max(0,comboT/2600),4);}
       /* upgrades owned */
-      var ux=W-16,uy=H-18;c.textAlign='right';c.textBaseline='alphabetic';Object.keys(up).forEach(function(id){var x=UP.filter(function(q){return q.id===id;})[0];if(!x)return;c.font='16px system-ui,sans-serif';c.fillText(x.ic,ux,uy);if(up[id]>1){c.font="7px 'Press Start 2P',monospace";c.fillStyle='#ffd23f';c.fillText(up[id],ux+2,uy-12);c.fillStyle='#fff';}ux-=26;if(ux<W*.55){ux=W-16;uy-=24;}});
+      var ux=W-16,uy=H-18;c.textAlign='right';c.textBaseline='alphabetic';Object.keys(up).forEach(function(id){var x=UP.filter(function(q){return q.id===id;})[0];if(!x)return;c.imageSmoothingEnabled=false;c.drawImage(pix(x.ic),ux-20,uy-18,22,22);if(up[id]>1){c.font="7px 'Press Start 2P',monospace";c.fillStyle='#ffd23f';c.fillText(up[id],ux+2,uy-12);c.fillStyle='#fff';}ux-=26;if(ux<W*.55){ux=W-16;uy-=24;}});
       /* nova meter */
       var nw2=Math.min(W*.36,220),nx2=W/2-nw2/2,ny2=H-14,rdy=nova>=100;c.fillStyle='rgba(0,0,0,.45)';c.fillRect(nx2-2,ny2-2,nw2+4,10);c.fillStyle=rdy?(Math.floor(clock/200)%2?'#c77dff':'#ff9ad5'):'#7a5cff';c.fillRect(nx2,ny2,nw2*nova/100,6);c.textAlign='right';c.font="7px 'Press Start 2P',monospace";c.fillStyle=rdy?'#fff':'#8f97c9';c.fillText(rdy?(coarse()?'NOVA ☢':'NOVA · SPACE'):'NOVA',nx2-8,ny2+6);
       gnova.classList.toggle('on',rdy&&state==='play'&&!paused);
@@ -2370,7 +2378,7 @@ var VA=(function(){
   var hang=0;
   function ui(){
     var h='';
-    if(state==='pick'&&cards)h='<div class="gpick"><div class="gpt">BOSS DEFEATED</div><div class="gps">Choose an upgrade</div><div class="gcards">'+cards.map(function(x,i){var lv=up[x.id]||0,RR=RAR[x.r];return '<button class="gcard r-'+x.r+'" data-g="card" data-i="'+i+'" type="button" style="--rc:'+RR.c+';animation-delay:'+(i*.12)+'s"><span class="gcr">'+RR.n+'</span><span class="gci">'+x.ic+'</span><b>'+esc(x.name)+'</b><span class="gcd">'+esc(x.d)+'</span><span class="gcl">'+(lv?'LV '+lv+' → '+(lv+1):'NEW')+'</span><kbd>'+(i+1)+'</kbd></button>';}).join('')+'</div></div>';
+    if(state==='pick'&&cards)h='<div class="gpick"><div class="gpt">BOSS DEFEATED</div><div class="gps">Choose an upgrade</div><div class="gcards">'+cards.map(function(x,i){var lv=up[x.id]||0,RR=RAR[x.r];return '<button class="gcard r-'+x.r+'" data-g="card" data-i="'+i+'" type="button" style="--rc:'+RR.c+';animation-delay:'+(i*.12)+'s"><span class="gcr">'+RR.n+'</span><img class="gci" alt="" src="'+pix(x.ic).url+'"><b>'+esc(x.name)+'</b><span class="gcd">'+esc(x.d)+'</span><span class="gcl">'+(lv?'LV '+lv+' → '+(lv+1):'NEW')+'</span><kbd>'+(i+1)+'</kbd></button>';}).join('')+'</div></div>';
     else if(state==='menu')h='<div class="gp"><div class="gt">ASTEROID RUN</div><div class="gs">Dodge, shoot, survive. Beat a boss, pick an upgrade card, and build the craziest ship in space.</div>'+
       '<button class="gb1" data-g="play" type="button">&#9654; PLAY</button><div class="grow"><button class="gb2" data-g="hangar" type="button">&#128640; Hangar</button><button class="gb2" data-g="board" type="button">&#127942; Leaderboard</button></div>'+
       '<div class="gh">Best: '+fmt(best)+' &middot; '+(coarse()?'Drag to move. Ship fires by itself.':'Mouse or arrow keys to move. Ship fires by itself. P to pause.')+'</div></div>';
@@ -2381,7 +2389,7 @@ var VA=(function(){
         (ok&&skin!==k.id?'<button class="gb1" data-g="pick" type="button">Use this ship</button>':'')+'<button class="gb2" data-g="menu" type="button">Back</button></div>';}
     else if(state==='board')h='<div class="gp"><div class="gt sm">LEADERBOARD</div><ol class="glb"><li class="gm">Loading&hellip;</li></ol><button class="gb2" data-g="menu" type="button">Back</button></div>';
     else if(state==='over')h='<div class="gp"><div class="gt red">CRASHED!</div><div class="gsc">'+fmt(score)+'</div><div class="gs">'+(newBest?'<b class="gnb">NEW BEST!</b>':'Best '+fmt(best))+'</div>'+
-      '<div class="gst"><span>&#9732; '+kills+' rocks</span><span>&#128128; '+bossKills+(bossKills===1?' boss':' bosses')+'</span><span>&#127756; Zone '+(zi+1)+'</span><span>&#128293; '+bestCombo+' best combo</span></div>'+(Object.keys(up).length?'<div class="gups">'+Object.keys(up).map(function(id){var x=UP.filter(function(q){return q.id===id;})[0];return x?'<span title="'+esc(x.name)+'">'+x.ic+(up[id]>1?'<i>'+up[id]+'</i>':'')+'</span>':'';}).join('')+'</div>':'')+
+      '<div class="gst"><span>&#9732; '+kills+' rocks</span><span>&#128128; '+bossKills+(bossKills===1?' boss':' bosses')+'</span><span>&#127756; Zone '+(zi+1)+'</span><span>&#128293; '+bestCombo+' best combo</span></div>'+(Object.keys(up).length?'<div class="gups">'+Object.keys(up).map(function(id){var x=UP.filter(function(q){return q.id===id;})[0];return x?'<span title="'+esc(x.name)+'"><img alt="" src="'+pix(x.ic).url+'">'+(up[id]>1?'<i>'+up[id]+'</i>':'')+'</span>':'';}).join('')+'</div>':'')+
       (score>=100?'<form class="gsub"><input maxlength="16" placeholder="Your name" value="'+esc(name)+'" aria-label="Your name for the leaderboard"><button type="submit">Submit score</button></form><div class="gmsg"></div>':'<div class="gmsg">Score 100+ to get on the leaderboard.</div>')+
       '<button class="gb1" data-g="play" type="button">&#8635; RETRY</button><div class="grow"><button class="gb2" data-g="board" type="button">&#127942; Leaderboard</button><button class="gb2" data-g="menu" type="button">Menu</button></div></div>';
     gui.innerHTML=h;gui.classList.toggle('on',!!h);
