@@ -15,7 +15,8 @@ html,body{margin:0;height:100%;background:#05060f;overflow:hidden;touch-action:n
 #app{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden}
 #app.rot{transform-origin:0 0}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#c{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:none}
+#c{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+body.play:not(.menu) #c{cursor:crosshair}
 #tc{position:fixed;inset:0;pointer-events:none;display:none}
 body.touch.play #tc{display:block}
 body.touch.play.menu #tc{display:none}
@@ -839,8 +840,6 @@ function render(){const sh=G.shake?[rnd(-G.shake,G.shake),rnd(-G.shake,G.shake)]
   if(P.hp>0&&P.hp<=Math.max(2,P.mhp*.3)){const a=(Math.sin(G.gt/7)+1)*.08+.06;for(let i=0;i<5;i++){x.fillStyle='rgba(255,30,60,'+(a*(5-i)/5)+')';x.fillRect(0,i*3,W,3);x.fillRect(0,H-3-i*3,W,3);x.fillRect(i*3,0,3,H);x.fillRect(W-3-i*3,0,3,H);}}
   friendArrows(cx,cy);
   hud();if(G.bag)drawBag();if(G.perk)drawPerk();if(G.map)drawMap();if(G.menu)drawMenu();
-  if(!TOUCH&&!overlay()){const X=Math.round(G.mx),Y=Math.round(G.my);x.fillStyle=OUT;x.fillRect(X-5,Y-1,4,3);x.fillRect(X+2,Y-1,4,3);x.fillRect(X-1,Y-5,3,4);x.fillRect(X-1,Y+2,3,4);x.fillStyle='#fff';x.fillRect(X-4,Y,3,1);x.fillRect(X+2,Y,3,1);x.fillRect(X,Y-4,1,3);x.fillRect(X,Y+2,1,3);}
-  else if(!TOUCH){const X=Math.round(G.mx),Y=Math.round(G.my);x.fillStyle=OUT;x.fillRect(X-1,Y-1,4,7);x.fillStyle='#fff';x.fillRect(X,Y,2,5);x.fillRect(X,Y,4,2);}
   if(P.dead){x.fillStyle='rgba(40,0,10,.5)';x.fillRect(0,0,W,H);const cy2=Math.round(H/2)-36;T('YOU FELL',W/2,cy2,'#ff4f6d',16);
     if(P.rev>0){T('A FRIEND IS REVIVING YOU...',W/2,cy2+26,'#7dfcd6',8);box(W/2-50,cy2+38,100,5,'#1d1838',OUT);x.fillStyle='#7dfcd6';x.fillRect(W/2-50,cy2+38,Math.round(100*P.rev/120),5);}
     else{T('RESPAWN IN '+Math.ceil(P.dead/60)+'S',W/2,cy2+26,'#fff',8);if(NET.on&&Object.keys(PL).length)T('A FRIEND CAN STAND NEXT TO YOU TO REVIVE',W/2,cy2+40,'#aab2e0',8);if(P.deadMax-P.dead>90)T(TOUCH?'TAP ATTACK TO RESPAWN NOW':'CLICK TO RESPAWN NOW',W/2,cy2+54,'#ffd23f',8);}}
