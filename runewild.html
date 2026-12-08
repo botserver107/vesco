@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#05060f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Runewild · vesco</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
 html,body{margin:0;height:100%;background:#05060f;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:'Press Start 2P',monospace;color:#e9ecff}
+#app{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden}
+#app.rot{transform-origin:0 0}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #c{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:none}
 #tc{position:fixed;inset:0;pointer-events:none;display:none}
@@ -36,7 +41,6 @@ body.touch.play.menu #tc{display:none}
 @keyframes ph{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 #rot b{font-size:14px;color:#ffd23f;line-height:1.6}
 #rot span{font-size:9px;color:#aab2e0;line-height:1.8}
-@media (orientation:portrait){body.touch #rot{display:flex}}
 #exit{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:5;font:8px 'Press Start 2P',monospace;color:#cfd5ff;text-decoration:none;background:rgba(11,13,36,.7);border:3px solid #0b0a1a;padding:6px 8px}
 body.play #exit{display:none}
 #net{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,4,15,.82)}
@@ -57,7 +61,7 @@ body.play #exit{display:none}
 </style>
 </head>
 <body>
-<div id="wrap"><canvas id="c" width="320" height="200"></canvas></div>
+<div id="app"><div id="wrap"><canvas id="c" width="320" height="200"></canvas></div>
 <a id="exit" href="/">&#10005; EXIT</a>
 <div id="tc">
   <div id="zone"><div id="stick"><div id="knob"></div></div></div>
@@ -68,7 +72,7 @@ body.play #exit{display:none}
   <div id="nmenu"><button id="ncreate" type="button">CREATE ROOM</button><p style="min-height:0;margin:2px 0 6px">Friends join your world (up to 10)</p><div class="or">- OR JOIN A FRIEND -</div>
   <div class="row"><input id="ncode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="njoin" type="button">JOIN</button></div></div>
   <p id="nmsg"></p><button id="nback" class="alt" type="button">BACK</button></div></div>
-<div id="rot"><div class="ph">&#128241;</div><b>ROTATE YOUR PHONE</b><span>Runewild is played sideways</span></div>
+</div>
 <script>
 (function(){
 'use strict';
@@ -508,23 +512,28 @@ const KEY={},KP={},TC={};let taps=[];
 addEventListener('keydown',function(e){if(e.target&&e.target.tagName==='INPUT')return;audio();const k=e.key.toLowerCase();KEY[k]=1;if(!e.repeat)KP[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].indexOf(k)>=0)e.preventDefault();});
 addEventListener('keyup',function(e){KEY[e.key.toLowerCase()]=0;});
 addEventListener('blur',function(){for(const k in KEY)KEY[k]=0;G.mdown=0;G.rdown=0;});
-function cpos(e){const r=C.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
+const APP=nEl('app');let ROT=false,AW=innerWidth,AH=innerHeight,CR={l:0,t:0,w:1,h:1};
+function toApp(X,Y){return ROT?{x:Y,y:innerWidth-X}:{x:X,y:Y};}
+function cpos(e){const a=toApp(e.clientX,e.clientY);return {x:(a.x-CR.l)/CR.w*W,y:(a.y-CR.t)/CR.h*H};}
+function fsRect(){return {X:G.mode==='play'?W-72:W-18,Y:5,w:14,h:14};}
+function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function toggleFull(){if(isFull()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(_){}}else goFull(true);}
 C.addEventListener('pointermove',function(e){const p=cpos(e);G.mx=p.x;G.my=p.y;});
-C.addEventListener('pointerdown',function(e){audio();goFull();const p=cpos(e);G.mx=p.x;G.my=p.y;taps.push(p);if(e.pointerType==='mouse'&&G.mode==='play'&&!G.bag&&!G.perk){if(e.button===2){G.rdown=1;KP.rmb=1;}else{G.mdown=1;KP.lmb=1;}}});
+C.addEventListener('pointerdown',function(e){audio();const p=cpos(e);const fr=fsRect();if(hitR(p,fr.X-3,fr.Y-3,fr.w+6,fr.h+6)&&!G.bag&&!G.perk){toggleFull();return;}goFull();G.mx=p.x;G.my=p.y;taps.push(p);if(e.pointerType==='mouse'&&G.mode==='play'&&!G.bag&&!G.perk){if(e.button===2){G.rdown=1;KP.rmb=1;}else{G.mdown=1;KP.lmb=1;}}});
 addEventListener('pointerup',function(e){if(e.button===2)G.rdown=0;else G.mdown=0;});
 C.addEventListener('contextmenu',function(e){e.preventDefault();});
 C.addEventListener('wheel',function(e){if(G.mode==='play'){P.sp=(P.sp+(e.deltaY>0?1:3))%4;}},{passive:true});
 const zone=nEl('zone'),stick=nEl('stick'),knob=nEl('knob');let sid=null,sx0=0,sy0=0;
 function stickSet(dx,dy){const m=Math.hypot(dx,dy),lim=40;if(m>lim){dx=dx/m*lim;dy=dy/m*lim;}knob.style.transform='translate('+dx+'px,'+dy+'px)';TC.jx=m<7?0:dx/lim;TC.jy=m<7?0:dy/lim;}
-zone.addEventListener('pointerdown',function(e){e.preventDefault();audio();sid=e.pointerId;zone.setPointerCapture(sid);const r=zone.getBoundingClientRect();sx0=e.clientX;sy0=e.clientY;stick.style.left=(e.clientX-r.left)+'px';stick.style.top=(e.clientY-r.top)+'px';stickSet(0,0);});
-zone.addEventListener('pointermove',function(e){if(e.pointerId!==sid)return;stickSet(e.clientX-sx0,e.clientY-sy0);});
+zone.addEventListener('pointerdown',function(e){e.preventDefault();audio();sid=e.pointerId;zone.setPointerCapture(sid);const a=toApp(e.clientX,e.clientY);sx0=a.x;sy0=a.y;stick.style.left=a.x+'px';stick.style.top=(a.y-zone.offsetTop)+'px';stickSet(0,0);});
+zone.addEventListener('pointermove',function(e){if(e.pointerId!==sid)return;const a=toApp(e.clientX,e.clientY);stickSet(a.x-sx0,a.y-sy0);});
 function sEnd(e){if(e.pointerId!==sid)return;sid=null;stickSet(0,0);}
 zone.addEventListener('pointerup',sEnd);zone.addEventListener('pointercancel',sEnd);
 document.querySelectorAll('#tc button').forEach(function(b){const k=b.dataset.b;
   b.addEventListener('pointerdown',function(e){e.preventDefault();audio();TC[k]=1;TC['p_'+k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}});
   const up=function(){TC[k]=0;b.classList.remove('on');};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);});
 const useBtn=document.querySelector('[data-b=use]'),skBtn=document.querySelector('[data-b=skill]');
-function goFull(){if(!TOUCH)return;const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;try{if(rq&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=rq.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(lock,function(){});}else lock();}catch(_){}}
+function goFull(force){if(!TOUCH&&!force)return;const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;try{if(rq&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=rq.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(lock,function(){});}else lock();}catch(_){}}
 function lock(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){});}catch(_){}}
 function K(k){return KEY[k]||KP[k];}
 function readInput(){const I={l:K('a')||K('arrowleft'),r:K('d')||K('arrowright'),u:K('w')||K('arrowup'),d:K('s')||K('arrowdown'),
@@ -658,7 +667,9 @@ function hud(){panel(4,4,96,46);sbar(20,8,76,P.hp,P.mhp,'#ff4f6d','#4a1020',HIC.
   if(G.boss){const b=G.boss,bw=Math.min(150,W-180);box(W/2-bw/2,24,bw,6,'#3a1020',OUT);x.fillStyle='#ff4f6d';x.fillRect(W/2-bw/2,24,Math.round(bw*b.hp/b.mhp),6);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(W/2-bw/2,24,Math.round(bw*b.hp/b.mhp),2);T(MT[b.type].name,W/2,14,'#ffd23f',8);}
   G.toasts.forEach(function(t,i){x.globalAlpha=Math.min(1,t.l/20);T(t.s,W/2,66+i*11,t.c,8);x.globalAlpha=1;});
   if(G.t<600&&!G.bag&&!G.perk){const c='rgba(207,213,255,'+Math.min(1,(600-G.t)/60)+')';if(!TOUCH){T('WASD MOVE  CLICK SHOOT/CHOP  RMB SPELL',W/2,H-72,c,8);T('SPACE DASH  E USE  F EAT  B BAG',W/2,H-61,c,8);}else{T('HOLD THE BIG BUTTON TO SHOOT OR CHOP',W/2,H-80,c,8);}}
-  if(G.esc&&G.gt-G.esc<150)T('PRESS ESC AGAIN TO SAVE & QUIT',W/2,40,'#ff4f6d',8);}
+  if(G.esc&&G.gt-G.esc<150)T('PRESS ESC AGAIN TO SAVE & QUIT',W/2,40,'#ff4f6d',8);fsIcon();}
+function fsIcon(){const r=fsRect(),X=r.X,Y=r.Y;box(X,Y,14,14,'rgba(20,18,46,.75)',OUT);x.fillStyle='#fff';const R=function(a,b,w,h){x.fillRect(X+a,Y+b,w,h);};
+  if(!isFull()){R(2,2,4,1);R(2,2,1,4);R(8,2,4,1);R(11,2,1,4);R(2,11,4,1);R(2,8,1,4);R(8,11,4,1);R(11,8,1,4);}else{R(2,5,4,1);R(5,2,1,4);R(8,5,4,1);R(8,2,1,4);R(2,8,4,1);R(5,8,1,4);R(8,8,4,1);R(8,8,1,4);}}
 function drawBag(){const L=bagLayout(),X=L.X,Y=L.Y;x.fillStyle='rgba(5,4,15,.6)';x.fillRect(0,0,W,H);panel(X,Y,L.w,L.h);x.fillStyle='#c77dff';x.fillRect(X,Y,L.w,2);
   T('BAG',X+8,Y+6,'#ffd23f',8,'left');T('CRAFT',X+118,Y+6,'#ffd23f',8,'left');btn(X+L.w-18,Y+3,14,12,'X',false);
   ITEMS.forEach(function(k,i){const ix=X+7,iy=Y+18+i*12;x.drawImage(IC[k],ix,iy-1);T(k.toUpperCase(),ix+14,iy,P.inv[k]?'#fff':'#6a6a8a',8,'left');T(String(P.inv[k]||0),X+110,iy,P.inv[k]?'#ffd23f':'#6a6a8a',8,'right');});
@@ -679,17 +690,20 @@ function drawTitle(){const tp={x:120+G.gt*.25,y:20+Math.sin(G.gt/300)*60};const 
   x.drawImage(S.hero[0][0][2+((G.gt>>3)&3)],W/2-96,82);x.drawImage(S.hero[1][1][2+((G.gt>>3)&3)],W/2+76,82);x.drawImage(S.slime[0][(G.gt>>4)&1],W/2-120,92);x.drawImage(S.skel[1][(G.gt>>4)&1],W/2+100,82);
   let sv=null;try{sv=JSON.parse(localStorage.getItem(SK+'player')||'null');}catch(_){}
   [hasSave()?'CONTINUE'+(sv?' · LV '+(sv.lv||1):''):'NEW ADVENTURE','ONLINE CO-OP',G.confirm&&G.gt-G.confirm<180?'SURE? TAP AGAIN':'NEW WORLD'].forEach(function(s,i){btn(W/2-70,112+i*22,140,18,s,G.tsel===i);});
-  T('GATHER · CRAFT · LEVEL UP · SURVIVE',W/2,H-14,'#8f97c9',8);}
+  T('GATHER · CRAFT · LEVEL UP · SURVIVE',W/2,H-14,'#8f97c9',8);fsIcon();}
 function draw(){x.imageSmoothingEnabled=false;if(G.mode==='title'||G.mode==='lobby'){if(!G.tseed){G.tseed=1;try{const w=JSON.parse(localStorage.getItem(SK+'world')||'null');WORLD=w&&w.seed?w:{seed:4242,mods:{},tod:.1,day:1};}catch(_){}CHK.clear();}drawTitle();return;}render();}
 
 /* ================= loop ================= */
-function resize(){const a=innerWidth/innerHeight;W=Math.round(Math.max(300,Math.min(420,H*a)));C.width=W;C.height=H;let s=Math.min(innerWidth/W,innerHeight/H);if(!TOUCH&&s>=2)s=Math.floor(s);
-  C.style.width=Math.round(W*s)+'px';C.style.height=Math.round(H*s)+'px';x.imageSmoothingEnabled=false;}
+function resize(){ROT=TOUCH&&innerHeight>innerWidth;AW=ROT?innerHeight:innerWidth;AH=ROT?innerWidth:innerHeight;APP.classList.toggle('rot',ROT);APP.style.width=AW+'px';APP.style.height=AH+'px';APP.style.transform=ROT?'translateX('+innerWidth+'px) rotate(90deg)':'';
+  const a=AW/AH;W=Math.round(Math.max(300,Math.min(420,H*a)));C.width=W;C.height=H;let s=Math.min(AW/W,AH/H);if(!TOUCH&&s>=2&&!isFull())s=Math.floor(s);
+  const cw=Math.round(W*s),ch=Math.round(H*s);C.style.width=cw+'px';C.style.height=ch+'px';CR={l:(AW-cw)/2,t:(AH-ch)/2,w:cw,h:ch};x.imageSmoothingEnabled=false;}
+document.addEventListener('fullscreenchange',function(){setTimeout(resize,50);});document.addEventListener('webkitfullscreenchange',function(){setTimeout(resize,50);});
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',function(){setTimeout(resize,60);});
 addEventListener('resize',resize);resize();
 addEventListener('beforeunload',function(){if(G.mode==='play')saveAll();});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G.mode==='play')saveAll();});
 let acc=0,lt=0;const DT=1000/60;
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(100,t-(lt||t));lt=t;if(TOUCH&&innerHeight>innerWidth)return;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(100,t-(lt||t));lt=t;if(innerWidth!==resize.w||innerHeight!==resize.h){resize.w=innerWidth;resize.h=innerHeight;resize();}
   acc+=dt;let n=0;while(acc>=DT&&n<4){acc-=DT;step();n++;for(const q in KP)delete KP[q];}if(n===4)acc=0;draw();}
 (document.fonts&&document.fonts.load?document.fonts.load("8px 'Press Start 2P'"):Promise.resolve()).catch(function(){}).then(function(){requestAnimationFrame(loop);});
 window.__rw={G:G,get P(){return P;},PL:PL,MS:MS,get MON(){return MON;},NET:NET,WORLD:function(){return WORLD;},tileO:tileO,tileG:tileG,setObj:setObj,spawnMon:spawnMon,genDungeon:genDungeon,step:step,loadAll:loadAll,newWorld:newWorld,derive:derive,rollPerks:rollPerks,pickPerk:pickPerk,gainXp:function(n){gainXp(n);}};
