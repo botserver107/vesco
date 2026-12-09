@@ -182,7 +182,7 @@ function skelA(f){return art(16,24,function(A){A.disc(8,5,4,'#e9e4d0');A.rect(6,
   A.rect(8,10,1,7,'#e9e4d0');for(let i=0;i<3;i++)A.rect(6,11+i*2,5,1,'#d0cab4');A.rect(4,11,2,1,'#e9e4d0');A.rect(3,11,1,5,'#e9e4d0');A.rect(11,11,2,1,'#e9e4d0');A.rect(12,11,1,4,'#e9e4d0');
   A.rect(6+f,17,1,6,'#e9e4d0');A.rect(10-f,17,1,6,'#e9e4d0');A.rect(14,7,1,12,'#8a5a2a');A.px(13,7,'#8a5a2a');A.px(13,18,'#8a5a2a');});}
 S.skel=mset(skelA(0),skelA(1));
-S.fwolf=tset(S.wolf,'#bfe6ff',.55);S.mummy=tset(S.skel,'#d8b070',.5);S.bog=tset(S.slime,'#5a6a2a',.55);S.magma=tset(S.slime,'#ff5a1a',.6);
+S.fknight=tset(S.skel,'#4a5a9a',.6);S.farcher=tset(S.skel,'#3f9a4a',.5);S.fmage=tset(S.skel,'#8a3fd0',.55);S.fpriest=tset(S.skel,'#e0b020',.5);S.fwolf=tset(S.wolf,'#bfe6ff',.55);S.mummy=tset(S.skel,'#d8b070',.5);S.bog=tset(S.slime,'#5a6a2a',.55);S.magma=tset(S.slime,'#ff5a1a',.6);
 function batA(f){return art(20,12,function(A){A.disc(10,6,3,'#4a3a7a');A.px(9,5,'#ffd23f');A.px(11,5,'#ffd23f');A.px(8,2,'#4a3a7a');A.px(12,2,'#4a3a7a');
   if(f){A.rect(2,2,6,2,'#6a5a9a');A.rect(12,2,6,2,'#6a5a9a');A.rect(1,1,2,2,'#6a5a9a');A.rect(17,1,2,2,'#6a5a9a');}else{A.rect(2,6,6,2,'#6a5a9a');A.rect(12,6,6,2,'#6a5a9a');A.rect(1,8,2,2,'#6a5a9a');A.rect(17,8,2,2,'#6a5a9a');}});}
 S.bat=mset(batA(0),batA(1));
@@ -224,7 +224,8 @@ const IC={wood:art(12,12,function(A){A.rect(2,3,8,3,'#b0803a');A.rect(2,7,8,3,'#
  potion:art(12,12,function(A){A.rect(5,1,2,3,'#c9c6e6');A.disc(6,7,3,'#ff4f6d');A.px(5,6,'#ffb0c0');})};
 IC.essence=art(12,12,function(A){A.disc(6,6,4,'#ff4f6d');A.disc(6,6,2,'#ffd23f');A.px(5,4,'#fff');});
 IC.tome=art(12,12,function(A){A.rect(2,2,8,9,'#4a2a8a');A.rect(3,3,6,7,'#7a4aca');A.rect(9,2,1,9,'#e9e4d0');A.rect(5,5,2,2,'#ffd23f');});
-const ITEMS=['wood','stone','crystal','gold','berry','meat','cooked','potion','essence'];
+const ITEMS=['wood','stone','crystal','gold','berry','meat','cooked','potion','essence','emblem'];
+IC.emblem=art(12,12,function(A){A.rect(3,1,6,8,'#c0a040');A.rect(4,2,4,6,'#ffd23f');A.tri(6,9,3,2,'#c0a040');A.px(6,4,'#fff');A.px(5,5,'#8a5a2a');A.px(7,5,'#8a5a2a');});
 const GLW={};function glow(col,r){const k=col+r;if(GLW[k])return GLW[k];const c=mk(r*2,r*2),g=c.getContext('2d'),gr=g.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,col+'cc');gr.addColorStop(.4,col+'55');gr.addColorStop(1,col+'00');g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);return GLW[k]=c;}
 /* ---- town art ---- */
 S.twall=art(18,26,function(A){A.rect(1,5,16,20,'#6a6488');A.rect(1,5,16,3,'#9a94b8');for(let r=0;r<3;r++){A.rect(1,10+r*5,16,1,'#4a4668');A.rect(r%2?5:11,10+r*5,1,5,'#4a4668');}A.rect(1,2,4,3,'#9a94b8');A.rect(7,2,4,3,'#9a94b8');A.rect(13,2,4,3,'#9a94b8');});
@@ -461,7 +462,7 @@ const EVO={fire0:{n:'GREAT FIREBALL',x:{ex:42,sp:4.2}},fire1:{n:'DRAGON BREATH',
 const EVOC={},MASTN=30;function SP(id){const b=SPELL[id];if(!b||!P.evo||!P.evo[id])return b;return EVOC[id]||(EVOC[id]=Object.assign({},b,{d:Math.round(b.d*1.5),cd:Math.round(b.cd*.85),evo:1},EVO[id].x,{n:EVO[id].n}));}
 function evoLv(s){return s.lv+6;}
 const WMN=400,WEVL=30,CEVO={mage:{n:'INFERNO STAFF',d:'BOLTS EXPLODE IN FIRE'},knight:{n:'TITAN BLADE',d:'WIDER SWING · EVERY 3RD HIT SENDS A STUN QUAKE'},ranger:{n:'TEMPEST BOW',d:'+1 ARROW · ARROWS PIERCE 2 MORE'},cleric:{n:'DAWN SCEPTER',d:'BOLTS SPLIT ON HIT · HEALS YOU'}};
-function wevoCost(){const c={gold:900,essence:6};c['f_'+CLS[P.cls].el]=25;return c;}
+function wevoCost(){const c={gold:900,essence:6,emblem:10};c['f_'+CLS[P.cls].el]=15;return c;}
 function wevolve(){if(P.wevo)return;const why=(P.wm||0)<WMN?'ATTACK '+(WMN-(P.wm||0))+' MORE TIMES':P.lv<WEVL?'NEEDS LEVEL '+WEVL:P.skp<1?'NEEDS 1 SKILL POINT':'';if(why){toast(why,'#aab2e0');return false;}
   P.skp--;P.wevo=1;const e=CLS[P.cls].el;snd('lvl');G.flash=.5;G.flashC=EL[e].c;banner(CEVO[P.cls].n,'YOUR WEAPON EVOLVED!',EL[e].c);burst(P.x,P.y-10,P.m,[EL[e].c,EL[e].c2,'#fff'],60,3,1);saveAll();}
 function darkLock(){if(OWNER||!P||!P.slots)return;P.slots=P.slots.map(function(id){return id&&SPELL[id]&&SPELL[id].el==='dark'?null:id;});}
@@ -483,6 +484,9 @@ const MT={slime:{hp:16,sp:.55,dmg:1,r:6,xp:3,loot:[['berry',.4]],hop:1},bat:{hp:
   spider:{hp:14,sp:1.25,dmg:1,r:5,xp:4,loot:[['crystal',.15]]},imp:{hp:22,sp:.7,dmg:1,r:5,xp:8,shoot:2,loot:[['gold',.5]]},
   slimeking:{hp:380,sp:.35,dmg:2,r:14,xp:90,boss:1,name:'SLIME KING'},brood:{hp:400,sp:.6,dmg:2,r:12,xp:100,boss:1,name:'BROOD MOTHER'},ember:{hp:460,sp:.55,dmg:2,r:11,xp:120,boss:1,name:'EMBER LORD'}};
 Object.assign(MT,{fwolf:{hp:34,sp:1,dmg:2,r:6,xp:9,loot:[['meat',.9],['crystal',.2]],lunge:1},mummy:{hp:40,sp:.5,dmg:2,r:5,xp:10,loot:[['gold',.6],['stone',.3]],shoot:1},bog:{hp:30,sp:.6,dmg:2,r:6,xp:8,loot:[['berry',.6]],hop:1},magma:{hp:34,sp:.5,dmg:2,r:6,xp:11,loot:[['crystal',.35]],hop:1,shoot:2}});
+Object.assign(MT,{fknight:{hp:95,sp:.42,dmg:3,r:7,xp:20,arm:.4,cls:'knight',loot:[['stone',.5],['gold',.5]]},farcher:{hp:38,sp:.6,dmg:2,r:5,xp:16,shoot:4,cls:'ranger',loot:[['wood',.5],['gold',.4]]},
+  fmage:{hp:44,sp:.5,dmg:2,r:5,xp:18,shoot:3,cls:'mage',loot:[['crystal',.5]]},fpriest:{hp:52,sp:.5,dmg:2,r:5,xp:18,heal:1,cls:'cleric',loot:[['potion',.12],['gold',.5]]}});
+const MCN={fknight:'FALLEN KNIGHT',farcher:'BONE ARCHER',fmage:'DARK SORCERER',fpriest:'BONE PRIEST'};
 const BSUB={golem:'ANCIENT GUARDIAN OF STONE',lich:'MASTER OF THE RESTLESS DEAD',slimeking:'LORD OF THE OOZE',brood:'QUEEN OF A THOUSAND LEGS',ember:'FLAME OF THE DEEP'};
 const MTL=Object.keys(MT);const BOSSES=['golem','lich','slimeking','brood','ember'];
 const PERKS=[{id:'hp',n:'VITALITY',d:'+2 MAX HP',c:'#ff4f6d',max:6},{id:'arm',n:'IRON SKIN',d:'+1 ARMOR',c:'#c9c6e6',max:4},{id:'ep',n:'ARCANE WELL',d:'+25 ENERGY',c:'#4d7cff',max:4},{id:'pow',n:'POWER',d:'+12% DAMAGE',c:'#ff8a3d',max:5},
@@ -523,7 +527,7 @@ const PL={};let MON=[],MONID=1;const MS={};const DPOP={};
 /* ================= save ================= */
 const SK='rw2_';
 function saveAll(){try{if(isHost()){const mods={};for(const k in WORLD.mods)if(k[0]!=='d')mods[k]=WORLD.mods[k];localStorage.setItem(SK+(NET.main?'mainw':'world'),JSON.stringify({seed:WORLD.seed,mods:mods,tod:WORLD.tod,day:WORLD.day}));}
-  const pd={lv:P.lv,xp:P.xp,inv:P.inv,perks:P.perks,runes:P.runes,pend:P.pend,hp:P.hp,food:P.food,quest:P.quest,deep:P.deep,kills:P.kills,st:P.st,spts:P.spts,skp:P.skp,els:P.els,learn:P.learn,slots:P.slots,wpn:P.wpn,armr:P.armr,gear:P.gear,met:P.met,intro:P.intro,mast:P.mast,evo:P.evo,gcap:P.gcap,trn:P.trn||0,trs:P.trs||0,wm:P.wm||0,wevo:P.wevo||0,v:3};
+  const pd={lv:P.lv,xp:P.xp,inv:P.inv,perks:P.perks,runes:P.runes,pend:P.pend,hp:P.hp,food:P.food,quest:P.quest,deep:P.deep,kills:P.kills,st:P.st,spts:P.spts,skp:P.skp,els:P.els,learn:P.learn,slots:P.slots,wpn:P.wpn,armr:P.armr,gear:P.gear,met:P.met,intro:P.intro,mast:P.mast,evo:P.evo,gcap:P.gcap,trn:P.trn||0,trs:P.trs||0,wm:P.wm||0,wevo:P.wevo||0,och:P.och||{},v:3};
   if(isHost()&&!NET.main){pd.x=P.x;pd.y=P.y;pd.m=P.m;pd.spawn=P.spawn;pd.ret=P.ret;}
   localStorage.setItem(SK+'player',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(SK+'player')||'{}'),pd)));}catch(_){}}
 function loadAll(){let w=null,p=null;try{w=JSON.parse(localStorage.getItem(SK+'world')||'null');p=JSON.parse(localStorage.getItem(SK+'player')||'null');}catch(_){}
@@ -531,7 +535,7 @@ function loadAll(){let w=null,p=null;try{w=JSON.parse(localStorage.getItem(SK+'w
   const om=WORLD.mods.o;if(om)for(const k in om){const q=k.split(',');if(q.length===2&&inTownT(+q[0],+q[1],5))delete om[k];}
   P=newPlayer();
   if(p){P.lv=p.lv||1;P.xp=p.xp||0;P.inv=Object.assign(P.inv,p.inv||{});P.perks=p.perks||{};P.runes=p.runes||0;P.pend=p.pend||0;P.quest=p.quest||null;P.deep=p.deep||0;P.kills=p.kills||0;P.met=p.met||{};P.intro=p.intro||0;
-    if(p.v===3){P.st=Object.assign(P.st,p.st||{});P.spts=p.spts||0;P.skp=p.skp||0;P.els=p.els||[];P.learn=p.learn||{};P.slots=p.slots||[null,null,null,null];P.wpn=p.wpn||P.wpn;P.armr=p.armr||P.armr;P.gear=p.gear||[];P.mast=p.mast||{};P.evo=p.evo||{};P.gcap=p.gcap||20;P.trn=p.trn||0;P.trs=p.trs||0;P.wm=p.wm||0;P.wevo=p.wevo||0;}
+    if(p.v===3){P.st=Object.assign(P.st,p.st||{});P.spts=p.spts||0;P.skp=p.skp||0;P.els=p.els||[];P.learn=p.learn||{};P.slots=p.slots||[null,null,null,null];P.wpn=p.wpn||P.wpn;P.armr=p.armr||P.armr;P.gear=p.gear||[];P.mast=p.mast||{};P.evo=p.evo||{};P.gcap=p.gcap||20;P.trn=p.trn||0;P.trs=p.trs||0;P.wm=p.wm||0;P.wevo=p.wevo||0;P.och=p.och||{};}
     else{P.spts=(P.lv-1)*2;P.skp=P.lv-1;P.wpn.up=Math.min(10,(p.staff||1)-1);P.armr.up=Math.min(10,p.arml||0);P.intro=1;}
     fixMagic(P);derive(P);P.hp=clamp(p.hp||P.mhp,1,P.mhp);P.food=p.food==null?100:p.food;P.arm=P.marm;P.ep=P.mep;
     if(p.x!=null&&w){P.x=p.x;P.y=p.y;P.m=p.m||'o';P.spawn=p.spawn||null;P.ret=p.ret||null;}}
@@ -561,6 +565,7 @@ function gainXp(n){P.xp+=n;while(P.xp>=need(P.lv)){P.xp-=need(P.lv);P.lv++;P.pen
   G.parts.push({x:P.x,y:P.y-8,m:P.m,ring:1,r:4,vr:3,l:16,c:'#ffd23f',w:2});P.hp=P.mhp;P.ep=P.mep;}}
 function give(items,xp){let any=0;for(const k in items){if(!items[k])continue;if(k==='gear'){addGear(items.gear);continue;}if(k==='gear2'){addGear(items.gear2);continue;}
   if(k==='tome'){P.skp+=items[k];toast('ANCIENT TOME! +'+items[k]+' SKILL POINT','#c77dff');snd('lvl');continue;}
+  if(k.slice(0,3)==='em_'){const c=k.slice(3);if(c===P.cls){P.inv.emblem=(P.inv.emblem||0)+items[k];any=1;ftxt('+'+items[k]+' '+CLS[c].n+' EMBLEM',P.x,P.y-30,'#ffd23f');}else{P.inv.gold+=3*items[k];ftxt('+'+3*items[k]+' GOLD',P.x,P.y-30,'#ffd23f');}continue;}
   if(k.slice(0,2)==='f_'){const e=k.slice(2);P.inv[k]=(P.inv[k]||0)+items[k];any=1;ftxt('+'+items[k]+' '+EL[e].n+' SHARD',P.x,P.y-30-Math.random()*8,EL[e].c);continue;}
   if(k==='rune'){if(P.runes>=6){P.inv.gold+=20;toast('RUNE TURNED TO GOLD','#ffd23f');continue;}P.runes+=items[k];P.pend+=items[k];rederive();toast('ANCIENT RUNE! +2 MAX HP + A FREE PERK','#c77dff');continue;}
   any=1;P.inv[k]=(P.inv[k]||0)+items[k];ftxt('+'+items[k]+' '+k.toUpperCase(),P.x,P.y-30-Math.random()*8,'#fff6c8');}if(any)snd('pick');if(xp)gainXp(xp);}
@@ -661,10 +666,10 @@ function interact(){if(P.dead)return;const it=interactTarget();if(!it)return;
   if(it.o===42){const k=it.tx+','+it.ty;P.shr=P.shr||{};if(P.shr[k]===WORLD.day){toast('THE SHRINE IS SILENT UNTIL TOMORROW','#8f97c9');return;}P.shr[k]=WORLD.day;P.hp=P.mhp;P.ep=P.mep;P.hasteT=900;P.arm=Math.max(P.arm,P.marm+2);boomFx('light',P.x,P.y-10,30,P.m,true);snd('heal');banner('SHRINE BLESSING','HEALED · FASTER · +2 ARMOR','#7dfcd6');return;}
   if(it.o===22){const D=genDungeon(P.m);enterDun(dunId(D.tx,D.ty,D.f+1));qProg('floor');return;}
   if(it.o===11){P.m='o';if(P.ret){P.x=P.ret[0];P.y=P.ret[1];}else{P.x=TSP[0];P.y=TSP[1];}snd('portal');G.flash=.6;G.cv=null;return;}
-  if(it.o===10){if(isHost()){const gv=openChest(P.m,it.tx,it.ty);if(gv)give(gv);}else sendHost({t:'ch',m:P.m,tx:it.tx,ty:it.ty});snd('ok');return;}
+  if(it.o===10){const ck=P.m+':'+it.tx+','+it.ty;P.och=P.och||{};if(P.och[ck]){toast('YOU ALREADY LOOTED THIS CHEST','#aab2e0');return;}P.och[ck]=1;const ks=Object.keys(P.och);if(ks.length>4000)delete P.och[ks[0]];if(isHost()){const gv=openChest(P.m,it.tx,it.ty);if(gv)give(gv);}else sendHost({t:'ch',m:P.m,tx:it.tx,ty:it.ty});snd('ok');return;}
   if(it.o===8||it.o===21){P.spawn=[it.tx*TS+8,it.ty*TS+30];const n=P.inv.meat;if(it.o===8&&n>0){P.inv.meat=0;P.inv.cooked+=n;toast('COOKED '+n+' MEAT','#ff8a3d');snd('craft');qProg('cook',n);}else toast((it.o===8?'CAMPFIRE':'TENT')+' SET AS RESPAWN','#ffd23f');P.hp=Math.min(P.mhp,P.hp+1);return;}
   if(it.o===4){if(isHost()){const gv=harvest(P.m,it.tx,it.ty,P.gath);if(gv)give(gv);}else sendHost({t:'hv',m:P.m,tx:it.tx,ty:it.ty,g:P.gath});}}
-function openChest(m,tx,ty){if(tileO(m,tx,ty)!==10)return null;setObj(m,tx,ty,13);netMod(m,tx,ty,13);const D=m[0]==='d'?genDungeon(m):null,boss=D&&tx>=D.boss.x&&tx<D.boss.x+D.boss.w&&ty>=D.boss.y&&ty<D.boss.y+D.boss.h,f=D?D.f:1;
+function openChest(m,tx,ty){if(tileO(m,tx,ty)!==10)return null;const D=m[0]==='d'?genDungeon(m):null,boss=D&&tx>=D.boss.x&&tx<D.boss.x+D.boss.w&&ty>=D.boss.y&&ty<D.boss.y+D.boss.h,f=D?D.f:1;
   const gv={crystal:1+(Math.random()*3|0)+f,gold:3+(Math.random()*5|0)+f*2,potion:Math.random()<.4?1:0};if(Math.random()<(boss?1:.3))gv.gear=rollGear(diffAt(m,tx*TS,ty*TS),boss);
   if(boss){gv.crystal+=4+f;gv.gold+=12+f*3;gv.potion+=1;if(Math.random()<.35)gv.rune=1;}burst(tx*TS+8,ty*TS+8,m,['#ffd23f','#fff6c8','#fff'],24,2,1);return gv;}
 function eat(){const order=['cooked','meat','berry'],v={cooked:45,meat:18,berry:12};for(const k of order)if(P.inv[k]>0){if(P.food>=98){toast('YOU ARE FULL','#aab2e0');return;}P.inv[k]--;P.food=Math.min(100,P.food+v[k]);if(k==='cooked')P.hp=Math.min(P.mhp,P.hp+1);snd('eat');ftxt('+'+v[k]+' FOOD',P.x,P.y-28,'#ff8a3d');return;}toast('NO FOOD! PICK BERRIES OR HUNT','#ff8a3d');}
@@ -718,7 +723,7 @@ function avgLv(){const a=allPlayers();let s=0;a.forEach(function(p){s+=p.lv||1;}
 function diffAt(m,X,Y){let k;if(m==='o')k=1+Math.hypot(X,Y)/TS/120;else{const D=genDungeon(m),dd=Math.hypot(D.tx,D.ty);k=(D.tx===9999?5:dd<20?1:1.25+dd/140)*(1+.5*(D.f-1))*Math.pow(1.06,D.f-1);}return k*(1+.06*(avgLv()-1));}
 function monLv(m,X,Y){let l;if(m==='o')l=1+Math.floor(Math.hypot(X,Y)/TS/10);else{const D=genDungeon(m);if(D.tx===9999)l=100+(D.f-1)*6;else l=2+Math.floor(Math.hypot(D.tx,D.ty)/10)+(D.f-1)*4;}return l+Math.floor(avgLv()*.4);}
 function lvHp(b,lv){return Math.round(b*(1+(lv-1)*.12)*Math.pow(1.022,lv-1));}
-const MFR={slime:'nature',bat:'wind',wolf:'earth',skel:'dark',wraith:'dark',spider:'nature',imp:'fire',fwolf:'water',mummy:'light',bog:'nature',magma:'fire'};
+const MFR={fknight:'earth',farcher:'wind',fmage:'storm',fpriest:'light',slime:'nature',bat:'wind',wolf:'earth',skel:'dark',wraith:'dark',spider:'nature',imp:'fire',fwolf:'water',mummy:'light',bog:'nature',magma:'fire'};
 const MEFF={wolf:'kb',fwolf:'kb',golem:'stun',mummy:'stun',spider:'pois',bog:'pois',brood:'pois',lich:'pois',slimeking:'kb',ember:'kb',magma:'kb',imp:0,skel:0};
 function mHit(q,p,plus){const pl=p.lv||1,dl=Math.max(0,(q.lv||1)-pl),d=Math.max(1,Math.round((q.dmg+(plus||0))*(1+dl*.06))),dd=Math.hypot(p.x-q.x,p.y-q.y)||1;hitPlayer(p,d,MEFF[q.type]||0,(p.x-q.x)/dd,(p.y-q.y)/dd);}
 function spawnMon(type,m,X,Y){const d=MT[type],k=diffAt(m,X,Y),lv=monLv(m,X,Y)+(d.boss?3:0),q={id:MONID++,type:type,m:m,x:X,y:Y,r:d.r,lv:lv,hp:lvHp(d.hp,lv),mhp:lvHp(d.hp,lv),dmg:d.dmg+Math.floor(lv/15),k:k,cd:40,sc:60+Math.random()*60,wt:0,wx:0,wy:0,slow:0,fl:0,kx:0,ky:0,f:0,a:(Math.random()*100)|0,tel:0,lg:0,jump:0,ch:0,air:0,burn:0,pois:0,frz:0,curse:0};MON.push(q);return q;}
@@ -743,7 +748,7 @@ function spawnTick(){const pls=allPlayers();
     for(let tr=0;tr<6;tr++){const a=Math.random()*6.28,d=rnd(190,260),X=p.x+Math.cos(a)*d,Y=p.y+Math.sin(a)*d,tx=Math.floor(X/TS),ty=Math.floor(Y/TS);if(inTownT(tx,ty,5)||blocked('o',X,Y,6,false))continue;
       if(pls.some(function(o){return o.m==='o'&&Math.hypot(o.x-X,o.y-Y)<170;}))continue;const g=tileG('o',tx,ty),nt=night(),r=Math.random();
       const type=g===10?(r<.6?'fwolf':nt?'wraith':'bat'):g===11?(r<.55?'mummy':nt?'skel':'spider'):g===12?(r<.6?'bog':nt?'wraith':'spider'):g===13?(r<.55?'magma':r<.8?'imp':'wraith'):g===5?(nt||r<.4?'wraith':r<.7?'imp':'bat'):g===3?(r<.5?'wolf':nt?(r<.75?'spider':'skel'):'slime'):g===4?(nt?'skel':'bat'):(nt?(r<.4?'skel':r<.7?'wolf':r<.85?'spider':'bat'):'slime');spawnMon(type,'o',X,Y);if(type==='slime'&&Math.random()<.5)spawnMon('slime','o',X+10,Y+6);break;}}
-  else if(!DPOP[p.m]){DPOP[p.m]=1;const D=genDungeon(p.m),md=modsOf(p.m),pool=D.f>=2?['skel','bat','slime','skel','wraith','spider','imp','spider']:['skel','bat','slime','skel','wraith','skel'];
+  else if(!DPOP[p.m]){DPOP[p.m]=1;const D=genDungeon(p.m),md=modsOf(p.m),pool=(D.f>=2?['skel','bat','slime','skel','wraith','spider','imp','spider']:['skel','bat','slime','skel','wraith','skel']).concat(D.f>=3||p.m.indexOf('9999')>=0?['fknight','farcher','fmage','fpriest'].concat(D.f>=6?['fknight','farcher','fmage','fpriest']:[]):[]);
     DUNT[p.m]={t:(180+Math.min(8,D.f)*20)*60,b:md.bossDead?2:0};
     D.rooms.forEach(function(q){if(q===D.st)return;if(q===D.boss)return;
       const n=3+(Math.random()*3|0)+Math.min(3,D.f-1);for(let i=0;i<n;i++){const X=(q.x+1.5+Math.random()*(q.w-3))*TS,Y=(q.y+1.5+Math.random()*(q.h-3))*TS+8;const t=pool[Math.random()*pool.length|0];if(!blocked(p.m,X,Y,6,false))spawnMon(t,p.m,X,Y);}});}});}
@@ -797,8 +802,9 @@ function updMon(){const pls=allPlayers();
       else if(d.shoot&&dd<60)moveE(q,-dx/dd*sp,-dy/dd*sp,d.fly);
       else if(d.shoot&&dd<110){if(q.a%120<60)moveE(q,-dy/dd*sp*.6,dx/dd*sp*.6,d.fly);}
       else if(dd>q.r+6){let wx2=dx/dd,wy2=dy/dd;if(q.type==='bat'||q.type==='spider'){wx2+=Math.sin(q.a/7)*.9;wy2+=Math.cos(q.a/9)*.9;}const hop=d.hop?((q.a%40)<22?1.6:0):1;moveE(q,wx2*sp*hop,wy2*sp*hop,d.fly);}
+      if(d.heal&&q.a%180===0){let hh=0;MON.forEach(function(z){if(z!==q&&z.m===q.m&&z.hp>0&&z.hp<z.mhp&&Math.hypot(z.x-q.x,z.y-q.y)<80){z.hp=Math.min(z.mhp,z.hp+Math.round(z.mhp*.15));hh=1;burst(z.x,z.y-10,z.m,['#ffd23f','#fff'],8,1.2,1);}});if(hh)burst(q.x,q.y-14,q.m,['#ffd23f','#fff6c8'],12,1.6,1);}
       if(dd<q.r+9&&q.cd<=0){q.cd=55;mHit(q,tg);}
-      if(d.shoot&&dd<150&&q.sc<=0){q.sc=q.m==='o'?140:100;const ang=Math.atan2(dy-4,dx),l=[];if(d.shoot===3){for(let i=-1;i<=1;i++)l.push(ebul(q,ang+i*.25,1.7,1));}else if(d.shoot===2){l.push(ebul(q,ang-.1,2,1,'efire'));l.push(ebul(q,ang+.1,2,1,'efire'));}else l.push(ebul(q,ang,2.1,1));ebFx(l,q.m);snd('eshot');}}
+      if(d.shoot&&dd<150&&q.sc<=0){q.sc=q.m==='o'?140:100;const ang=Math.atan2(dy-4,dx),l=[];if(d.shoot===4){l.push(ebul(q,ang,3.4,1));q.sc=q.m==='o'?110:80;}else if(d.shoot===3){for(let i=-1;i<=1;i++)l.push(ebul(q,ang+i*.25,1.7,1));}else if(d.shoot===2){l.push(ebul(q,ang-.1,2,1,'efire'));l.push(ebul(q,ang+.1,2,1,'efire'));}else l.push(ebul(q,ang,2.1,1));ebFx(l,q.m);snd('eshot');}}
     else{if(q.wt<=0){q.wt=60+Math.random()*90;const a=Math.random()*6.28;q.wx=Math.random()<.4?0:Math.cos(a);q.wy=Math.random()<.4?0:Math.sin(a);}q.wt--;
       if(q.wx||q.wy){if(q.m==='o'&&inTownP(q.x+q.wx*20,q.y+q.wy*20,2)){q.wx=-q.wx;q.wy=-q.wy;}moveE(q,q.wx*sp*.5,q.wy*sp*.5,d.fly);q.f=q.wx<0?1:0;}}});
   MON=MON.filter(function(q){return !q.gone&&q.hp>0;});}
@@ -807,13 +813,13 @@ function num(q,v,crit,el,wk){const n={x:Math.round(q.x+rnd(-5,5)),y:Math.round(q
 function showNum(n){const c=n.c?'#ffd23f':n.e&&EL[n.e]?EL[n.e].c:'#fff';ftxt(String(n.v)+(n.c?'!':''),n.x,n.y,c,n.m,n.c||n.w>0);if(n.w>0&&Math.random()<.5)ftxt('WEAK!',n.x,n.y-9,'#ffd23f',n.m);else if(n.w<0&&Math.random()<.4)ftxt('RESIST',n.x,n.y-9,'#8f8ab8',n.m);}
 function healOwner(o,n){if(o===NET.id||o==null){if(P.hp<P.mhp&&!P.dead){P.hp=Math.min(P.mhp,P.hp+n);ftxt('+'+n,P.x,P.y-26,'#c77dff');}}else if(PL[o])sendTo(o,{t:'give',it:{},hp:n});}
 function dmgMon(q,dmg,owner,kx,ky,eff,crit,el,ls,dot){if(q.hp<=0)return;const d=MT[q.type];let wk=0;{const ow=owner===NET.id||owner==null?P:PL[owner],ol=ow?ow.lv||1:P.lv;if((q.lv||1)>ol)dmg*=Math.max(.25,1-.035*((q.lv||1)-ol));}
-  if(el&&!dot){if(WEAK[q.type]===el){dmg*=1.5;wk=1;}else if(RESI[q.type]===el){dmg*=.5;wk=-1;}}if(q.curse>0)dmg*=1.4;dmg=Math.max(1,Math.round(dmg));
+  if(el&&!dot){if(WEAK[q.type]===el){dmg*=1.5;wk=1;}else if(RESI[q.type]===el){dmg*=.5;wk=-1;}}if(q.curse>0)dmg*=1.4;if(d.arm)dmg*=1-d.arm;dmg=Math.max(1,Math.round(dmg));
   q.hp-=dmg;q.fl=6;if(!d.boss&&!dot){q.kx=(kx||0)*1.8;q.ky=(ky||0)*1.8;}num(q,dmg,crit,el,wk);
   if(eff&&!dot){const bs=d.boss?.3:1;if(eff==='doom'){q.curse=Math.max(q.curse||0,300);if(!(q.doom>0)){q.doom=90;q.dd=Math.round(dmg*5);q.do=owner;}}else if(eff==='burn'){q.burn=180;q.bd=Math.max(1,Math.round(dmg*.15));q.bo=owner;}else if(eff==='poison'){q.pois=240;q.pd=Math.max(1,Math.round(dmg*.2));q.po=owner;}
     else if(eff==='slow'||eff==='frost')q.slow=150;else if(eff==='freeze')q.frz=Math.max(q.frz||0,Math.round(80*bs));else if(eff==='stun'||eff==='root')q.frz=Math.max(q.frz||0,Math.round(45*bs));else if(eff==='curse')q.curse=300;}
   if(ls&&Math.random()<.35)healOwner(owner,1);
   if(q.hp<=0){burst(q.x,q.y-8,q.m,d.boss?['#ffd23f','#c77dff','#fff']:['#fff','#c9c6e6',q.type==='slime'?'#5fd35f':'#8f8ab8'],d.boss?70:16,d.boss?3.2:1.9,1);netFx({k:'die',x:q.x,y:q.y,m:q.m,b:d.boss?1:0});snd('die');
-    const loot={};if(!d.boss&&Math.random()<.035){const fe=Math.random()<.65&&MFR[q.type]?MFR[q.type]:pick(ELS);loot['f_'+fe]=1;}(d.loot||[]).forEach(function(l){if(Math.random()<l[1])loot[l[0]]=(loot[l[0]]||0)+1;});if(Math.random()<.18)loot.gold=1+(Math.random()*2|0);if(Math.random()<.02*(q.k||1))loot.gear=rollGear(q.k||1);const xp=Math.round(d.xp*(1+(q.lv||1)*.12));
+    const loot={};if(!d.boss&&q.m!=='o'){const df=q.m.indexOf('9999')>=0?12:genDungeon(q.m).f;if(df>=2&&Math.random()<Math.min(.16,.015*df+(d.cls?.04:0))){const fe=MFR[q.type]&&Math.random()<.8?MFR[q.type]:pick(ELS);loot['f_'+fe]=1;}}if(d.cls&&Math.random()<.15)loot['em_'+d.cls]=1;(d.loot||[]).forEach(function(l){if(Math.random()<l[1])loot[l[0]]=(loot[l[0]]||0)+1;});if(Math.random()<.18)loot.gold=1+(Math.random()*2|0);if(Math.random()<.02*(q.k||1))loot.gear=rollGear(q.k||1);const xp=Math.round(d.xp*(1+(q.lv||1)*.12));
     if(d.boss){let msg=d.name+' DEFEATED!';if(q.m!=='o'){modsOf(q.m).bossDead=1;netMod(q.m,'bossDead',0,1);const D=genDungeon(q.m);setObj(q.m,D.boss.cx,D.boss.cy+1,22);netMod(q.m,D.boss.cx,D.boss.cy+1,22);msg+=' STAIRS OPENED!';}
       allPlayers().forEach(function(p){if(p.m===q.m){const lv=q.lv||1,gv={crystal:5,gold:15,potion:q.m==='o'?1:0,gear:rollGear((q.k||1)+.6,1,lv)};gv['f_'+pick(ELS)]=1+Math.floor(lv/20);gv['f_'+pick(ELS)]=(gv['f_'+pick(ELS)]||0)+1;if(lv>=20)gv.essence=1+Math.floor((lv-20)/20);if(lv>=30&&Math.random()<.15+(lv-30)*.005)gv.tome=1;if(lv>=40&&Math.random()<.35)gv.gear2=rollGear((q.k||1)+1,1,lv);if(p===P){give(gv,xp);toast(msg,'#ffd23f');qProg('boss');P.kills++;}else sendTo(p.id,{t:'give',it:gv,xp:xp,msg:msg,boss:1});}});}
     else if(owner===NET.id||owner==null){give(loot,xp);vampHeal();qProg('kill');P.kills++;}else sendTo(owner,{t:'give',it:loot,xp:xp,kill:1});}}
@@ -1127,7 +1133,7 @@ const STORY=['LONG AGO THE EIGHT ELEMENTS KEPT THE WILDS IN BALANCE.','ONE NIGHT
 const TIPS=['TIP: TO EVOLVE A SPELL, MASTER IT AND FIND ITS ELEMENT MASTER. THEY HIDE IN THE FORESTS OF THE WILDS.','TIP: THE ABYSS GATE NORTH OF HAVEN OPENS ONLY FOR LEVEL 100 HEROES.','TIP: EACH LEVEL GIVES 2 STAT POINTS AND 1 SKILL POINT. OPEN THE BAG!','TIP: MONSTERS HAVE ELEMENT WEAKNESSES. FIRE BURNS SLIMES, LIGHT HURTS THE UNDEAD.','TIP: BLOOD MOONS SUMMON BOSSES. DUNGEON RIFTS APPEAR EACH NEW DAY.','TIP: A CAMPFIRE OR TENT SETS YOUR RESPAWN POINT.'];
 function ess(c,up){if(up>=10)c.essence=1+Math.floor((up-10)/2);return c;}
 function forgeT(){return clamp(Math.ceil(P.lv/4),1,5);}
-const COSTM=2,CMK={gold:1,crystal:1,stone:1,wood:1,meat:1};function offers(id){const o=offers0(id);o.forEach(function(q){if(q.c&&!q.raw)for(const k in q.c)if(CMK[k])q.c[k]=Math.ceil(q.c[k]*COSTM);});return o;}
+const COSTM=2,CMK={gold:1,crystal:1,stone:1,wood:1,meat:1};function costM(){return COSTM*(1+Math.max(0,P.lv-1)*.025)*(1+(P.wpn&&P.wpn.up||0)*.02);}function offers(id){const o=offers0(id),cm=costM();o.forEach(function(q){if(q.c&&!q.raw)for(const k in q.c)if(CMK[k])q.c[k]=Math.ceil(q.c[k]*cm);});return o;}
 function offers0(id){const o=[],w=P.wpn,a=P.armr;
   if(id==='smith'){o.push(w.up<20?{n:'UPGRADE WEAPON',d:gname(w)+' > +'+(w.up+1),c:ess({crystal:3+2*w.up+w.t,gold:6+5*w.up},w.up),f:function(){w.up++;rederive();toast(gname(w)+'!','#ffd23f');boomFx('fire',P.x,P.y-10,16,P.m,false);}}:{n:'WEAPON MAXED',d:gname(w)+' (+20)',dis:1});
     o.push(a.up<20?{n:'UPGRADE ARMOR',d:gname(a)+' > +'+(a.up+1),c:ess({stone:4+3*a.up,gold:5+4*a.up},a.up),f:function(){a.up++;rederive();P.arm=P.marm;toast(gname(a)+'!','#c9c6e6');}}:{n:'ARMOR MAXED',d:gname(a)+' (+20)',dis:1});
@@ -1152,7 +1158,7 @@ function offers0(id){const o=[],w=P.wpn,a=P.armr;
     o.push({n:'RIFT WARP',d:'OPEN A RIFT AND JUMP TO IT',c:{gold:60,crystal:4},f:function(){if(isHost()){const r=spawnRift(P);if(r)riftWarp(r);}else sendHost({t:'rift',w:1});}});
     o.push({n:'MASTER RUMOR',d:'WHERE HIDES AN ELEMENT MASTER?',c:{gold:40},f:function(){const n=nearMaster();if(!n){toast('YOU HAVE MET EVERY MASTER','#c77dff');return;}const dx=n.px-P.x,dy=n.py-P.y,dir=(dy<-Math.abs(dx)/2?'NORTH':dy>Math.abs(dx)/2?'SOUTH':'')+(dx>Math.abs(dy)/2?'EAST':dx<-Math.abs(dy)/2?'WEST':'');talkLines('rift',['THE '+EL[n.el].n+' MASTER '+n.n+'...','HIDES ABOUT '+Math.round(Math.hypot(dx,dy)/TS)+' STEPS TO THE '+dir+'.']);}});
     o.push({n:'DEPTH RECORD',d:'DEEPEST FLOOR: '+(P.deep||0),dis:1,f:function(){}});}
-  else if(id==='bank'){const k=(P.gcap-20)/5;o.push(P.gcap<40?{n:'EXPAND BAG +5',d:'BAG '+P.gcap+' > '+(P.gcap+5)+' SLOTS',c:{gold:40+40*k,crystal:4+4*k},f:function(){P.gcap+=5;toast('BAG NOW HOLDS '+P.gcap,'#ffd23f');}}:{n:'BAG MAXED',d:'40 SLOTS',dis:1});
+  else if(id==='bank'){const k=(P.gcap-20)/5;o.push(P.gcap<60?{n:'EXPAND BAG +5',d:'BAG '+P.gcap+' > '+(P.gcap+5)+' SLOTS',c:{gold:Math.round(80*Math.pow(k+1,1.6)),crystal:6+6*k},f:function(){P.gcap+=5;toast('BAG NOW HOLDS '+P.gcap,'#ffd23f');}}:{n:'BAG MAXED',d:'60 SLOTS',dis:1});
     o.push({n:'BUY 5 CRYSTAL',d:'5 GOLD EACH',c:{gold:25},f:function(){P.inv.crystal+=5;}});o.push({n:'BUY 20 STONE',d:'FOR ARMOR UPGRADES',c:{gold:12},f:function(){P.inv.stone+=20;}});o.push({n:'BUY 20 WOOD',d:'FOR BUILDING',c:{gold:10},f:function(){P.inv.wood+=20;}});}
   else if(id==='train'){const t=P.trn||0;o.push(t<10?{n:'TRAIN SKILL',d:'+1 SKILL POINT ('+t+'/10)',c:{gold:60+30*t,crystal:10+5*t},f:function(){P.trn=t+1;P.skp++;snd('lvl');toast('+1 SKILL POINT','#ffd23f');}}:{n:'SKILL TRAINING DONE',d:'10/10',dis:1});
     const u=P.trs||0;o.push(u<10?{n:'TRAIN BODY',d:'+2 STAT POINTS ('+u+'/10)',c:{gold:50+25*u,meat:3+u},f:function(){P.trs=u+1;P.spts+=2;snd('lvl');toast('+2 STAT POINTS','#ffd23f');}}:{n:'BODY TRAINING DONE',d:'10/10',dis:1});
@@ -1263,7 +1269,7 @@ function drawObj(o,X,Y,tx,ty){const wob=G.wob&&G.wob.t>0&&G.wob.tx===tx&&G.wob.t
     else{x.fillStyle='#2a3a1a';x.fillRect(X+4,Y+5,8,6);x.fillStyle='#5fd35f';x.fillRect(X+6,Y+7,4,2);if(up&&G.gt%3===0&&G.mode==='play')G.parts.push({x:X+G.camx+8+rnd(-4,4),y:Y+G.camy+8,m:P.m,vx:rnd(-.3,.3),vy:-rnd(.4,.9),l:26,c:'#7fe05a',g:0,add:1,s:2});}}else if(o===32)d(S.spine,1);else if(o===33)d(S.icer,1);else if(o===34)d(S.cactus,1);else if(o===36)d(S.shroom,1);else if(o===37)d(S.obsid,1);
   else if(o===38){const t=G.gt/8;x.fillStyle='#1a1418';x.fillRect(X+2,Y+5,12,8);x.fillStyle=(G.gt>>3)&1?'#ff5a2a':'#ff7a3a';x.fillRect(X+4,Y+7,8,4);x.fillStyle='#ffd23f';x.fillRect(X+6+Math.round(Math.sin(t)),Y+8,3,2);if(G.mode==='play'&&G.gt%9===0)G.parts.push({x:X+G.camx+8+rnd(-3,3),y:Y+G.camy+6,m:P.m,vx:rnd(-.2,.2),vy:-.5,l:24,c:Math.random()<.5?'#ff5a2a':'#ffd23f',g:0,add:1});}
   else if(o===39){x.fillStyle='#3a5a2a';[2,5,8,11,13].forEach(function(q,i){const h=8+((hash(tx,ty,i)*6)|0),sw=Math.round(Math.sin(G.gt/30+i)*1);x.fillRect(X+q+sw,Y+TS-h,1,h);if(i&1){x.fillStyle='#7a5a2a';x.fillRect(X+q+sw,Y+TS-h-2,2,3);x.fillStyle='#3a5a2a';}});}else if(o===12)d(S.bush0,1);
-  else if(o===10)d(S.chest,1);else if(o===13)d(S.chest0,1);else if(o===17)d(S.stump,-2);else if(o===18)d(S.lantern,0);else if(o===9)d(S.wall,1);else if(o===21)d(S.tent,1);else if(o===15)d(S.bones,-3);
+  else if(o===10)d(P.och&&P.och[P.m+':'+tx+','+ty]?S.chest0:S.chest,1);else if(o===13)d(S.chest0,1);else if(o===17)d(S.stump,-2);else if(o===18)d(S.lantern,0);else if(o===9)d(S.wall,1);else if(o===21)d(S.tent,1);else if(o===15)d(S.bones,-3);
   else if(o===23)d(S.twall,1);else if(o===25){d(S.lamp,0);if(G.mode==='play'&&G.gt%10===0&&darkness()>.2)G.parts.push({x:X+G.camx+8,y:Y+G.camy-14,m:P.m,vx:rnd(-.1,.1),vy:-.2,l:14,c:'#ffd23f',g:0,add:1});}
   else if(o===26){x.drawImage(S.fount,Math.round(bx-24),Math.round(by-34));const t=G.gt;x.fillStyle='#bff6ff';for(let i=0;i<4;i++){const ph=((t+i*9)%36)/36,dx=(i<2?-1:1)*(4+ph*8),dy=-22+ph*ph*20-ph*8;x.fillRect(Math.round(bx+dx),Math.round(by+dy),1,2);}
     x.fillStyle='rgba(255,255,255,'+(.4+Math.sin(t/8)*.2)+')';x.fillRect(Math.round(bx-1),Math.round(by-28-(t>>3)%3),2,3);}
@@ -1626,7 +1632,7 @@ function loop(t){requestAnimationFrame(loop);NET.lastLoop=performance.now();cons
   acc+=dt;let n=0;while(acc>=DT&&n<4){acc-=DT;step();n++;for(const q in KP)delete KP[q];}if(n===4)acc=0;draw();}
 (document.fonts&&document.fonts.load?document.fonts.load("8px 'Press Start 2P'"):Promise.resolve()).catch(function(){}).then(function(){requestAnimationFrame(loop);});
 ownerCheck();
-window.__rw={aimDir:aimDir,wevolve:wevolve,primary:primary,G:G,get P(){return P;},PL:PL,MS:MS,get MON(){return MON;},NET:NET,WORLD:function(){return WORLD;},tileO:tileO,tileG:tileG,setObj:setObj,spawnMon:spawnMon,genDungeon:genDungeon,step:step,loadAll:loadAll,newWorld:newWorld,derive:derive,rollPerks:rollPerks,pickPerk:pickPerk,
+window.__rw={dmgMon:dmgMon,dunId:dunId,give:give,interact:typeof interact!=="undefined"?interact:null,openChest:openChest,aimDir:aimDir,wevolve:wevolve,primary:primary,G:G,get P(){return P;},PL:PL,MS:MS,get MON(){return MON;},NET:NET,WORLD:function(){return WORLD;},tileO:tileO,tileG:tileG,setObj:setObj,spawnMon:spawnMon,genDungeon:genDungeon,step:step,loadAll:loadAll,newWorld:newWorld,derive:derive,rollPerks:rollPerks,pickPerk:pickPerk,
   gainXp:function(n){gainXp(n);},setHero:setHero,enterDun:enterDun,dunId:dunId,guestLost:guestLost,castSlot:castSlot,doSpell:doSpell,SPELL:SPELL,learn:learn,addGear:addGear,equip:equip,NPCS:NPCS,talk:talk,offers:offers,openShop:openShop,doOffer:doOffer,
   csEnd:csEnd,ctlEditStart:ctlEditStart,ctlEditEnd:ctlEditEnd,spawnRift:spawnRift,rollGear:rollGear,addStat:addStat,slotSet:slotSet,interact:interact,hitShape:hitShape,titleGo:titleGo,SP:SP,evolve:evolve,biomeAt:biomeAt,DUNT:DUNT,dunFoes:dunFoes,netMain:netMain,startGame:startGame,ONL:ONL,closeAll:closeAll,masters:masters,wxNow:wxNow,structAt:structAt,monLv:monLv,need:need,get OWNER(){return OWNER;},setOwner:function(v){OWNER=v;OWNP=false;darkLock();}};
 })();
