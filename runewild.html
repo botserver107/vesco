@@ -460,6 +460,10 @@ const EVO={fire0:{n:'GREAT FIREBALL',x:{ex:42,sp:4.2}},fire1:{n:'DRAGON BREATH',
  nature0:{n:'BRAMBLE STORM',x:{n2:7,spr:.12}},nature1:{n:'STRANGLEROOT',x:{r:58}},nature2:{n:'LIFEBLOOM',x:{}},nature3:{n:'PLAGUE BLOOM',x:{r:86}}};
 const EVOC={},MASTN=30;function SP(id){const b=SPELL[id];if(!b||!P.evo||!P.evo[id])return b;return EVOC[id]||(EVOC[id]=Object.assign({},b,{d:Math.round(b.d*1.5),cd:Math.round(b.cd*.85),evo:1},EVO[id].x,{n:EVO[id].n}));}
 function evoLv(s){return s.lv+6;}
+const WMN=400,WEVL=30,CEVO={mage:{n:'INFERNO STAFF',d:'BOLTS EXPLODE IN FIRE'},knight:{n:'TITAN BLADE',d:'WIDER SWING · EVERY 3RD HIT SENDS A STUN QUAKE'},ranger:{n:'TEMPEST BOW',d:'+1 ARROW · ARROWS PIERCE 2 MORE'},cleric:{n:'DAWN SCEPTER',d:'BOLTS SPLIT ON HIT · HEALS YOU'}};
+function wevoCost(){const c={gold:900,essence:6};c['f_'+CLS[P.cls].el]=25;return c;}
+function wevolve(){if(P.wevo)return;const why=(P.wm||0)<WMN?'ATTACK '+(WMN-(P.wm||0))+' MORE TIMES':P.lv<WEVL?'NEEDS LEVEL '+WEVL:P.skp<1?'NEEDS 1 SKILL POINT':'';if(why){toast(why,'#aab2e0');return false;}
+  P.skp--;P.wevo=1;const e=CLS[P.cls].el;snd('lvl');G.flash=.5;G.flashC=EL[e].c;banner(CEVO[P.cls].n,'YOUR WEAPON EVOLVED!',EL[e].c);burst(P.x,P.y-10,P.m,[EL[e].c,EL[e].c2,'#fff'],60,3,1);saveAll();}
 function darkLock(){if(OWNER||!P||!P.slots)return;P.slots=P.slots.map(function(id){return id&&SPELL[id]&&SPELL[id].el==='dark'?null:id;});}
 function ownerCheck(){let ses=null;try{ses=JSON.parse(localStorage.getItem('vesc_owner')||'null');}catch(_){}const done=function(ok){OWNER=!!ok;OWNP=false;darkLock();};if(!ses||!ses.access_token){done(false);return;}
   const usr=function(t){return fetch(SBU+'/auth/v1/user',{headers:{apikey:SBK,Authorization:'Bearer '+t}}).then(function(r){return r.ok;});};
@@ -519,7 +523,7 @@ const PL={};let MON=[],MONID=1;const MS={};const DPOP={};
 /* ================= save ================= */
 const SK='rw2_';
 function saveAll(){try{if(isHost()){const mods={};for(const k in WORLD.mods)if(k[0]!=='d')mods[k]=WORLD.mods[k];localStorage.setItem(SK+(NET.main?'mainw':'world'),JSON.stringify({seed:WORLD.seed,mods:mods,tod:WORLD.tod,day:WORLD.day}));}
-  const pd={lv:P.lv,xp:P.xp,inv:P.inv,perks:P.perks,runes:P.runes,pend:P.pend,hp:P.hp,food:P.food,quest:P.quest,deep:P.deep,kills:P.kills,st:P.st,spts:P.spts,skp:P.skp,els:P.els,learn:P.learn,slots:P.slots,wpn:P.wpn,armr:P.armr,gear:P.gear,met:P.met,intro:P.intro,mast:P.mast,evo:P.evo,gcap:P.gcap,trn:P.trn||0,trs:P.trs||0,v:3};
+  const pd={lv:P.lv,xp:P.xp,inv:P.inv,perks:P.perks,runes:P.runes,pend:P.pend,hp:P.hp,food:P.food,quest:P.quest,deep:P.deep,kills:P.kills,st:P.st,spts:P.spts,skp:P.skp,els:P.els,learn:P.learn,slots:P.slots,wpn:P.wpn,armr:P.armr,gear:P.gear,met:P.met,intro:P.intro,mast:P.mast,evo:P.evo,gcap:P.gcap,trn:P.trn||0,trs:P.trs||0,wm:P.wm||0,wevo:P.wevo||0,v:3};
   if(isHost()&&!NET.main){pd.x=P.x;pd.y=P.y;pd.m=P.m;pd.spawn=P.spawn;pd.ret=P.ret;}
   localStorage.setItem(SK+'player',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(SK+'player')||'{}'),pd)));}catch(_){}}
 function loadAll(){let w=null,p=null;try{w=JSON.parse(localStorage.getItem(SK+'world')||'null');p=JSON.parse(localStorage.getItem(SK+'player')||'null');}catch(_){}
@@ -527,7 +531,7 @@ function loadAll(){let w=null,p=null;try{w=JSON.parse(localStorage.getItem(SK+'w
   const om=WORLD.mods.o;if(om)for(const k in om){const q=k.split(',');if(q.length===2&&inTownT(+q[0],+q[1],5))delete om[k];}
   P=newPlayer();
   if(p){P.lv=p.lv||1;P.xp=p.xp||0;P.inv=Object.assign(P.inv,p.inv||{});P.perks=p.perks||{};P.runes=p.runes||0;P.pend=p.pend||0;P.quest=p.quest||null;P.deep=p.deep||0;P.kills=p.kills||0;P.met=p.met||{};P.intro=p.intro||0;
-    if(p.v===3){P.st=Object.assign(P.st,p.st||{});P.spts=p.spts||0;P.skp=p.skp||0;P.els=p.els||[];P.learn=p.learn||{};P.slots=p.slots||[null,null,null,null];P.wpn=p.wpn||P.wpn;P.armr=p.armr||P.armr;P.gear=p.gear||[];P.mast=p.mast||{};P.evo=p.evo||{};P.gcap=p.gcap||20;P.trn=p.trn||0;P.trs=p.trs||0;}
+    if(p.v===3){P.st=Object.assign(P.st,p.st||{});P.spts=p.spts||0;P.skp=p.skp||0;P.els=p.els||[];P.learn=p.learn||{};P.slots=p.slots||[null,null,null,null];P.wpn=p.wpn||P.wpn;P.armr=p.armr||P.armr;P.gear=p.gear||[];P.mast=p.mast||{};P.evo=p.evo||{};P.gcap=p.gcap||20;P.trn=p.trn||0;P.trs=p.trs||0;P.wm=p.wm||0;P.wevo=p.wevo||0;}
     else{P.spts=(P.lv-1)*2;P.skp=P.lv-1;P.wpn.up=Math.min(10,(p.staff||1)-1);P.armr.up=Math.min(10,p.arml||0);P.intro=1;}
     fixMagic(P);derive(P);P.hp=clamp(p.hp||P.mhp,1,P.mhp);P.food=p.food==null?100:p.food;P.arm=P.marm;P.ep=P.mep;
     if(p.x!=null&&w){P.x=p.x;P.y=p.y;P.m=p.m||'o';P.spawn=p.spawn||null;P.ret=p.ret||null;}}
@@ -600,9 +604,11 @@ function melee(X,Y,a,r,arc,d,c,clr,ex){ex=ex||{};const f={k:'slash',x:Math.round
   if(clr)clearBul(P.m,X,Y,a,r+4,arc);areaHit({s:'a',x:Math.round(X),y:Math.round(Y),a:+a.toFixed(2),r:r,arc:+arc.toFixed(2)},d,c,ex.eff,ex.ls,ex.kb||1,ex.el,clr);}
 function primary(){const a=aimDir(),ang=Math.atan2(a[1],a[0]);P.aa=ang;P.f=a[0]<0?1:0;P.scd=Math.round(P.rate*(P.hasteT>0?.7:1));P.kick=3;const w=CLS[P.cls].wpn,el=P.wpn.el||'',pe=el&&Math.random()<.25,ox=P.x+Math.cos(ang)*10,oy=P.y-9+Math.sin(ang)*10;
   const ex={el:el||undefined,eff:pe?EFF0[el]:undefined,ls:el==='dark'&&pe?1:undefined,kb:el==='wind'?2.2:undefined,hom:(el==='light'||w==='holy')?1:undefined};
-  if(w==='sword'){P.swing=12;const d=rollDmg(7);melee(P.x,P.y-8,ang,26+3*(P.multi-1),2.1+.5*(P.multi-1),d[0],d[1],true,ex);snd('slash');return;}
-  const n=P.multi,list=[];for(let i=0;i<n;i++){const an=ang+(i-(n-1)/2)*.16,mul=((n%2)?i===(n-1)/2:i===0)?1:.6;
-    if(w==='bow')list.push(mkB('arrow',ox,oy,an,6.2,42,5*mul,Object.assign({pc:1},ex)));else if(w==='holy')list.push(mkB('holy',ox,oy,an,3.2,75,5*mul,ex));else list.push(mkB('bolt',ox,oy,an,4.4,55,4*mul,ex));}
+  P.wm=Math.min(9999,(P.wm||0)+1);if(P.wm===WMN&&!P.wevo)toast('WEAPON MASTERED · VISIT THE '+EL[CLS[P.cls].el].n+' MASTER','#ffd23f');
+  const EV=!!P.wevo,em=EV?1.5:1;if(EV){if(w==='staff'){ex.ex=20;ex.el=ex.el||'fire';if(!ex.eff&&Math.random()<.3)ex.eff='burn';}if(w==='holy'){ex.spl=3;ex.el=ex.el||'light';if(P.wm%5===0&&P.hp<P.mhp){P.hp++;ftxt('+1',P.x,P.y-26,'#7dfcd6');}}}
+  if(w==='sword'){P.swing=12;const d=rollDmg(7*em);melee(P.x,P.y-8,ang,26+3*(P.multi-1)+(EV?8:0),2.1+.5*(P.multi-1)+(EV?.6:0),d[0],d[1],true,ex);if(EV&&P.wm%3===0)shoot([mkB('bolt',ox,oy,ang,3.6,40,5,{el:'earth',eff:'stun',pc:3,sz:4})]);snd('slash');return;}
+  const n=P.multi+(EV&&w==='bow'?1:0),list=[];for(let i=0;i<n;i++){const an=ang+(i-(n-1)/2)*.16,mul=((n%2)?i===(n-1)/2:i===0)?1:.6;
+    if(w==='bow')list.push(mkB('arrow',ox,oy,an,6.2,42,5*mul*(EV?1.4:1),Object.assign({pc:EV?3:1},ex)));else if(w==='holy')list.push(mkB('holy',ox,oy,an,3.2,75,5*mul*em,ex));else list.push(mkB('bolt',ox,oy,an,4.4,55,4*mul*em,ex));}
   shoot(list);snd(w==='bow'?'bow':'shot');}
 function castSlot(i){if(P.dead)return;const id=P.slots[i];if(!id){if(!G.lockMsg){toast('EMPTY SLOT · LEARN SKILLS IN BAG','#aab2e0');G.lockMsg=60;}if(TOUCH){G.bag=true;G.tab=2;G.ssel=i;}return;}
   const s=SP(id);P.sp=i;if(s.el==='dark'&&!OWNER){P.slots[i]=null;toast('DARK MAGIC BELONGS TO VESC','#b05cff');return;}if(P.cds[i]>0)return;if(P.ep<manaC(s)){if(!G.lockMsg){toast('NOT ENOUGH ENERGY','#4d9fff');G.lockMsg=40;}return;}P.ep-=manaC(s);P.cds[i]=s.cd;P.mast[id]=Math.min(999,(P.mast[id]||0)+1);if(P.mast[id]===MASTN&&!P.evo[id])toast(s.n+' MASTERED · EVOLVE IN SKILLS','#ffd23f');doSpell(s);}
@@ -1152,6 +1158,8 @@ function offers0(id){const o=[],w=P.wpn,a=P.armr;
     SPD[e].forEach(function(s){const lr=!!P.learn[s.id],mm=P.mast[s.id]||0;if(P.evo[s.id]){o.push({n:EVO[s.id].n,d:'ALREADY EVOLVED',el:e,dis:1,f:function(){}});return;}
       const why=!lr?'LEARN '+s.n+' FIRST':mm<MASTN?'MASTERY '+mm+'/'+MASTN:P.lv<evoLv(s)?'NEEDS LEVEL '+evoLv(s):P.skp<1?'NEEDS 1 SKILL POINT':'';
       o.push({n:'EVOLVE '+s.n,d:why||('BECOMES '+EVO[s.id].n),c:evoCost(s),el:e,dis:!!why,f:function(){evolve(s.id);}});});
+    if(e===CLS[P.cls].el){const cv=CEVO[P.cls],wm=P.wm||0;if(P.wevo)o.push({n:cv.n,d:'WEAPON ALREADY EVOLVED',el:e,dis:1,f:function(){}});else{const why=wm<WMN?'WEAPON MASTERY '+wm+'/'+WMN:P.lv<WEVL?'NEEDS LEVEL '+WEVL:P.skp<1?'NEEDS 1 SKILL POINT':'';
+      o.push({n:'EVOLVE WEAPON',d:why||('BECOMES '+cv.n+' · '+cv.d),c:wevoCost(),el:e,dis:!!why,f:function(){wevolve();}});}}
     let best=null,bn=2;ELS.forEach(function(k){if(k!==e&&(P.inv['f_'+k]||0)>bn){bn=P.inv['f_'+k];best=k;}});
     if(best){const c={};c['f_'+best]=3;o.push({n:'TRADE SHARDS',d:'3 '+EL[best].n+' > 1 '+EL[e].n,c:c,el:e,f:function(){P.inv['f_'+e]=(P.inv['f_'+e]||0)+1;}});}}
   else if(id==='elder'){o.push({n:'HEAR THE STORY',d:'THE TALE OF THE RIFTS',f:function(){talkLines('elder',STORY);}});
@@ -1526,7 +1534,7 @@ function bagSkills(L){const X=L.X,Y=L.Y;if(!G.sel_el)G.sel_el=CLS[P.cls].el;if(G
     x.globalAlpha=1;const bx=X+L.w-54;if(lockD){btn(bx,ry+Math.round((rh-14)/2),44,14,'LOCKED',0,true);ui(bx-2,ry,48,rh,function(){toast('DARK MAGIC BELONGS TO VESC','#b05cff');});}
     else if(lr){btn(bx,ry+Math.round((rh-14)/2),44,14,eq>=0?'SLOT'+(eq+1):'EQUIP',eq>=0?0:1);ui(bx-2,ry,48,rh,function(){slotSet(G.ssel,s.id);});}
     else{const can=own&&P.lv>=s.lv&&P.skp>0;btn(bx,ry+Math.round((rh-14)/2),44,14,'LEARN',can?2:0,!can);ui(bx-2,ry,48,rh,function(){learn(s.id);});}});
-  const sy=Y+L.h-24;T('SLOTS',X+8,sy+6,'#ffd23f',8,'left');for(let i=0;i<4;i++){const sx=X+56+i*26,id=P.slots[i],sel=G.ssel===i;box(sx,sy,22,22,sel?'#3a2f80':'#141030',sel?'#ffd23f':OUT);if(id)x.drawImage(spIcon(SPELL[id]),sx+1,sy+1);else T(String(i+1),sx+11,sy+7,'#6a6a8a',8);ui(sx,sy,22,22,function(){G.ssel=i;snd('ok');});}
+  const sy=Y+L.h-24;{const cv=CEVO[P.cls],wm=P.wm||0;T(P.wevo?'WEAPON: '+cv.n:wm>=WMN?'WEAPON READY · FIND THE '+EL[CLS[P.cls].el].n+' MASTER':'WEAPON MASTERY '+wm+'/'+WMN,X+8,sy-10,P.wevo||wm>=WMN?'#ffd23f':'#6f78a8',8,'left');}T('SLOTS',X+8,sy+6,'#ffd23f',8,'left');for(let i=0;i<4;i++){const sx=X+56+i*26,id=P.slots[i],sel=G.ssel===i;box(sx,sy,22,22,sel?'#3a2f80':'#141030',sel?'#ffd23f':OUT);if(id)x.drawImage(spIcon(SPELL[id]),sx+1,sy+1);else T(String(i+1),sx+11,sy+7,'#6a6a8a',8);ui(sx,sy,22,22,function(){G.ssel=i;snd('ok');});}
   x.drawImage(IC['f_'+e],X+L.w-12-String(P.inv['f_'+e]||0).length*8-14,sy+4);T(String(P.inv['f_'+e]||0),X+L.w-8,sy+6,EL[e].c,8,'right');T('SHARDS',X+L.w-8,sy-4,'#6f78a8',8,'right');
   T('TAP SLOT,',X+166,sy+2,'#6f78a8',8,'left');T('THEN EQUIP',X+166,sy+12,'#6f78a8',8,'left');}
 function bagStats(L){const X=L.X,Y=L.Y,lw=Math.floor(L.w*.52);T('STAT POINTS: '+P.spts,X+8,Y+26,P.spts?'#ffd23f':'#8f97c9',8,'left');
@@ -1615,7 +1623,7 @@ function loop(t){requestAnimationFrame(loop);NET.lastLoop=performance.now();cons
   acc+=dt;let n=0;while(acc>=DT&&n<4){acc-=DT;step();n++;for(const q in KP)delete KP[q];}if(n===4)acc=0;draw();}
 (document.fonts&&document.fonts.load?document.fonts.load("8px 'Press Start 2P'"):Promise.resolve()).catch(function(){}).then(function(){requestAnimationFrame(loop);});
 ownerCheck();
-window.__rw={G:G,get P(){return P;},PL:PL,MS:MS,get MON(){return MON;},NET:NET,WORLD:function(){return WORLD;},tileO:tileO,tileG:tileG,setObj:setObj,spawnMon:spawnMon,genDungeon:genDungeon,step:step,loadAll:loadAll,newWorld:newWorld,derive:derive,rollPerks:rollPerks,pickPerk:pickPerk,
+window.__rw={wevolve:wevolve,primary:primary,G:G,get P(){return P;},PL:PL,MS:MS,get MON(){return MON;},NET:NET,WORLD:function(){return WORLD;},tileO:tileO,tileG:tileG,setObj:setObj,spawnMon:spawnMon,genDungeon:genDungeon,step:step,loadAll:loadAll,newWorld:newWorld,derive:derive,rollPerks:rollPerks,pickPerk:pickPerk,
   gainXp:function(n){gainXp(n);},setHero:setHero,enterDun:enterDun,dunId:dunId,guestLost:guestLost,castSlot:castSlot,doSpell:doSpell,SPELL:SPELL,learn:learn,addGear:addGear,equip:equip,NPCS:NPCS,talk:talk,offers:offers,openShop:openShop,doOffer:doOffer,
   csEnd:csEnd,ctlEditStart:ctlEditStart,ctlEditEnd:ctlEditEnd,spawnRift:spawnRift,rollGear:rollGear,addStat:addStat,slotSet:slotSet,interact:interact,hitShape:hitShape,titleGo:titleGo,SP:SP,evolve:evolve,biomeAt:biomeAt,DUNT:DUNT,dunFoes:dunFoes,netMain:netMain,startGame:startGame,ONL:ONL,closeAll:closeAll,masters:masters,wxNow:wxNow,structAt:structAt,monLv:monLv,need:need,get OWNER(){return OWNER;},setOwner:function(v){OWNER=v;OWNP=false;darkLock();}};
 })();
