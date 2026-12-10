@@ -1299,7 +1299,15 @@ ti.addEventListener('keydown',function(e){
   if(v==='lounge'){say('Opening the lounge…');window.openLounge&&window.openLounge();return;}
   if(v==='play'){say('Launching Asteroid Run…');window.openGame&&window.openGame();return;}
   if(v==='stars'){for(var i=0;i<8;i++)(function(i){setTimeout(function(){dropped.push({x:Math.random()*W,y:Math.random()*H*.7+sy*.1,r:1.8,p:0,s:.02,z:0,g:1,t:0,b:performance.now()});},i*120);})(i);say('Made a few stars.');return;}
-  if(v==='drop'||v==='drop open'){var dp='drop-e93ca9ae06449399735b0613/index.html';if(v==='drop open'){say('Opening Drop…');location.href=dp;return;}say('Sending you Drop…');var da=document.createElement('a');da.href=dp;da.download='Drop.html';document.body.appendChild(da);da.click();da.remove();setTimeout(function(){say('Done. Open Drop.html on any device, or type "drop open" to use it here.','ok');},600);return;}
+  if(/^drop(\s+(apk|android|win|windows|web|open))?$/.test(v)){
+    var dd='drop-e93ca9ae06449399735b0613/',dw=(v.split(/\s+/)[1]||''),ua=navigator.userAgent;
+    if(!dw)dw=/Android/i.test(ua)?'apk':/Windows/i.test(ua)?'win':'web';
+    if(dw==='open'){say('Opening Drop…');location.href=dd+'index.html';return;}
+    var F={apk:['Drop.apk','Drop.apk','Android app (APK). Open it from your downloads and allow "install unknown apps" if asked.'],android:0,win:['Drop-windows-x64.zip','Drop-windows-x64.zip','Windows app. Unzip it, then run Drop.exe.'],windows:0,web:['index.html','Drop.html','Web version. Open Drop.html on any device.']};
+    var fo=F[dw]||F[{android:'apk',windows:'win'}[dw]];
+    say('Sending you Drop ('+(fo[1])+')…');
+    var da=document.createElement('a');da.href=dd+fo[0];da.download=fo[1];document.body.appendChild(da);da.click();da.remove();
+    setTimeout(function(){say(fo[2],'ok');say('Other versions: drop apk, drop win, drop web, drop open','ok');},600);return;}
   var n=v.replace(/[^a-z]/g,'');
   if(n==='dontletmeleavemurph'||n==='cooper'){say(bhOn?'Gargantua online. Hold on tight.':'Back in normal space.');return;}
   say(OUT[v]||'Command not found: '+v+'. Type help.');

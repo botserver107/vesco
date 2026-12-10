@@ -70,6 +70,7 @@ a.dl{color:#7d8bff}
 var SBU='https://iydzfgbbmbsihzvdzzaf.supabase.co',SBK='sb_publishable_zrnmQw8UmTWtUlnXATVmGw_-otiAzjq';
 var SRC='https://vesco.space/js/supabase.js';
 var $=function(i){return document.getElementById(i)};
+var APP=/[?&]app=1/.test(location.search),NATIVE=window.DropNative||null;
 var ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var me=Math.random().toString(36).slice(2,10),sb,ch,pc,dc,peer=null,ready=false,queue=[],pend=[],code='';
 var CHUNK=16384,rx=null,sendQ=[],sending=false;
@@ -83,7 +84,7 @@ function esc(s){var d=document.createElement('div');d.textContent=s;return d.inn
 function loadSb(cb){
   if(window.supabase&&window.supabase.createClient)return cb();
   var s=document.createElement('script');
-  s.src=location.hostname==='vesco.space'||location.hostname==='www.vesco.space'?'/js/supabase.js':SRC;
+  s.src=APP?'supabase.js':(location.hostname==='vesco.space'||location.hostname==='www.vesco.space')?'/js/supabase.js':SRC;
   s.onload=cb;s.onerror=function(){status('Could not load signalling library','bad')};
   document.head.appendChild(s);
 }
@@ -202,13 +203,25 @@ function onData(e){
       var blob=new Blob(rx.parts,{type:rx.type||'application/octet-stream'}),url=URL.createObjectURL(blob);
       rx.bar.style.width='100%';
       var a=document.createElement('a');a.href=url;a.download=rx.name;a.className='dl';a.textContent='Save';
-      rx.el.appendChild(a);a.click();rx=null;
+      rx.el.appendChild(a);
+      if(NATIVE){a.onclick=function(ev){ev.preventDefault();nativeSave(blob,rx0name,a)};var rx0name=rx.name;nativeSave(blob,rx0name,a)}else a.click();
+      rx=null;
     }
   }else if(rx){
     rx.parts.push(e.data);rx.got+=e.data.byteLength;rx.bar.style.width=(rx.got/rx.size*100)+'%';
   }
 }
 
+function nativeSave(blob,name,a){
+  a.textContent='Saving…';
+  var id=NATIVE.begin(name,blob.type||'application/octet-stream'),off=0,SL=3*174762;
+  (function nx(){
+    if(off>=blob.size){var r=NATIVE.end(id);a.textContent=r?'Saved to Downloads ✓':'Save failed';return}
+    var fr=new FileReader();
+    fr.onload=function(){var b=fr.result;NATIVE.chunk(id,b.slice(b.indexOf(',')+1));off+=SL;nx()};
+    fr.readAsDataURL(blob.slice(off,off+SL));
+  })();
+}
 /* ---- ui ---- */
 $('join').onclick=function(){connect($('code').value)};
 $('new').onclick=function(){connect(newCode())};
