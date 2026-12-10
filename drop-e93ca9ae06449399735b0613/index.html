@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0d17">
+<title>Drop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,sans-serif;background:#0b0d17;color:#e8eaf6;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:8px 0 14px;letter-spacing:.5px}
+.card{background:#141829;border:1px solid #232943;border-radius:14px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,textarea{width:100%;background:#0b0d17;color:inherit;border:1px solid #2c3354;border-radius:10px;padding:11px;font:inherit}
+input.code{letter-spacing:4px;text-transform:uppercase;text-align:center;font-size:20px;flex:1;min-width:140px}
+textarea{min-height:90px;resize:vertical}
+button{background:#5b6cff;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.alt{background:#262c4a}
+button:disabled{opacity:.4;cursor:default}
+#st{display:flex;align-items:center;gap:8px;font-size:14px;color:#9aa3d6}
+#dot{width:10px;height:10px;border-radius:50%;background:#555}
+#dot.wait{background:#e6b422}#dot.ok{background:#33d17a}#dot.bad{background:#e5484d}
+#drop{border:2px dashed #2c3354;border-radius:14px;padding:22px;text-align:center;color:#9aa3d6;cursor:pointer}
+#drop.over{border-color:#5b6cff;color:#fff}
+.item{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #1d2238;font-size:14px}
+.item:first-child{border-top:0}
+.item .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m{color:#8a93c4;font-size:12px}
+.bar{height:4px;background:#232943;border-radius:2px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:#5b6cff;width:0}
+.txt{white-space:pre-wrap;word-break:break-word;background:#0b0d17;border-radius:8px;padding:8px;flex:1}
+small{color:#7e87b8}
+a.dl{color:#7d8bff}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>✦ Drop <small>files &amp; text between your devices</small></h1>
+
+<div class="card" id="pair">
+  <div class="row">
+    <input class="code" id="code" maxlength="8" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button id="join">Connect</button>
+    <button class="alt" id="new">New code</button>
+  </div>
+  <div id="st" style="margin-top:10px"><span id="dot"></span><span id="stt">Open this page on both devices and enter the same code.</span></div>
+</div>
+
+<div id="app" class="hide">
+  <div class="card">
+    <textarea id="msg" placeholder="Type or paste text to send…"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="sendT">Send text</button>
+      <button class="alt" id="paste">Paste &amp; send clipboard</button>
+    </div>
+  </div>
+  <div class="card">
+    <div id="drop">Tap to choose files, or drop them here<input type="file" id="file" multiple class="hide"></div>
+  </div>
+  <div class="card"><div id="log"><small>Nothing yet.</small></div></div>
+</div>
+</main>
+
+<script>
+(function(){
+var SBU='https://iydzfgbbmbsihzvdzzaf.supabase.co',SBK='sb_publishable_zrnmQw8UmTWtUlnXATVmGw_-otiAzjq';
+var SRC='https://vesco.space/js/supabase.js';
+var $=function(i){return document.getElementById(i)};
+var ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+var me=Math.random().toString(36).slice(2,10),sb,ch,pc,dc,peer=null,ready=false,queue=[],pend=[],code='';
+var CHUNK=16384,rx=null,sendQ=[],sending=false;
+var ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+
+function status(t,c){$('stt').textContent=t;$('dot').className=c||''}
+function newCode(){var a=new Uint8Array(8);crypto.getRandomValues(a);var s='';for(var i=0;i<8;i++)s+=ALPH[a[i]%32];return s}
+function fmt(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB'}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+function loadSb(cb){
+  if(window.supabase&&window.supabase.createClient)return cb();
+  var s=document.createElement('script');
+  s.src=location.hostname==='vesco.space'||location.hostname==='www.vesco.space'?'/js/supabase.js':SRC;
+  s.onload=cb;s.onerror=function(){status('Could not load signalling library','bad')};
+  document.head.appendChild(s);
+}
+
+function connect(c){
+  code=c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<6){status('Code must be at least 6 characters','bad');return}
+  try{localStorage.setItem('drop_code',code)}catch(_){}
+  $('code').value=code;
+  status('Waiting for the other device…','wait');
+  loadSb(function(){
+    if(!sb)sb=window.supabase.createClient(SBU,SBK,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    if(ch){try{sb.removeChannel(ch)}catch(_){}}
+    teardown();
+    ch=sb.channel('drop-'+code,{config:{broadcast:{self:false}}});
+    ch.on('broadcast',{event:'s'},function(m){onSig(m.payload)});
+    ch.subscribe(function(s){
+      if(s==='SUBSCRIBED')sig({t:'hello'});
+      else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')status('Signalling error, retry','bad');
+    });
+  });
+}
+function sig(o){o.from=me;ch&&ch.send({type:'broadcast',event:'s',payload:o})}
+
+function teardown(){
+  ready=false;peer=null;pend=[];
+  try{dc&&dc.close()}catch(_){}try{pc&&pc.close()}catch(_){}
+  dc=pc=null;$('app').classList.add('hide');
+}
+function mkpc(){
+  pc=new RTCPeerConnection(ICE);
+  pc.onicecandidate=function(e){if(e.candidate)sig({t:'ice',to:peer,c:e.candidate})};
+  pc.onconnectionstatechange=function(){
+    var s=pc&&pc.connectionState;
+    if(s==='failed'){status('Direct link failed (strict network?). Try same Wi-Fi or reconnect.','bad');}
+    else if(s==='disconnected'||s==='closed'){if(ready){ready=false;status('Disconnected. Press Connect to retry.','bad');$('app').classList.add('hide')}}
+  };
+  pc.ondatachannel=function(e){setdc(e.channel)};
+}
+function setdc(d){
+  dc=d;dc.binaryType='arraybuffer';dc.bufferedAmountLowThreshold=1<<20;
+  dc.onopen=function(){ready=true;status('Connected ✓ — encrypted, device to device','ok');$('app').classList.remove('hide');pump()};
+  dc.onclose=function(){if(ready){ready=false;status('Disconnected. Press Connect to retry.','bad');$('app').classList.add('hide')}};
+  dc.onmessage=onData;
+}
+function onSig(p){
+  if(!p||p.from===me)return;
+  if(p.to&&p.to!==me)return;
+  if(p.t==='hello'){
+    if(peer&&peer!==p.from&&ready)return;
+    if(!p.re)sig({t:'hello',re:1,to:p.from});
+    if(peer===p.from&&ready)return;
+    peer=p.from;
+    if(me<p.from)offer();
+  }else if(p.t==='offer'){
+    peer=p.from;teardownPc();mkpc();
+    pc.setRemoteDescription(p.d).then(function(){flush();return pc.createAnswer()})
+      .then(function(a){return pc.setLocalDescription(a)}).then(function(){sig({t:'answer',to:peer,d:pc.localDescription})});
+  }else if(p.t==='answer'){
+    pc&&pc.setRemoteDescription(p.d).then(flush);
+  }else if(p.t==='ice'){
+    if(pc&&pc.remoteDescription)pc.addIceCandidate(p.c).catch(function(){});else pend.push(p.c);
+  }
+}
+function teardownPc(){try{dc&&dc.close()}catch(_){}try{pc&&pc.close()}catch(_){}pc=dc=null;pend=[]}
+function flush(){var a=pend;pend=[];a.forEach(function(c){pc.addIceCandidate(c).catch(function(){})})}
+function offer(){
+  teardownPc();mkpc();setdc(pc.createDataChannel('d'));
+  pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){sig({t:'offer',to:peer,d:pc.localDescription})});
+}
+
+/* ---- log ---- */
+function addItem(html){var l=$('log');if(l.firstChild&&l.firstChild.tagName==='SMALL')l.innerHTML='';var d=document.createElement('div');d.className='item';d.innerHTML=html;l.insertBefore(d,l.firstChild);return d}
+function addText(v,mine){
+  var d=addItem('<div class="txt"></div><button class="alt">Copy</button>');
+  d.firstChild.textContent=v;d.firstChild.title=mine?'sent':'received';
+  d.insertAdjacentHTML('afterbegin','<span class="m">'+(mine?'↑':'↓')+'</span>');
+  d.lastChild.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(v).then(function(){d.lastChild.textContent='Copied'}).catch(function(){})};
+}
+
+/* ---- send ---- */
+function sendJSON(o){dc.send(JSON.stringify(o))}
+$('sendT').onclick=function(){var v=$('msg').value;if(!v||!ready)return;sendJSON({t:'text',v:v});addText(v,true);$('msg').value=''};
+$('paste').onclick=function(){
+  if(!ready||!navigator.clipboard||!navigator.clipboard.readText){alert('Clipboard read not allowed here; paste into the box instead.');return}
+  navigator.clipboard.readText().then(function(v){if(v){sendJSON({t:'text',v:v});addText(v,true)}}).catch(function(){alert('Clipboard permission denied; paste into the box instead.')});
+};
+function sendFiles(fl){for(var i=0;i<fl.length;i++)sendQ.push(fl[i]);pump()}
+function pump(){
+  if(sending||!ready||!sendQ.length)return;
+  sending=true;var f=sendQ.shift(),id=Math.random().toString(36).slice(2,8);
+  var d=addItem('<span class="m">↑</span><div class="n">'+esc(f.name)+' <span class="m">'+fmt(f.size)+'</span><div class="bar"><i></i></div></div>');
+  var bar=d.querySelector('i'),off=0;
+  sendJSON({t:'file',id:id,name:f.name,size:f.size,type:f.type});
+  (function next(){
+    if(!ready){sending=false;return}
+    if(off>=f.size){sendJSON({t:'end',id:id});bar.style.width='100%';sending=false;return pump()}
+    if(dc.bufferedAmount>4<<20){dc.onbufferedamountlow=function(){dc.onbufferedamountlow=null;next()};return}
+    var end=Math.min(off+CHUNK*4,f.size);
+    f.slice(off,end).arrayBuffer().then(function(b){
+      for(var p=0;p<b.byteLength;p+=CHUNK)dc.send(b.slice(p,Math.min(p+CHUNK,b.byteLength)));
+      off=end;bar.style.width=(off/f.size*100)+'%';next();
+    });
+  })();
+}
+
+/* ---- receive ---- */
+function onData(e){
+  if(typeof e.data==='string'){
+    var m=JSON.parse(e.data);
+    if(m.t==='text')addText(m.v,false);
+    else if(m.t==='file'){
+      var d=addItem('<span class="m">↓</span><div class="n">'+esc(m.name)+' <span class="m">'+fmt(m.size)+'</span><div class="bar"><i></i></div></div>');
+      rx={id:m.id,name:m.name,type:m.type,size:m.size,got:0,parts:[],bar:d.querySelector('i'),el:d};
+    }else if(m.t==='end'&&rx&&rx.id===m.id){
+      var blob=new Blob(rx.parts,{type:rx.type||'application/octet-stream'}),url=URL.createObjectURL(blob);
+      rx.bar.style.width='100%';
+      var a=document.createElement('a');a.href=url;a.download=rx.name;a.className='dl';a.textContent='Save';
+      rx.el.appendChild(a);a.click();rx=null;
+    }
+  }else if(rx){
+    rx.parts.push(e.data);rx.got+=e.data.byteLength;rx.bar.style.width=(rx.got/rx.size*100)+'%';
+  }
+}
+
+/* ---- ui ---- */
+$('join').onclick=function(){connect($('code').value)};
+$('new').onclick=function(){connect(newCode())};
+$('code').addEventListener('keydown',function(e){if(e.key==='Enter')connect($('code').value)});
+var dz=$('drop');
+dz.onclick=function(){$('file').click()};
+$('file').onchange=function(){sendFiles(this.files);this.value=''};
+['dragenter','dragover'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.add('over')})});
+['dragleave','drop'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.remove('over')})});
+dz.addEventListener('drop',function(e){sendFiles(e.dataTransfer.files)});
+document.addEventListener('paste',function(e){if(!ready||e.target.id==='msg'||e.target.id==='code')return;
+  var fs=e.clipboardData&&e.clipboardData.files;if(fs&&fs.length)sendFiles(fs)});
+var q=(location.hash||'').replace('#','')||(function(){try{return localStorage.getItem('drop_code')}catch(_){}})();
+if(q){$('code').value=q.toUpperCase();connect(q)}
+})();
+</script>
+</body>
+</html>
