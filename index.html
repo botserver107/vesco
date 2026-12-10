@@ -1299,6 +1299,7 @@ ti.addEventListener('keydown',function(e){
   if(v==='lounge'){say('Opening the lounge…');window.openLounge&&window.openLounge();return;}
   if(v==='play'){say('Launching Asteroid Run…');window.openGame&&window.openGame();return;}
   if(v==='stars'){for(var i=0;i<8;i++)(function(i){setTimeout(function(){dropped.push({x:Math.random()*W,y:Math.random()*H*.7+sy*.1,r:1.8,p:0,s:.02,z:0,g:1,t:0,b:performance.now()});},i*120);})(i);say('Made a few stars.');return;}
+  if(v==='drop'||v==='drop open'){var dp='drop-e93ca9ae06449399735b0613/index.html';if(v==='drop open'){say('Opening Drop…');location.href=dp;return;}say('Sending you Drop…');var da=document.createElement('a');da.href=dp;da.download='Drop.html';document.body.appendChild(da);da.click();da.remove();setTimeout(function(){say('Done. Open Drop.html on any device, or type "drop open" to use it here.','ok');},600);return;}
   var n=v.replace(/[^a-z]/g,'');
   if(n==='dontletmeleavemurph'||n==='cooper'){say(bhOn?'Gargantua online. Hold on tight.':'Back in normal space.');return;}
   say(OUT[v]||'Command not found: '+v+'. Type help.');
