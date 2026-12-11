@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="js/warp.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Vesc ✦ Deep Space</title>
@@ -336,7 +337,46 @@ html.skyon #tars,html.skyon #tsay,html.skyon #radar{display:none!important}
   #radar{right:12px;bottom:calc(166px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 220px)}
   #nown{top:64px;font-size:.72rem}
 }@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+/* ---- header: constellation button ---- */
+.hbtns{display:flex;gap:10px;align-items:center}
+.skyb{display:inline-flex;align-items:center;gap:8px;padding:10px 18px 10px 14px}
+.skyb svg{width:18px;height:18px;filter:drop-shadow(0 0 6px rgba(255,201,138,.8));animation:twk 3.2s ease-in-out infinite}
+.skyb:hover svg{animation-duration:.9s}
+@keyframes twk{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.78) rotate(45deg)}}
+/* ---- now playing ---- */
+#np{position:fixed;z-index:6;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:300px;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:22px;color:var(--ink);text-decoration:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),rgba(8,10,22,.55);border:1px solid var(--edge);
+  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -18px rgba(0,0,0,.7),0 0 46px -12px var(--np,#1ed760);
+  opacity:0;transform:translateY(18px) scale(.96);pointer-events:none;transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1),box-shadow 1.2s}
+#np.on{opacity:1;transform:none;pointer-events:auto}
+#np:hover{transform:translateY(-3px)}
+#np .disc{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:#0a0a0f;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 18px -2px var(--np,#1ed760);animation:spin 9s linear infinite}
+#np .disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);z-index:1}
+#np .disc img{position:absolute;inset:9px;width:38px;height:38px;border-radius:50%;object-fit:cover}
+#np .disc::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#05060c;box-shadow:0 0 0 1px rgba(255,255,255,.25);z-index:2}
+#np.paused .disc{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+#np .tx{flex:1;min-width:0}
+#np .lb{display:flex;align-items:center;gap:7px;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#1ed760;margin-bottom:4px}
+#np .eq{display:inline-flex;gap:2px;align-items:flex-end;height:10px}
+#np .eq i{width:3px;border-radius:2px;background:#1ed760;animation:eq .9s ease-in-out infinite}
+#np .eq i:nth-child(2){animation-delay:-.35s}#np .eq i:nth-child(3){animation-delay:-.6s}#np .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:3px}50%{height:10px}}
+#np b{display:block;font:800 1rem/1.25 Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#np small{display:block;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#np .bar{position:relative;height:3px;margin-top:9px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#np .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:linear-gradient(90deg,var(--np,#1ed760),#fff)}
+#np .tm{display:flex;justify-content:space-between;margin-top:4px;font-size:.66rem;color:var(--muted);font-variant-numeric:tabular-nums}
+html.skyon #np,html.bhon #np{display:none}
+@media (max-width:1120px){#np{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:640px){
+  .skyb span{display:none}.skyb{padding:10px 12px}
+  #np{left:12px;right:auto;width:auto;max-width:calc(100% - 110px);bottom:calc(82px + env(safe-area-inset-bottom,0px));padding:8px 14px 8px 8px;gap:10px}
+  #np .disc{width:42px;height:42px}#np .disc img{inset:7px;width:28px;height:28px}
+  #np .tm{display:none}#np b{font-size:.9rem}
+}</style>
 </head>
 <body data-at="0">
 <canvas id="space" aria-hidden="true"></canvas>
@@ -345,8 +385,20 @@ html.skyon #tars,html.skyon #tsay,html.skyon #radar{display:none!important}
 
 <header>
   <a class="logo glass" href="#home" data-go="0">Vesc</a>
-  <a class="btn ghost" href="classic.html?go=lounge">Lounge</a>
+  <div class="hbtns">
+    <a class="btn ghost skyb" href="classic.html?go=sky" title="Explore the real night sky with every constellation"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc98a" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg><span>Constellations</span></a>
+    <a class="btn ghost" href="classic.html?go=lounge">Lounge</a>
+  </div>
 </header>
+<a id="np" target="_blank" rel="noopener" aria-label="What Vesc is listening to on Spotify">
+  <div class="disc"><img alt="" src="data:,"></div>
+  <div class="tx">
+    <div class="lb"><span class="eq"><i></i><i></i><i></i><i></i></span>Vesc is listening</div>
+    <b></b><small></small>
+    <div class="bar"><i></i></div>
+    <div class="tm"><span class="t0">0:00</span><span class="t1">0:00</span></div>
+  </div>
+</a>
 
 <main>
   <section class="station on" id="home">
@@ -553,9 +605,10 @@ html.skyon #tars,html.skyon #tsay,html.skyon #radar{display:none!important}
    The sky viewer, the lounge and the game are too big to copy, so those open on the main page. ---- */
 var FAKE=false,D=Math.min(devicePixelRatio||1,2);
 function holdView(){}function restoreView(){}
-window.openMoonSky=function(){location.href='classic.html?go=moon';};
-window.openLounge=function(){location.href='classic.html?go=lounge';};
-window.openGame=function(){location.href='classic.html?go=play';};
+function vGo(u){if(window.vescWarp)vescWarp(u);else location.href=u;}
+window.openMoonSky=function(){vGo('classic.html?go=moon');};
+window.openLounge=function(){vGo('classic.html?go=lounge');};
+window.openGame=function(){vGo('classic.html?go=play');};
 function popStars(n){for(var i=0;i<n;i++)(function(i){setTimeout(function(){var s=document.createElement('i');s.className='pstar';s.style.left=(4+Math.random()*92)+'vw';s.style.top=(6+Math.random()*58)+'vh';document.body.appendChild(s);setTimeout(function(){s.remove();},4000);},i*120);})(i);}// ===== EDIT THESE =====
 var HER_NAME = 'Her Name';
 var SECRET_WORD = 'stardust';   // type this anywhere on the page to open the surprise
@@ -833,7 +886,7 @@ var VA=(function(){
   return {norm:norm,sun:sun,moon:moon,lst:lst,horiz:horiz,moonSky:moonSky,sunSky:sunSky,phase:phase,nextPhase:nextPhase,riseSet:riseSet,hvec:hvec,mat:mat,draw:draw,RD:RD};
 })();
 var tb=document.getElementById('tbody'),ti=document.getElementById('tin');
-var OUT={help:'Try: about, skills, projects, minecraft, whoami, stars, moon, events, launches, news, photo, play, lounge, home, games, earth, drop, clear',about:'Vesc. Tech lover, vibe coder, Minecraft and PC fan.',skills:'AI setup (OpenClaw), vibe coding apps, computers & tech, Minecraft & PC.',projects:'OpenClaw setup, vibe-coded apps, Minecraft & PC.',minecraft:'Creeper? Aw man.',whoami:'a visitor on Vesc\u2019s moon'};
+var OUT={help:'Try: about, skills, projects, minecraft, whoami, stars, moon, sky, events, launches, news, photo, play, lounge, home, games, earth, drop, clear',about:'Vesc. Tech lover, vibe coder, Minecraft and PC fan.',skills:'AI setup (OpenClaw), vibe coding apps, computers & tech, Minecraft & PC.',projects:'OpenClaw setup, vibe-coded apps, Minecraft & PC.',minecraft:'Creeper? Aw man.',whoami:'a visitor on Vesc\u2019s moon'};
 function say(t,c){var d=document.createElement('div');d.textContent=t;if(c)d.className=c;tb.appendChild(d);tb.scrollTop=tb.scrollHeight;}
 say('Welcome to the Moon. Type help to see what you can do.');
 tb.addEventListener('click',function(){ti.focus();});
@@ -859,10 +912,11 @@ ti.addEventListener('keydown',function(e){
 };say('TARS: ♡ secret area. enter the code:');return;}
   if(v==='lounge'){say('Opening the lounge…');window.openLounge&&window.openLounge();return;}
   if(v==='play'){say('Launching Asteroid Run…');window.openGame&&window.openGame();return;}
+  if(v==='sky'||v==='constellations'){say('Opening the night sky…','ok');setTimeout(function(){vGo('classic.html?go=sky');},400);return;}
   if(v==='stars'){popStars(8);say('Made a few stars.');return;}
   if(v==='home'){say('Flying home…','ok');vescNav.go(0);return;}
   if(v==='games'){say('Warping to the games…','ok');vescNav.go(1);return;}
-  if(v==='earth'){say('Going to Earth…','ok');setTimeout(function(){location.href='earth.html';},600);return;}  if(/^drop(\s+(apk|android|win|windows|web|open))?$/.test(v)){
+  if(v==='earth'){say('Going to Earth…','ok');setTimeout(function(){vGo('earth.html');},400);return;}  if(/^drop(\s+(apk|android|win|windows|web|open))?$/.test(v)){
     var dd='drop-e93ca9ae06449399735b0613/',dw=(v.split(/\s+/)[1]||''),ua=navigator.userAgent;
     if(!dw)dw=/Android/i.test(ua)?'apk':/Windows/i.test(ua)?'win':'web';
     if(dw==='open'){say('Opening Drop…');location.href=dd+'index.html';return;}
@@ -1839,5 +1893,43 @@ renderer.setAnimationLoop(frame);
   window.vescTrack('view');
 })();
 </script>
-</body>
+<script>
+/* Now playing: what Vesc is listening to on Spotify (via Discord / Lanyard), checked every 15 s */
+(function(){
+  var np=document.getElementById('np'),img=np.querySelector('img'),ti=np.querySelector('b'),ar=np.querySelector('small'),
+      bar=np.querySelector('.bar i'),t0=np.querySelector('.t0'),t1=np.querySelector('.t1'),cur=null,last='';
+  function mm(ms){ms=Math.max(0,ms/1000|0);return (ms/60|0)+':'+('0'+ms%60).slice(-2);}
+  function tint(src){
+    /* glow in the album's own colour */
+    var im=new Image();im.crossOrigin='anonymous';
+    im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=8;var g=c.getContext('2d');g.drawImage(im,0,0,8,8);
+      var d=g.getImageData(0,0,8,8).data,r=0,gg=0,b=0,n=0;for(var k=0;k<d.length;k+=4){var s=Math.max(d[k],d[k+1],d[k+2])-Math.min(d[k],d[k+1],d[k+2]);var w=1+s/40;r+=d[k]*w;gg+=d[k+1]*w;b+=d[k+2]*w;n+=w;}
+      r/=n;gg/=n;b/=n;var m=Math.max(r,gg,b,1),f=230/m;np.style.setProperty('--np','rgb('+Math.min(255,r*f|0)+','+Math.min(255,gg*f|0)+','+Math.min(255,b*f|0)+')');}catch(_){np.style.removeProperty('--np');}};
+    im.onerror=function(){np.style.removeProperty('--np');};im.src=src;
+  }
+  function show(s){
+    cur=s;np.href='https://open.spotify.com/track/'+encodeURIComponent(s.track_id);
+    if(s.track_id!==last){last=s.track_id;
+      ti.textContent=s.song||'';ar.textContent=(s.artist||'').replace(/;/g,',');
+      var a=s.album_art_url&&/^https:/.test(s.album_art_url)?s.album_art_url:'';img.src=a||'data:,';img.style.visibility=a?'':'hidden';if(a)tint(a);
+      np.title=(s.song||'')+' · '+(s.artist||'').replace(/;/g,',');}
+    np.classList.add('on');
+  }
+  function hide(){cur=null;last='';np.classList.remove('on');}
+  window.addEventListener('lanyard',function(e){var d=e.detail;if(d&&d.listening_to_spotify&&d.spotify)show(d.spotify);else hide();});
+  function check(){
+    fetch('https://api.lanyard.rest/v1/users/793431764202684446').then(function(r){return r.json();}).then(function(j){
+      var d=j&&j.success&&j.data;window.dispatchEvent(new CustomEvent('lanyard',{detail:d||null}));
+    }).catch(function(){hide();});
+  }
+  (function tick(){
+    if(cur&&cur.timestamps){var st=cur.timestamps.start,en=cur.timestamps.end,now=Date.now(),len=en-st,p=Math.min(1,Math.max(0,(now-st)/len));
+      bar.style.width=(p*100).toFixed(2)+'%';t0.textContent=mm(now-st);t1.textContent=mm(len);
+      if(now>en+4000&&!np.dataset.re){np.dataset.re=1;setTimeout(function(){delete np.dataset.re;check();},1500);}}
+    setTimeout(tick,500);
+  })();
+  check();setInterval(function(){if(!document.hidden)check();},15000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+})();
+</script></body>
 </html>
