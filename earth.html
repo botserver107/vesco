@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="js/warp.js"></script>
+<script src="js/ytkey.js"></script><script src="js/ytsearch.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -149,7 +150,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:Manr
   <div class="pbt"><button type="button" id="prv" aria-label="Previous">&#9198;</button><button type="button" id="pp" aria-label="Play">&#9654;</button><button type="button" id="nxt" aria-label="Next">&#9197;</button><button type="button" id="lop" aria-label="Loop this song" aria-pressed="false" title="Loop this song">&#128257;</button></div>
   <label class="vol">&#128264;<input type="range" id="vol" min="0" max="100" value="70" aria-label="Volume"></label>
   <div class="tl" id="tl"></div>
-  <div class="yts">Or play anything from YouTube</div>
+  <div class="yts">Or find any song on YouTube</div>
   <form id="ytf"><input type="text" placeholder="Paste a YouTube link" aria-label="YouTube link" autocomplete="off"><button type="submit">Play</button></form>
   <div id="yt"></div>
   <div class="lyb" id="lyb" hidden>
@@ -195,10 +196,13 @@ import {RoomEnvironment} from './js/three/RoomEnvironment.js';
 const $=id=>document.getElementById(id);
 const cv=$('c');
 let R;
-try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}
+/* laptops and phones: no antialiasing and no extra-sharp rendering. They cost the most on built-in graphics */
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:!((navigator.hardwareConcurrency||4)<=4||Math.min(screen.width,screen.height)<500),powerPreference:'high-performance'});}
 catch(e){document.body.insertAdjacentHTML('beforeend','<div class="err">Your browser can’t show 3D right now.<br><a href="index.html" style="color:#ffc98a">Back to Vesc Space</a></div>');$('load').classList.add('off');throw e;}
 const lowEnd=(navigator.hardwareConcurrency||4)<=4||Math.min(screen.width,screen.height)<500;
-R.setPixelRatio(Math.min(devicePixelRatio||1,lowEnd?1.5:2));
+/* sharpness: capped, then lowered on the fly if the computer can't keep up (see the loop at the bottom) */
+const PRMAX=Math.min(devicePixelRatio||1,lowEnd?1:1.5);
+R.setPixelRatio(PRMAX);
 
 R.autoClear=false;
 const scene=new THREE.Scene();
@@ -681,7 +685,8 @@ $('lytest').onclick=()=>lyPreview(false);
 $('lyreset').onclick=()=>{LYC=Object.assign({},LYDEF);FT.init=false;lySave();lyUi();lyRebuild();};
 document.fonts&&document.fonts.ready.then(()=>{if(LYM.length)lyRebuild();});
 lyUi();
-$('ytf').onsubmit=e=>{e.preventDefault();const inp=$('ytf').querySelector('input'),id=ytId(inp.value);if(!id){inp.value='';inp.placeholder='That isn’t a YouTube link';return;}inp.value='';inp.blur();ytPlay(id);};
+if(window.vescSongBox)vescSongBox($('ytf'),id=>ytPlay(id));
+else $('ytf').onsubmit=e=>{e.preventDefault();const inp=$('ytf').querySelector('input'),id=ytId(inp.value);if(!id){inp.value='';inp.placeholder='That isn’t a YouTube link';return;}inp.value='';inp.blur();ytPlay(id);};
 
 // panel
 function render(){
@@ -751,9 +756,28 @@ function frame(){
   updNotes(dt);lyUpdate(dt);
   const b=gp.userData.base;if(b){gp.position.y=b.y+Math.sin(el*.9)*gp.scale.x*.04;gp.rotation.z=Math.sin(el*.6)*.02;gp.rotation.x=Math.sin(el*.7)*.015;}
   R.clear();cam.layers.set(0);R.render(scene,cam);R.clearDepth();cam.layers.set(1);R.render(scene,cam);cam.layers.set(0);
-  requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+/* the loop: full speed while you move around, half speed when you're just watching,
+   and lower sharpness automatically if frames start running late */
+let lastIn=performance.now(),lastDraw=0,prCur=PRMAX,late=0,seen=0,lastAdj=performance.now();
+['pointerdown','wheel','keydown','touchstart','touchmove'].forEach(ev=>addEventListener(ev,()=>{lastIn=performance.now();},{passive:true,capture:true}));
+addEventListener('pointermove',e=>{if(e.buttons)lastIn=performance.now();},{passive:true,capture:true});
+function setPR(p){prCur=Math.round(p*100)/100;R.setPixelRatio(prCur);resize();stars.material.uniforms.pr.value=band.material.uniforms.pr.value=prCur;}
+function loop(now){
+  requestAnimationFrame(loop);
+  let moving=!!fly||now-lastIn<2500;for(const k in keys)if(keys[k]){moving=true;break;}
+  const want=moving?1000/60:1000/30;
+  if(now-lastDraw<want-4)return;
+  const iv=now-lastDraw;lastDraw=now;
+  frame();
+  /* a frame much later than planned means the graphics chip is struggling */
+  if(iv<250){seen++;if(iv>want*1.45)late++;}
+  if(seen>=45){
+    if(late>seen*.3&&prCur>.7){setPR(Math.max(.7,prCur-.15));lastAdj=now;}
+    else if(late<seen*.04&&prCur<PRMAX&&now-lastAdj>20000){setPR(Math.min(PRMAX,prCur+.1));lastAdj=now;}
+    seen=late=0;}
+}
+requestAnimationFrame(loop);
 window.__earth={lyLayout:()=>lyLayout(),LYM,cam,ctl,PLAY,play,stop,openPanel,flyTo,spawnMet,get fly(){return fly;}};
 </script>
 <script src="js/announce.js" defer></script>
