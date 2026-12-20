@@ -811,11 +811,11 @@ a.nplay{text-decoration:none}nav a.nplay{color:var(--amber);padding:7px 14px}nav
 <div id="boot" aria-hidden="true"><div class="bs"></div><canvas width="16" height="16"></canvas><div class="bt" id="btxt">LAUNCHING</div></div>
 <script>
 
-/* ---- cinematic 3D intro (WebGL, no libraries). Once a day; ?intro replays it. ---- */
+/* ---- cinematic 3D intro (WebGL, no libraries). Off: it only plays with ?intro in the address. ---- */
 window.vescIntro=function(b){
   var q=location.search,force=/[?&]intro\b/.test(q),fz=(q.match(/[?&]t=([\d.]+)/)||[])[1];fz=fz==null?null:+fz;
   try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return false;
-    var day=new Date().toDateString();if(!force&&localStorage.getItem('vesc_intro')===day)return false;localStorage.setItem('vesc_intro',day);}catch(_){}
+    if(!force)return false;}catch(_){return false;}
   var cv=document.createElement('canvas');cv.className='vi';
   var gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'})||cv.getContext('experimental-webgl');if(!gl)return false;
   var FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
@@ -881,13 +881,7 @@ window.vescIntro=function(b){
 (function(){
   var b=document.getElementById('boot');
   if(window.vescIntro&&window.vescIntro(b))return;
-  try{if(sessionStorage.getItem('vesc_boot')){b.remove();return;}sessionStorage.setItem('vesc_boot','1');}catch(_){}
-  var R=['.......oo.......','......orro......','.....orrrro.....','.....owwwwo.....','.....owccwo.....','.....owccwo.....','.....owwwwo.....','.....owwwwo.....','....oowwwwoo....','...oopwwwwpoo...','..oppowwwwoppo..','...oooowwoooo...','......oyyo......','.......ff.......','......f..f......','.......f........'],P={o:'#1b1442',r:'#ff4f6d',w:'#ffffff',c:'#4de8ff',p:'#b9a7ff',y:'#ffd23f',f:'#ff8a3d'};
-  var cv=b.querySelector('canvas'),g=cv.getContext('2d'),t=0,tx=document.getElementById('btxt'),n=3,start=Date.now(),done=false;
-  var iv=setInterval(function(){t++;g.clearRect(0,0,16,16);R.forEach(function(r,y){for(var x=0;x<16;x++){var k=r[x];if(k==='f'&&t%2)continue;if(P[k]){g.fillStyle=k==='f'&&t%3===0?'#ffd23f':P[k];g.fillRect(x,y,1,1);}}});},90);
-  var cd=setInterval(function(){tx.textContent=n>0?n+'':'LIFTOFF!';n--;if(n<-1)clearInterval(cd);},420);
-  function go(){if(done)return;done=true;var w=Math.max(0,1700-(Date.now()-start));setTimeout(function(){clearInterval(cd);tx.textContent='LIFTOFF!';b.classList.add('go');setTimeout(function(){clearInterval(iv);b.remove();dispatchEvent(new Event('vesc-boot'));},1100);},w);}
-  addEventListener('load',go);setTimeout(go,3500);
+  b.remove();
 })();
 </script>
 <script>

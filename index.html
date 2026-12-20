@@ -417,8 +417,10 @@ html.skyon #np,html.bhon #np{display:none}
 #radar .rq{font-size:.8rem}
 #radar .rmsg{font:500 .88rem Manrope,system-ui,sans-serif}
 @media (max-width:640px){#tsay{right:78px;bottom:calc(96px + env(safe-area-inset-bottom,0px))}}</style>
+<link rel="stylesheet" href="css/glass.css">
 </head>
 <body data-at="0">
+<script src="js/intro.js"></script>
 <canvas id="space" aria-hidden="true"></canvas>
 <canvas id="bh" aria-hidden="true"></canvas>
 <div id="bhmsg" aria-hidden="true"></div>
@@ -1647,6 +1649,11 @@ window.ardOverlay=function(){
 })();
 </script>
 <script src="js/announce.js" defer></script>
+<script src="js/moon-tonight.js" defer></script>
+<script>
+/* the soft light on the glass follows the pointer */
+(function(){if(!matchMedia('(hover:hover)').matches)return;var q=null;addEventListener('pointermove',function(e){if(q){q=e;return;}q=e;requestAnimationFrame(function(){var el=q.target.closest&&q.target.closest('.glass,.btn.ghost,#np');if(el){var b=el.getBoundingClientRect();el.style.setProperty('--mx',(q.clientX-b.left)+'px');el.style.setProperty('--my',(q.clientY-b.top)+'px');}q=null;});},{passive:true});})();
+</script>
 <script type="module">
 import * as THREE from './js/three/three.module.min.js';
 
@@ -1784,7 +1791,7 @@ dots.frustumCulled = streaks.frustumCulled = false;
 scene.add(dots, streaks);
 
 /* where the Home text ends, so the Earth's horizon sits just under the buttons on any screen */
-const heroEl = document.querySelector('#home .hero'), gridEl = document.querySelector('#hang .mgrid');
+const heroEl = document.querySelector('#home .inner'), gridEl = document.querySelector('#hang .mgrid');
 let heroBottom = 0, gridBottom = 0;
 function measureHero(){ heroBottom = heroEl.getBoundingClientRect().bottom; gridBottom = gridEl.getBoundingClientRect().bottom; }
 
@@ -1869,7 +1876,7 @@ function frame(){
   /* the little orbiting moon shrinks away while we're standing on the big one */
   moonS += ((at === 3 ? 0 : 1) - moonS) * ease;
   moon.scale.setScalar(Math.max(moonS, .001));
-  moon.visible = moonS > .01;
+  moon.visible = moonS > .01 && !(narrow && at === 0); /* phones: keep the Home screen uncluttered */
   world.position.set(cur[0], cur[1] + Math.sin(t * .7) * .06, cur[2]);
   world.scale.setScalar(cur[3]);
   sky.rotation.y += (dir * warp * .25 + (calm ? 0 : .004)) * dt;

@@ -1,0 +1,87 @@
+/* ---- full glass, for the new homepage. Loaded after the page's own styles. ---- */
+:root{
+  --g-fill:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 42%,rgba(255,255,255,.015) 68%,rgba(160,185,255,.08));
+  --g-tint:rgba(10,14,32,.30);
+  --g-blur:blur(10px) saturate(170%);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 24px rgba(170,195,255,.05),0 26px 60px -28px rgba(0,0,0,.75);
+  --g-ease:cubic-bezier(.2,.8,.2,1);
+}
+:where(.glass){position:relative}
+
+/* the pane: clear tint, strong blur, and a soft light that follows the pointer */
+.glass,.btn.ghost,.turn button,#np,#tsay,#radar{
+  background:radial-gradient(220px circle at var(--mx,50%) var(--my,-60%),rgba(255,255,255,.10),transparent 70%),var(--g-fill),var(--g-tint);
+  border:1px solid rgba(255,255,255,.10);
+  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  box-shadow:var(--g-shadow);
+}
+/* the bright bevel round the edge of each pane */
+.glass::before,#np::before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 55%,rgba(170,195,255,.34));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+}
+#np{box-shadow:var(--g-shadow),0 0 46px -14px var(--np,#1ed760)}
+#tsay,#radar{--g-tint:rgba(8,11,28,.62)}
+.dock{background:var(--g-fill),var(--g-tint)!important}
+.dock i{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 18px -6px var(--tint)}
+
+/* buttons */
+.btn{transition:transform .35s var(--g-ease),box-shadow .4s,background-color .6s}
+.btn:not(.ghost),.hero .btn:not(.ghost){
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(225,233,255,.82));
+  box-shadow:inset 0 1px 0 #fff,0 10px 30px -14px rgba(180,200,255,.8)}
+.panel .btn:not(.ghost),.gbrow .btn{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0)),var(--tint)}
+.btn.ghost:hover,.turn button:hover{border-color:rgba(255,255,255,.3)}
+
+/* carousel: clear glass without blur; blurring cards that move cost about 8 frames a second on built-in graphics */
+.card{background:var(--g-fill),rgba(14,18,38,.78);border-color:rgba(255,255,255,.14);box-shadow:var(--g-shadow)}
+.card.front{background:var(--g-fill),rgba(14,18,38,.40)}
+.card img{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.card::after{opacity:.3}
+
+.turn button{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* inside the panes: thinner glass, no second blur */
+.tags span,#gbl li,#gbf input,.tin{
+  background:linear-gradient(150deg,rgba(255,255,255,.11),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+#gbl li.gbe{background:none;border:0;box-shadow:none}
+#gbf input{border-radius:999px;padding-left:16px}
+.tin{border-radius:999px;padding:6px 14px}
+
+/* without blur support, stay readable */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass,.btn.ghost,.turn button,#np,#tsay,#radar,.card{--g-tint:rgba(14,18,36,.88)}
+}
+
+/* ---- phones: one column, top to bottom, and the bottom pieces lined up ---- */
+@media (max-width:640px){
+  header{top:12px;left:12px;right:12px}
+  .logo,.hbtns .btn{height:44px;display:inline-flex;align-items:center}
+  .station{padding-bottom:152px}
+  #home{padding-top:clamp(84px,12vh,112px)}
+  html body #home .inner{display:flex;flex-direction:column;align-items:center}
+  html body #home .hero{order:1;display:flex;flex-direction:column;align-items:center;width:100%}
+  .hero h1{order:1;font-size:clamp(3rem,15vw,3.8rem)}
+  .hero .badge{order:2;background:none;border:0;box-shadow:none;padding:0;margin:4px 0 0;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:.82rem}
+  .hero .badge::before,.hero .badge i{display:none}
+  .hero .actions{order:3;width:100%;max-width:360px;margin-top:22px}
+  .hero .actions .btn{flex:1;padding:13px 8px}
+  html body #home .mnt{order:2;--s:78px;margin:20px auto 0;gap:12px}
+  html body #home .mnt .tx b{font-size:1rem}
+
+  /* one tidy row above the bar: music on the left, TARS in a matching tile on the right */
+  #np{left:max(12px,calc(50% - 220px));right:calc(max(12px,50% - 220px) + 66px);width:auto;max-width:none;height:58px;
+    bottom:calc(80px + env(safe-area-inset-bottom,0px));padding:8px 14px 8px 8px;border-radius:20px}
+  #np .bar{margin-top:5px}
+  #np .lb{margin-bottom:1px;font-size:.58rem}
+  #np b{line-height:1.2}
+  #np small{display:none}
+  #tars{right:max(12px,calc(50% - 220px));bottom:calc(80px + env(safe-area-inset-bottom,0px));width:58px;height:58px;display:grid;place-items:center;animation:none;
+    border-radius:20px;background:var(--g-fill),var(--g-tint);border:1px solid rgba(255,255,255,.14);box-shadow:var(--g-shadow);filter:none;
+    -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+  #tars svg{width:32px;height:42px}
+  #tars .tglow{display:none}
+  #tsay{right:12px;bottom:calc(148px + env(safe-area-inset-bottom,0px))}
+}
