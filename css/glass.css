@@ -85,3 +85,7 @@
   #tars .tglow{display:none}
   #tsay{right:12px;bottom:calc(148px + env(safe-area-inset-bottom,0px))}
 }
+
+/* ---- weak graphics (html.lite): same glass look, no live blur, which has to be redrawn on every frame ---- */
+html.lite{--g-tint:rgba(14,18,38,.52)}
+html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

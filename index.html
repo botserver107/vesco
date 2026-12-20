@@ -5,6 +5,7 @@
 <script src="js/warp.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<script>/* two-core laptops and weak phones: lighter glass and 3D */if((navigator.hardwareConcurrency||4)<=4)document.documentElement.classList.add('lite');</script>
 <title>Vesc ✦ Deep Space</title>
 <meta name="description" content="My little corner of the universe. Take a look around.">
 <meta property="og:type" content="website">
@@ -1662,7 +1663,8 @@ const canvas = document.getElementById('space');
 /* no antialiasing: on this kind of laptop graphics it tripled the dropped frames while warping.
    The atmosphere glow already softens the planet's edge. */
 const renderer = new THREE.WebGLRenderer({canvas, antialias:false, alpha:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const lite = document.documentElement.classList.contains('lite');
+renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : 1.5));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, .1, 200);
 camera.position.z = 10;
@@ -1915,7 +1917,14 @@ function frame(){
 /* prepare every shader now (including the Moon, which starts off screen) so nothing compiles mid-flight */
 bigMoon.visible = true;
 renderer.compile(scene, camera);
-renderer.setAnimationLoop(frame);
+/* full speed only while something is moving (scrolling, pointing, flying between stations); 30 frames a second otherwise */
+let busyUntil = 0, lastDraw = 0, atSeen = -1;
+const wake = () => { busyUntil = performance.now() + 2000; };
+['pointerdown','pointermove','wheel','keydown','touchstart','touchmove','resize'].forEach(k => addEventListener(k, wake, {passive:true}));
+renderer.setAnimationLoop(now => {
+  if (window.vescNav.at !== atSeen) { atSeen = window.vescNav.at; busyUntil = now + 2500; }
+  if (now < busyUntil || now - lastDraw >= 31) { lastDraw = now; frame(); }
+});
 </script>
 <script>
 /* privacy-friendly counter: no cookies, no IDs, no IP stored. One "visit" per browser per day, one "view" per tab session, and which features get used. The owner's own visits are skipped. */
