@@ -4,7 +4,7 @@
 (function(){
   var KEY='vesc_warp',D=document,H=D.documentElement;
   var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var NAMES={'':'Vesc Space','index.html':'Vesc Space','earth.html':'Earth orbit','runewild.html':'Runewild','fight.html':'Star Brawl','work.html':'How it’s built'};
+  var NAMES={'':'Vesc Space','index.html':'Vesc Space','earth.html':'Earth orbit','runewild.html':'Runewild','jellyfire.html':'Jellyfire','fight.html':'Star Brawl','work.html':'How it’s built'};
   var GO={lounge:'The Lounge',play:'Asteroid Run',moon:'Moon tracker',sky:'Constellations'};
   function nameOf(u){var go=(u.search.match(/[?&]go=(\w+)/)||[])[1];if(go&&GO[go])return GO[go];var f=u.pathname.split('/').pop();return NAMES[f]||'';}
 

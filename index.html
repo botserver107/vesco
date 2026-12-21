@@ -418,7 +418,7 @@ html.skyon #np,html.bhon #np{display:none}
 #radar .rq{font-size:.8rem}
 #radar .rmsg{font:500 .88rem Manrope,system-ui,sans-serif}
 @media (max-width:640px){#tsay{right:78px;bottom:calc(96px + env(safe-area-inset-bottom,0px))}}</style>
-<link rel="stylesheet" href="css/glass.css">
+<link rel="stylesheet" href="css/glass.css?v=4">
 </head>
 <body data-at="0">
 <script src="js/intro.js"></script>
@@ -460,6 +460,7 @@ html.skyon #np,html.bhon #np{display:none}
       <h2 class="rise" style="--d:1">Things to do here</h2>
       <div class="rise" style="--d:2">
         <div class="ring" id="ring">
+          <a class="card glass new" href="jellyfire.html"><img src="img/jellyfire.jpg" alt="Orange and blue fighters facing off across pink platforms"><div><h3>Jellyfire<em>New</em></h3><p>Arena shooter. Lose a point, pick a card, come back stronger. Keyboard and mouse.</p><b>Play →</b></div></a>
           <a class="card glass" href="runewild.html?v=16"><img src="img/runewild.jpg" alt="A pixel wizard fighting monsters by a campfire" style="image-rendering:pixelated"><div><h3>Runewild</h3><p>Pixel magic RPG. Join the shared world or play solo, and master 32 spells.</p><b>Play →</b></div></a>
           <a class="card glass" href="fight.html?v=5"><img src="img/brawl.jpg" alt="Two pixel fighters on a space station" style="image-rendering:pixelated"><div><h3>Star Brawl</h3><p>Space fighting game with 12 fighters. Beat the CPU or battle a friend online.</p><b>Fight →</b></div></a>
           <a class="card glass" href="earth.html"><img src="img/earth.jpg" alt="Earth seen from space"><div><h3>Float above Earth</h3><p>A live 3D Earth with real day and night.</p><b>Go to space →</b></div></a>
@@ -603,7 +604,7 @@ html.skyon #np,html.bhon #np{display:none}
       c.style.opacity=a>1?.45:1;c.style.zIndex=10-a;
       c.classList.toggle('front',o===0);
     });
-    label.textContent=cards[front].querySelector('h3').textContent;
+    label.textContent=cards[front].querySelector('h3').firstChild.textContent;
   }
   function spin(d){front=(front+d+N)%N;place();}
   document.getElementById('prev').onclick=function(){spin(-1);};
