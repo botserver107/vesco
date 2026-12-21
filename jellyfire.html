@@ -36,43 +36,39 @@ input{font:800 22px monospace;text-transform:uppercase;text-align:center;width:1
 #fgrid{display:grid;grid-template-columns:repeat(4,72px);gap:6px}
 #fgrid button{min-width:0;width:72px;height:72px;padding:0}
 #fgrid canvas{width:68px;height:68px;cursor:pointer}
-/* main menu */
-#menu{gap:clamp(10px,3.2vh,30px);background:radial-gradient(ellipse at 50% 46%,rgba(10,5,28,.72),rgba(10,5,28,0) 62%)}
-.logo h1{font-size:clamp(42px,min(11vw,19vh),132px);line-height:1;font-style:italic;letter-spacing:-.01em;padding:0 .1em;text-shadow:none;color:transparent;background:linear-gradient(#ffe9a3 12%,#ff9a2e 48%,#e8381c 88%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 0 rgba(20,6,40,.9)) drop-shadow(0 0 26px rgba(255,110,40,.4))}
-.logo h1 span{color:transparent;text-shadow:none;background:linear-gradient(#d9f6ff 12%,#4fb4ff 48%,#2458d8 88%);-webkit-background-clip:text;background-clip:text;padding-right:.1em}
-.logo p{margin:8px auto 0;font-size:clamp(13px,2.4vh,18px);color:#e2dcf7}
-.mlist{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(500px,92vw)}
-.mlist button{display:flex;align-items:center;gap:14px;min-width:0;text-align:left;padding:clamp(8px,1.900vh,16px) 18px;border-radius:16px;border:1px solid rgba(190,170,255,.28);background:linear-gradient(160deg,rgba(64,48,122,.92),rgba(28,20,60,.94));box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .15s,border-color .15s,box-shadow .15s}
-.mlist button:hover,.mlist button:focus-visible{transform:translateY(-3px);border-color:#7fc4ff;box-shadow:0 12px 28px rgba(40,120,255,.35),inset 0 1px 0 rgba(255,255,255,.2)}
-.mlist button:active{transform:translateY(1px)}
-.mlist svg{width:28px;height:28px;flex:none;fill:currentColor;color:#8fd0ff}
-.mlist b,.mlist small{display:block}
-.mlist b{font-size:17px;font-weight:800;letter-spacing:.02em}
-.mlist small{font-size:13px;font-weight:500;color:#c5bce6;margin-top:2px}
-.mlist .play,.mlist .wide{grid-column:1/-1}
-.mlist .play{justify-content:center;background:linear-gradient(180deg,#ffb03b,#ff6a1f 58%,#e23d14);border-color:#ffd48a;color:#2a0d02}
-.mlist .play b{font-size:clamp(20px,3.600vh,27px);font-weight:900}
-.mlist .play small{color:#4a1a05}
-.mlist .play svg{width:38px;height:38px;color:#2a0d02}
-.mlist .play:hover,.mlist .play:focus-visible{border-color:#fff;box-shadow:0 12px 34px rgba(255,106,31,.55),inset 0 1px 0 rgba(255,255,255,.4)}
-.mlist .wide{justify-content:center;padding-block:clamp(6px,1.300vh,11px)}
-.mlist .wide svg{width:24px;height:24px;color:#ffc56b}
-.mlist .wide b{font-size:15px}
-.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;max-width:620px;font-size:13px;color:#d3cbee}
-.keys .p2{flex-basis:100%}
+/* main menu: flat colours, own lettering (see letters()) */
+button{background:#2a1a2e;border:0;border-radius:8px;color:#fff3d6}
+button:hover,button:focus-visible{background:#e2511a;outline:0}
+#net{background:#f4c95d;color:#2a1a2e}#net p{color:#2a1a2e;font-weight:600}#code{color:#2a1a2e}
+#net input{background:#fff3d6;color:#2a1a2e;border:3px solid #2a1a2e;border-radius:8px}
+#face{background:#2f8583}
+#face button.on{background:#fff3d6;color:#2a1a2e}
+#menu{align-items:flex-start;justify-content:center;gap:4.500vh;text-align:left;padding:4vh 4vw 4vh 6vw;pointer-events:none}
+#menu button{pointer-events:auto}
+#menu h1{display:flex;flex-direction:column;align-items:flex-start;text-shadow:none;line-height:0;letter-spacing:0;margin-left:-1vh}
+#menu h1 svg{display:block;height:21vh;width:auto;overflow:visible}
+#menu h1 span+span{margin:-3.500vh 0 0 7vh}
+.mlist{display:flex;flex-direction:column;align-items:flex-start;gap:.6vh}
+.mlist button{min-width:0;padding:1.900vh 2.600vh;background:none;color:#2a1a2e;border-radius:1vh;transition:transform .12s}
+.mlist button svg{display:block;height:4.200vh;width:auto;overflow:visible}
+.mlist #mbot{background:#2a1a2e;color:#fff3d6;margin-bottom:.8vh}
+.mlist #mbot svg{height:5.400vh}
+.mlist button:hover,.mlist button:focus-visible{background:#2a1a2e;color:#fff3d6;transform:translateX(1.400vh)}
+.mlist #mbot:hover,.mlist #mbot:focus-visible{background:#e2511a}
+.keys{font-size:max(12px,1.900vh);line-height:1.700;color:#2a1a2e;font-weight:500;word-spacing:.12em}
+.keys b{font-weight:800;margin-left:.7em}.keys b:first-child{margin-left:0}
 .nokeys{display:none}
-kbd{display:inline-block;font:700 12px "Segoe UI",sans-serif;color:#fff;background:rgba(20,14,46,.9);border:1px solid rgba(190,170,255,.4);border-bottom-width:3px;border-radius:6px;padding:2px 7px;margin-right:4px}
 /* full screen button and its message */
-#full{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));min-width:0;width:44px;height:44px;padding:10px;border-radius:12px;background:rgba(20,14,46,.7);opacity:.45;z-index:5}
+#full{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));min-width:0;width:44px;height:44px;padding:8px;border-radius:8px;background:#2a1a2e;border:2px solid #fff3d6;opacity:.45;z-index:5}
 #menu.on~#full{opacity:1}
 #full:hover,#full:focus-visible{opacity:1}
 #full svg{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
 #full .b,#full.in .a{display:none}#full.in .b{display:inline}
-#tip{position:absolute;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(420px,88vw);padding:12px 18px;border-radius:14px;background:#17102f;border:1px solid #6a58ab;color:#fff;font-size:14px;line-height:1.450;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s;z-index:6}
+#tip{position:absolute;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(420px,88vw);padding:12px 18px;border-radius:14px;background:#2a1a2e;color:#fff3d6;font-size:14px;line-height:1.450;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s;z-index:6}
 #tip.on{opacity:1;visibility:visible}
 @media (hover:none) and (pointer:coarse){.keys{display:none}.nokeys{display:block}}
-@media (orientation:portrait) and (max-width:600px){#menu{padding-bottom:24vh}.logo h1{font-size:16vw}#menu.on~#full{bottom:auto;top:calc(12px + env(safe-area-inset-top))}.mlist button{padding-inline:14px;gap:10px}}
-@media (max-height:460px){.mlist{gap:8px;width:min(400px,50vw)}.mlist small{display:none}.mlist b{font-size:15px}.keys .p2{display:none}#face.on{zoom:.72}}
+@media (orientation:portrait){#menu{justify-content:flex-start;gap:4vh;padding:9vh 6vw}#menu h1 svg{height:23vw}#menu h1 span+span{margin:-3vw 0 0 8vw}.mlist button svg{height:26px}.mlist #mbot svg{height:34px}.mlist button{padding:12px 16px}}
+@media (max-height:460px){#face.on{zoom:.72}}
 @media (prefers-reduced-motion:reduce){.mlist button{transition:none}}
 </style>
 </head>
@@ -80,19 +76,17 @@ kbd{display:inline-block;font:700 12px "Segoe UI",sans-serif;color:#fff;backgrou
 <div id="wrap"><div id="stage">
 <canvas id="c" width="960" height="540"></canvas>
 <div id="menu" class="ui on">
-  <div class="logo"><h1>JELLY<span>FIRE</span></h1><p>Two jellies. One arena. First to 5 points.</p></div>
+  <h1 aria-label="Jellyfire"><span data-logo="JELLY" data-c="0"></span><span data-logo="FIRE" data-c="1"></span></h1>
   <div class="mlist">
-    <button id="mbot" type="button" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span><b>PLAY VS BOT</b><small>Jump straight into a match</small></span></button>
-    <button id="mlocal" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4"/><circle cx="17" cy="10" r="3"/><path d="M1 21c0-5 3-7 7-7s7 2 7 7zM16 21c0-3-.6-5-1.700-6.500 4-1 8 .5 8 6.500z"/></svg><span><b>2 PLAYERS</b><small>Same keyboard</small></span></button>
-    <button id="monline" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M2 9.500a14 14 0 0 1 20 0M6 13.700a8.500 8.500 0 0 1 12 0"/><circle cx="12" cy="18.500" r="2.300"/></svg><span><b>ONLINE</b><small>Play with a friend</small></span></button>
-    <button id="mface" type="button" class="wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.500 8a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zm7 0a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zM7 14h10a5 5 0 0 1-10 0z"/></svg><span><b>CHOOSE YOUR FACE</b></span></button>
+    <button id="mbot" type="button" aria-label="Play against the bot" data-l="VS BOT"></button>
+    <button id="mlocal" type="button" aria-label="2 players on one keyboard" data-l="2 PLAYERS"></button>
+    <button id="monline" type="button" aria-label="Play online with a friend" data-l="ONLINE"></button>
+    <button id="mface" type="button" aria-label="Choose your face" data-l="FACES"></button>
   </div>
-  <div class="keys">
-    <span><kbd>A</kbd><kbd>D</kbd> move</span><span><kbd>W</kbd> jump</span><span><kbd>Mouse</kbd> aim and shoot</span><span><kbd>F</kbd> full screen</span><span><kbd>Esc</kbd> menu</span>
-    <span class="p2">Player 2: <kbd>Arrows</kbd> move <kbd>K</kbd> shoot</span>
-  </div>
-  <div class="keys nokeys">For now you need a keyboard and mouse to fight.</div>
-</div><div id="face" class="ui">
+  <div class="keys"><b>A D</b> move <b>W</b> jump <b>Mouse</b> shoot <b>Esc</b> menu<br>Player 2: <b>Arrows</b> move <b>K</b> shoot</div>
+  <div class="keys nokeys">You need a keyboard and mouse to fight.</div>
+</div>
+<div id="face" class="ui">
   <div class="row"><button id="fp0" type="button" class="small">ORANGE</button><button id="fp1" type="button" class="small">BLUE (player 2)</button></div>
   <canvas id="fbig" width="460" height="460"></canvas>
   <div class="row" id="ftabs"><button type="button" class="small" data-k="e">EYES</button><button type="button" class="small" data-k="m">MOUTHS</button><button type="button" class="small" data-k="d">DETAILS</button></div>
@@ -120,7 +114,7 @@ kbd{display:inline-block;font:700 12px "Segoe UI",sans-serif;color:#fff;backgrou
 const SBU='https://iydzfgbbmbsihzvdzzaf.supabase.co',SBK='sb_publishable_zrnmQw8UmTWtUlnXATVmGw_-otiAzjq';
 const W=1600,H=900,GRAV=.6,WIN=5,UW=960,UH=540,US=W/UW;
 let S=1,OX=0,OY=0; // canvas pixels per world unit, and spare room beside and above the arena in world units, set by fit()
-const C=document.getElementById('c'),X=C.getContext('2d');
+const C=document.getElementById('c');let X=C.getContext('2d');
 const $=id=>document.getElementById(id);
 const QS=new URLSearchParams(location.search);
 const COL=['#ff7a21','#3b9be8'],NAME=['ORANGE','BLUE'];
@@ -220,7 +214,7 @@ const CARDS=[
  ['Bad Smell','#a6c34c','Rivals who come close lose health',['g+Stink cloud','g+10% Health'],s=>{s.aura+=1;s.hp*=1.1}],
  ['Soap Bubble','#b8f1ff','Soaks up the first hit of each round',['g+1 Free hit','b-5% Speed'],s=>{s.bubble+=1;s.speed*=.95}]
 ].map(c=>[c[0],c[0].slice(0,2),c[1],c[2],c[3],c[4]]);
-const baseStats=()=>({hp:100,dmg:24,delay:24,ammo:3,reload:80,spd:19,size:5,bounce:0,pellets:1,spread:0,speed:6.6,jumps:1,leech:0,poison:0,boom:0,homing:0,knock:1,r:14,drop:.3,life:260,
+const baseStats=()=>({hp:100,dmg:24,delay:24,ammo:3,reload:80,spd:19,size:5,bounce:0,pellets:1,spread:0,speed:4.8,jumps:1,leech:0,poison:0,boom:0,homing:0,knock:1,r:14,drop:.5,life:260,
  stun:0,ret:0,nova:0,slow:0,bomb:0,split:0,phase:0,grow:0,revive:0,regen:0,thorns:0,low:0,burst:0,meteor:0,grav:1,push:1,crit:0,ring:0,aura:0,bubble:0});
 
 /* ---------- sound (synthesised) ---------- */
@@ -482,7 +476,7 @@ function botInput(){const p=G.p[1],q=G.p[0],map=MAPS[G.map],box=boxes();
  let dir=botDir;
  if(p.ground){botGoal=null;
   // at a ledge: jump to the nearest block that way, or turn back
-  if(dir&&!under(p.x+dir*62)){const c=box.map(b=>[((dir>0?b[0]:b[2])-p.x)*dir,b]).filter(([gap,b])=>gap>20&&gap<330&&b[1]>p.y-190&&b[2]-b[0]>60).sort((m,n)=>m[0]-n[0])[0];
+  if(dir&&!under(p.x+dir*62)){const c=box.map(b=>[((dir>0?b[0]:b[2])-p.x)*dir,b]).filter(([gap,b])=>gap>20&&gap<p.st.speed*50&&b[1]>p.y-190&&b[2]-b[0]>60).sort((m,n)=>m[0]-n[0])[0];
    if(c){botGoal=c[1];botJ=12;}else{botDir=-dir;dir=under(p.x-dir*62)?-dir:0;}}
  }else{
   if(botGoal||!under(p.x)){const low=box.filter(b=>b[1]>p.y-40),g=botGoal&&botGoal[1]>p.y-150?botGoal:(low.length?low:box).slice().sort((m,n)=>Math.max(m[0]-p.x,p.x-m[2])-Math.max(n[0]-p.x,p.x-n[2]))[0],
@@ -838,7 +832,7 @@ function drawPlayer(p,t){
  const r=p.st.r,col=p.hurt>0?'#ffffff':COL[p.i],has=id=>p.cards.indexOf(id)>=0,aim=p.aim,face=Math.cos(aim)<0?-1:1,hr=r*.82,z=r/22,sq=p.sq/8*.22;
  // long shadow falling away from the light
  const dx=p.x-LX,dy=p.y-LY,d=Math.hypot(dx,dy),nx=-dy/d*hr,ny=dx/d*hr;
- X.fillStyle='rgba(0,4,22,.3)';path(X,[[p.x+nx,p.y+ny],[p.x-nx,p.y-ny],[p.x-nx+dx*.8,p.y-ny+dy*.8],[p.x+nx+dx*.8,p.y+ny+dy*.8]]);X.fill();
+ if(!p.menu){X.fillStyle='rgba(0,4,22,.3)';path(X,[[p.x+nx,p.y+ny],[p.x-nx,p.y-ny],[p.x-nx+dx*.8,p.y-ny+dy*.8],[p.x+nx+dx*.8,p.y+ny+dy*.8]]);X.fill();}
  const run=Math.min(1,Math.abs(p.vx)/3),bob=p.ground?Math.abs(Math.sin(t/4))*run*r*.14:0,cy=p.y-r*.28-bob+Math.sin(t/17+p.i*2)*r*.03+sq*r*.3;
  const thin=Math.max(2.4,r*.17);
  // stick legs with loose knees
@@ -882,25 +876,50 @@ function drawPoint(){
  X.globalAlpha=1;
 }
 let tick=0;
-// behind the main menu: an arena, floating embers, and the two jellies wearing your chosen faces
-let menuMap=1+Math.floor(Math.random()*4),menuP=null;
-const STILL=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the main menu picture: flat shapes, two jellies on a wall each, taking turns to shoot
+let menuP=null,pads=null;
+const INKY='#2a1a2e',STILL=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a fighter with a dark cartoon outline all round. The outline is costly, so each finished picture is kept for a few frames.
+function outlined(p,t){const r=p.st.r,o=r*.075,x=p.x-r*3,y=p.y-r*3.2,w=Math.ceil(r*6*S),h=Math.ceil(r*4.5*S),key=w+'|'+Math.round(p.x)+'|'+Math.round(p.y)+'|'+p.look.e+p.look.m+p.look.d;
+ if(!pads)pads=[0,1,2,3].map(()=>document.createElement('canvas'));
+ const [body,ink]=pads,out=pads[2+p.i];
+ if(p.key!==key||(tick+p.i*2)%4===0){p.key=key;
+  for(const c of [body,ink,out])if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  const [a,b,g]=[body,ink,out].map(c=>c.getContext('2d')),main=X;
+  a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,w,h);a.setTransform(S,0,0,S,-x*S,-y*S);X=a;drawPlayer(p,t);X=main;
+  b.globalCompositeOperation='copy';b.drawImage(body,0,0);b.globalCompositeOperation='source-in';b.fillStyle=INKY;b.fillRect(0,0,w,h);
+  g.clearRect(0,0,w,h);for(let i=0;i<10;i++)g.drawImage(ink,Math.cos(i*.6283)*o*S,Math.sin(i*.6283)*o*S);
+  g.drawImage(body,0,0);}
+ X.drawImage(out,x,y,w/S,h/S);}
 function menuScene(){
- drawMap(menuMap);
- const L=-OX,vw=W+OX*2,vh=H+OY*2,B=H+OY,r=Math.min(vw*.074,vh*.15),gy=B-r*.5,t=STILL?0:tick;
- X.fillStyle='rgba(8,4,24,.45)';cover(X);
- if(shown!=='menu')return;
- X.globalCompositeOperation='lighter';
- for(let i=0;i<26;i++){const k=(t*(.0011+i%5*.0004)+i*.381)%1,s=(10+i%4*8)*(1-k*.5);X.globalAlpha=Math.sin(k*Math.PI)*.75;X.drawImage(glow(i%2?COL[1]:COL[0]),L+((i*.618)%1)*vw+Math.sin(t/50+i)*26-s,B-k*vh-s,s*2,s*2);}
- X.globalAlpha=.4;for(const i of [0,1]){const x=i?L+vw*.86:L+vw*.14;X.drawImage(glow(COL[i]),x-r*3.4,gy-r*4.4,r*6.8,r*6.8);}
- X.globalAlpha=1;X.globalCompositeOperation='source-over';
- const g=X.createLinearGradient(0,gy,0,B);g.addColorStop(0,'#1c1238');g.addColorStop(1,'#080414');X.fillStyle=g;X.fillRect(L,gy,vw,B-gy);
- const e=X.createLinearGradient(L,0,L+vw,0);e.addColorStop(0,COL[0]);e.addColorStop(.5,'#6a4a8f');e.addColorStop(1,COL[1]);X.fillStyle=e;X.fillRect(L,gy,vw,4);
+ const L=-OX,T=-OY,vw=W+OX*2,vh=H+OY*2,B=H+OY,tall=vh>vw,t=STILL?100:tick,r=tall?vw*.095:Math.min(vw*.062,vh*.125);
+ X.fillStyle='#f4c95d';cover(X);if(shown!=='menu')return;
+ const px=k=>L+vw*k,py=k=>tall?B-vw*k*.95:T+vh*(1-k),box=(x0,x1,top,c)=>{X.fillStyle=c;X.fillRect(px(x0),py(top),vw*(x1-x0),B-py(top)+2);};
+ disc(X,px(tall?.52:.71),py(tall?.62:.6),tall?vw*.3:vh*.31,'#ffe3a0');
+ for(const [a,b,h] of tall?[[0,.14,.42],[.3,.44,.5],[.62,.7,.58]]:[[.42,.49,.3],[.55,.6,.46],[.69,.77,.36],[.86,.9,.72]])box(a,b,h,'#e9ae45');
+ for(const [a,b,h] of tall?[[.1,.34,.24],[.48,.66,.32]]:[[.36,.56,.16],[.66,.82,.24]])box(a,b,h,'#cf7336');
+ const at=tall?[[.06,.4,.17],[.66,1.01,.36]]:[[.47,.66,.19],[.785,1.01,.4]];
+ // walls: dark side, bright top edge
+ at.forEach(([a,b,h],i)=>{box(a,b,h,INKY);X.fillStyle=i?'#2f8583':'#a8322a';X.fillRect(px(a)+r*.09,py(h)+r*.09,vw*(b-a)-r*.18,B-py(h));X.fillStyle=i?'#5cc0b3':'#e2583c';X.fillRect(px(a)+r*.09,py(h)+r*.09,vw*(b-a)-r*.18,r*.26);});
+ X.fillStyle=INKY;X.fillRect(L,B-vh*.035,vw,vh*.035+2);
  if(!menuP)menuP=[0,1].map(i=>Object.assign(newPlayer(i),{menu:true}));
- menuP.forEach((p,i)=>{const c=(t+i*130)%300,h=!STILL&&c<44?Math.sin(c/44*Math.PI):0;
-  p.st.r=r;p.look=LOOKS[i];p.x=i?L+vw*.86:L+vw*.14;p.y=gy-r-h*r*.8;p.ground=!h;p.vy=h?-Math.cos(c/44*Math.PI)*9:0;p.sq=!STILL&&c>=44&&c<52?52-c:0;
-  p.aim=Math.atan2(my-p.y,mx-p.x);drawPlayer(p,t);});
+ const [p,q]=menuP;menuP.forEach((f,i)=>{const [a,b,h]=at[i];f.st.r=r;f.look=LOOKS[i];f.x=px((a+Math.min(i&&!tall?.985:1,b))/2);f.y=py(h)-r;f.ground=true;});
+ const lob=r*1.6;
+ menuP.forEach((f,i)=>{const o=menuP[1-i],k=(t+i*90)%180,hit=(t+(1-i)*90)%180-38;f.aim=Math.atan2(o.y-f.y-lob*2.2,o.x-f.x);f.cd=k<7?24-k:0;f.sq=hit>=0&&hit<8?8-hit:0;f.hurt=hit>=0&&hit<4?1:0;outlined(f,t);});
+ menuP.forEach((f,i)=>{const o=menuP[1-i],k=(t+i*90)%180,x0=f.x+Math.cos(f.aim)*r*2.7,y0=f.y+Math.sin(f.aim)*r*2.7;
+  if(k<38){const u=k/38,x=x0+(o.x-x0)*u,y=y0+(o.y-y0)*u-4*lob*u*(1-u);disc(X,x,y,r*.27,INKY);disc(X,x,y,r*.19,'#fff3d6');}
+  else if(k<56){const u=(k-38)/18;for(let n=0;n<7;n++){const a=n*.9+i,d=r*(1+u*1.3);disc(X,o.x+Math.cos(a)*d,o.y+Math.sin(a)*d+u*u*r*.8,r*.17*(1-u),COL[1-i]);}}});
 }
+// our own lettering, made of thick round strokes
+const GLYPH={J:[44,'M44 0V68Q44 100 21 100Q2 100 0 80'],E:[44,'M44 0H0V100H44M0 50H36'],L:[40,'M0 0V100H40'],Y:[54,'M0 0L27 50L54 0M27 50V100'],F:[42,'M42 0H0V100M0 50H34'],I:[0,'M0 0V100'],R:[50,'M0 100V0H24Q48 0 48 27Q48 54 24 54H0M24 54L50 100'],P:[48,'M0 100V0H24Q48 0 48 28Q48 56 24 56H0'],A:[56,'M0 100L28 0L56 100M11 66H45'],V:[56,'M0 0L28 100L56 0'],S:[48,'M46 15Q40 0 24 0Q2 0 2 25Q2 46 24 50Q48 54 48 76Q48 100 24 100Q6 100 0 84'],B:[50,'M0 0V100H26Q50 100 50 75Q50 50 26 50H0M26 50Q46 50 46 25Q46 0 24 0H0'],O:[54,'M27 0Q54 0 54 50Q54 100 27 100Q0 100 0 50Q0 0 27 0Z'],T:[52,'M0 0H52M26 0V100'],2:[48,'M2 22Q4 0 25 0Q48 0 48 26Q48 48 0 100H48'],N:[50,'M0 100V0L50 100V0'],C:[48,'M48 16Q42 0 26 0Q0 0 0 50Q0 100 26 100Q42 100 48 84']};
+function letters(s,c){
+ let x=0;const gap=c?39:35,tilt=[-5,3,-2,4,-3],drop=[4,-3,3,-2,2],at=[];
+ for(let i=0;i<s.length;i++){const g=GLYPH[s[i]];if(!g){x+=36;continue;}at.push([g[1],x,i,g[0]]);x+=g[0]+gap;}
+ const lay=(col,w,dx,dy)=>'<g stroke="'+col+'" stroke-width="'+w+'">'+at.map(([d,gx,i,w0])=>'<path transform="translate('+(gx+dx)+' '+(dy+(c?drop[i%5]:0))+')'+(c?' rotate('+tilt[i%5]+' '+w0/2+' 50)':'')+'" d="'+d+'"/>').join('')+'</g>',m=c?28:11;
+ return '<svg aria-hidden="true" viewBox="'+[-m,-m,x-gap+m*2,100+m*2].join(' ')+'" fill="none" stroke-linecap="round" stroke-linejoin="round">'+(c?lay(INKY,50,0,9)+lay(INKY,50,0,0)+lay(c[1],29,0,0)+lay(c[0],20,-2,-4):lay('currentColor',22,0,0))+'</svg>';
+}
+document.querySelectorAll('[data-l]').forEach(b=>b.innerHTML=letters(b.dataset.l));
+document.querySelectorAll('[data-logo]').forEach(b=>b.innerHTML=letters(b.dataset.logo,b.dataset.c==='0'?['#ff8a2b','#d9480f']:['#4bb0f5','#1f6fbd']));
 function text(s,x,y,size,col){X.font='900 '+size+'px "Segoe UI",sans-serif';X.textAlign='center';X.fillStyle='#06040f';X.fillText(s,x+3,y+3);X.fillStyle=col;X.fillText(s,x,y);}
 function draw(){
  tick++;
@@ -956,17 +975,26 @@ const DE=document.documentElement,fullOn=()=>!!(document.fullscreenElement||docu
 const canFull=!!(DE.requestFullscreen||DE.webkitRequestFullscreen),asApp=!!navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
 let tipT=0;
 function tip(s){$('tip').textContent=s;$('tip').classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>$('tip').classList.remove('on'),6000);}
+let stayOut=false,noAnswer=false;
+function goFull(quiet){
+ try{
+  const r=(DE.requestFullscreen||DE.webkitRequestFullscreen).call(DE,{navigationUI:'hide'}),fail=()=>{if(fullOn())return;noAnswer=true;if(!quiet)tip('Full screen is not available here. Try opening the game in its own browser tab.');};
+  if(r&&r.then)r.then(()=>{noAnswer=false;
+   if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});
+   // lets Esc open the menu instead of leaving full screen (hold Esc to leave), where the browser can do that
+   if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape']).catch(()=>{});}).catch(fail);
+  setTimeout(fail,1500);
+ }catch(e){noAnswer=true;if(!quiet)tip('Full screen is not available here.');}
+}
 function fullToggle(){
  // iPhones do not let a web page go full screen, but an icon on the home screen opens that way
  if(!canFull){tip('On iPhone: tap Share, then Add to Home Screen. Open it from there and it fills the whole screen.');return;}
- try{
-  if(fullOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
-  const r=(DE.requestFullscreen||DE.webkitRequestFullscreen).call(DE,{navigationUI:'hide'});
-  if(r&&r.then)r.then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape').catch(()=>{});}).catch(()=>tip('Full screen was blocked here. Try opening the game in its own tab.'));
-  // some built-in viewers never answer at all
-  setTimeout(()=>{if(!fullOn())tip('Full screen is not available here. Try opening the game in its own browser tab.');},1500);
- }catch(e){tip('Full screen is not available here.');}
+ if(fullOn()){stayOut=true;(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else{stayOut=false;goFull();}
 }
+// browsers only allow full screen after a click or a key, so the first one, anywhere, turns it on.
+// It comes back after Esc too; only the corner button or F keeps it off.
+const force=e=>{if(!canFull||asApp||stayOut||noAnswer||fullOn()||e.target.closest&&e.target.closest('#full,input'))return;if(e.type==='keydown'&&(e.repeat||e.ctrlKey||e.altKey||e.metaKey||/^(Escape|KeyF|Tab|F\d+)$/.test(e.code)))return;goFull(true);};
+addEventListener('click',force,true);addEventListener('keydown',force,true);
 $('full').onclick=()=>{fullToggle();$('full').blur();};
 if(asApp)$('full').style.display='none';
 const fullMark=()=>{$('full').classList.toggle('in',fullOn());$('full').title=fullOn()?'Leave full screen (F)':'Full screen (F)';$('full').setAttribute('aria-label',$('full').title);fit();};
